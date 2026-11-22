@@ -1,0 +1,1654 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>C# Interview Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column. Each topic follows a fixed learning path:
+   problem → guess → how it works → step-through → run it → say it → check */
+:root {
+  --bg: #F4F5F9;
+  --surface: #FFFFFF;
+  --sunk: #EBEDF3;
+  --ink: #181B26;
+  --muted: #5A6075;
+  --line: #D9DCE6;
+  --accent: #5B3FD0;
+  --accent-soft: #ECE8FB;
+  --good: #187A4E;
+  --good-soft: #E1F3EA;
+  --bad: #B93A33;
+  --bad-soft: #FBE7E5;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+    --accent: #AA98FF; --accent-soft: #221D38;
+    --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+  --accent: #AA98FF; --accent-soft: #221D38;
+  --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; max-width: 66ch; }
+
+.hero { padding-block: 28px 8px; }
+.eyebrow, .kick { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+.intro { color: var(--muted); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.path li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.path li b { font-family: var(--f-mono); color: var(--accent); margin-right: 4px; font-size: 11px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 10px; }
+.score { font-variant-numeric: tabular-nums; font-size: 15px; flex: 1 1 auto; min-width: 0; }
+.score b { font-family: var(--f-display); font-size: 18px; }
+.score .ok { color: var(--good); font-weight: 700; }
+.track { flex-basis: 100%; height: 5px; background: var(--sunk); border-radius: 3px; overflow: hidden; order: 3; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+button { font: inherit; }
+.tbtn { font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toc { padding-block: 18px 6px; }
+.toc h2 { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.toc a .n { font-family: var(--f-mono); color: var(--accent); font-size: 12px; }
+.toc a .st { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+
+/* lab */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; }
+.lab h2 { font-family: var(--f-display); font-size: 22px; margin: 4px 0 8px; }
+.lab ul { margin: 0 0 10px; padding-left: 1.15em; max-width: 66ch; }
+
+/* topics */
+section.topic { padding-block: 34px 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+.topic-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.topic-head .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+h2.t { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.part { margin-top: 26px; }
+.part > .kick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.part > .kick::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.problem p { font-size: 18px; }
+.model { padding-left: 1.15em; margin: 0; max-width: 66ch; }
+.model li { margin: 0 0 10px; }
+.model li::marker { color: var(--accent); }
+
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre .c { color: var(--muted); }
+.codebox { position: relative; }
+.copy { position: absolute; top: 6px; right: 6px; font-size: 12px; font-family: var(--f-mono); background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.st-title { font-family: var(--f-mono); font-size: 13px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.st-cap { min-height: 3.2em; margin: 0 0 12px; max-width: 66ch; }
+.st-blocks { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.blk { min-width: 0; max-width: 100%; }
+.blk-lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+table.d { border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.d th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; white-space: nowrap; }
+table.d td { padding: 4px 10px 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.d td:first-child { padding-left: 6px; }
+tr.hl td { background: var(--accent-soft); }
+tr.ok td { background: var(--good-soft); color: var(--good); font-weight: 600; }
+tr.no td { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.wait td { background: var(--sunk); font-style: italic; }
+tr.dim td { opacity: .35; }
+.tree { display: grid; gap: 10px; }
+.tlev { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlev .lvl { font-family: var(--f-mono); font-size: 10px; color: var(--muted); width: 46px; flex: none; padding-top: 5px; text-transform: uppercase; }
+.node { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.node.hl { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+.st-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.st-nav button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.st-nav button.next { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.st-nav button:disabled { opacity: .4; cursor: default; }
+.st-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+
+/* try it */
+.tasks { display: grid; gap: 12px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.task-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.task .do { margin: 4px 0 6px; }
+.reveal { font-size: 14px; border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+.ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ans .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* quiz */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.q[data-status="right"] { border-color: var(--good); }
+.q[data-status="wrong"] { border-color: var(--bad); }
+.q-num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.q-text { margin: 4px 0 10px; font-weight: 700; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 600; flex: none; padding-top: 1px; }
+.opt .v { min-width: 0; overflow-wrap: anywhere; }
+.opt.mono .v { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; }
+.opt:disabled { cursor: default; }
+.opt.is-right { background: var(--good-soft); border-color: var(--good); }
+.opt.is-right .k { color: var(--good); }
+.opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.is-wrong .k { color: var(--bad); }
+.opt.dim { opacity: .6; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); max-width: 66ch; }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
+.reset { font-size: 14px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.reset.arm { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); padding-block: 30px; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">Interview prep · C# and .NET</div>
+  <h1>C# Interview Workbook</h1>
+  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem it solves, shows what .NET does inside, lets you step through it, and gives you small programs to run yourself. The goal is to understand, so you can answer questions you've never seen.</p>
+  <ol class="path">
+    <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Run it in Visual Studio</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
+  </ol>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score" id="score">0 answered</div>
+    <button class="tbtn" id="missed" aria-pressed="false" type="button">Show only my mistakes</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="lab"></div>
+  <nav class="toc" aria-label="Topics">
+    <h2>Topics, in learning order</h2>
+    <ol id="toc"></ol>
+  </nav>
+  <div id="topics"></div>
+  <p class="empty" id="empty" hidden>No mistakes yet. Turn the filter off to keep going.</p>
+  <footer>
+    <p>Your quiz answers stay saved in this browser only.</p>
+    <button class="reset" id="reset" type="button">Reset all answers</button>
+  </footer>
+</main>
+
+<script>
+function T(label, cols, rows, m) { return Object.assign({ t: "table", label, cols, rows }, m || {}); }
+function TREE(label, levels, hl, names) { return { t: "tree", label, levels, hl: hl || [], names }; }
+const PAGE_ID = "cs-v2";
+const TRY_LABEL = "Run it in Visual Studio";
+const LAB = {
+  title: "Set up your practice project",
+  text: [
+    "Most tasks are small console programs. Create one project and reuse it: for each task, replace everything in `Program.cs` with the task's code and run it (F5 in Visual Studio, or `dotnet run`).",
+    "Do the topics in order. Later topics use ideas from earlier ones."
+  ],
+  tips: [
+    "The code uses top-level statements (.NET 6+). Put your classes **below** the top-level code in the same file.",
+    "Topic 11 needs a small web app: `dotnet new web -n DiLab`.",
+    "Topic 12 connects to the `InterviewLab` database from the SQL workbook. Set that up first, then run `dotnet add package Microsoft.EntityFrameworkCore.SqlServer` in this project."
+  ],
+  code: `
+dotnet new console -n InterviewLab
+cd InterviewLab
+dotnet run`
+};
+
+const SECTIONS = [
+/* ───────────────────────── 1. TYPES ───────────────────────── */
+{
+  id: "types", title: "Value types vs reference types",
+  problem: [
+    "When you assign a variable to another variable, or pass it to a method, does the other side get a **copy**, or the **same thing**?",
+    "Get this wrong and either your changes don't stick, or they show up in places you didn't expect."
+  ],
+  predict: {
+    q: "`Person` is a class. What does this print?",
+    code: `
+void Rename(Person p)
+{
+    p.Name = "B";
+    p = new Person { Name = "C" };
+}
+
+var x = new Person { Name = "A" };
+Rename(x);
+Console.WriteLine(x.Name);`,
+    opts: ["B", "A", "C", "An error"], a: 0,
+    why: "`p` gets a copy of the **address**, so `p.Name = \"B\"` changes the same object `x` points to. Then `p` is pointed at a new object, which doesn't affect `x` at all."
+  },
+  model: [
+    "Think of every variable as a **box**. For a value type (`int`, `decimal`, `DateTime`, any `struct`), the box holds the data itself. For a reference type (`class`, `string`, arrays), the box holds an **address** of an object that lives on the heap.",
+    "Assigning or passing a variable **always copies the box**. Copying a value-type box copies the data. Copying a reference-type box copies the address: two boxes, one object.",
+    "So \"reference type\" and \"passing by reference\" are different things. By default C# passes everything **by value** (a copy of the box). `ref` passes the box itself.",
+    "Local variables live in the method's **stack frame**, which disappears when the method returns. Objects live on the **heap** until the GC sees nothing points to them. (A struct inside a class lives inside that object on the heap, so \"value types live on the stack\" isn't the real rule.)",
+    "**Boxing**: putting an `int` into an `object` variable needs a heap object to hold it. It's a hidden allocation plus a copy. Changing the original later doesn't change the boxed copy.",
+    "`string` is a reference type that behaves like a value: it's **immutable**, so nobody can change it under you. `s += x` creates a new string.",
+    "Make a struct only when it's small, immutable and value-like (a point, an amount of money). Mutable structs cause bugs because you keep editing copies."
+  ],
+  steps: {
+    title: "Memory while Rename(x) runs",
+    frames: [
+      { cap: "`var x = new Person { Name = \"A\" };` The object lives on the heap. The box `x` holds its address, #1.",
+        blocks: [T("Stack", ["Frame", "Variable", "Holds"], [["Main", "x", "→ #1"]]), T("Heap", ["Object", "Data"], [["#1 Person", "Name = A"]])] },
+      { cap: "`Rename(x)` is called. A new stack frame is created. `p` gets a **copy of the box**: the same address #1.",
+        blocks: [T("Stack", ["Frame", "Variable", "Holds"], [["Main", "x", "→ #1"], ["Rename", "p", "→ #1"]], { hl: [1] }), T("Heap", ["Object", "Data"], [["#1 Person", "Name = A"]])] },
+      { cap: "`p.Name = \"B\"` follows the address and changes object #1. `x` points there too, so `x` will see B.",
+        blocks: [T("Stack", ["Frame", "Variable", "Holds"], [["Main", "x", "→ #1"], ["Rename", "p", "→ #1"]]), T("Heap", ["Object", "Data"], [["#1 Person", "Name = B"]], { hl: [0] })] },
+      { cap: "`p = new Person { Name = \"C\" }` creates object #2 and puts its address in `p`'s box. Only `p` changed. `x` still holds #1.",
+        blocks: [T("Stack", ["Frame", "Variable", "Holds"], [["Main", "x", "→ #1"], ["Rename", "p", "→ #2"]], { hl: [1] }), T("Heap", ["Object", "Data"], [["#1 Person", "Name = B"], ["#2 Person", "Name = C"]], { hl: [1] })] },
+      { cap: "`Rename` returns. Its frame is gone. Nothing points to #2 anymore, so the GC will free it later. `x.Name` is **B**.",
+        blocks: [T("Stack", ["Frame", "Variable", "Holds"], [["Main", "x", "→ #1"]], { ok: [0] }), T("Heap", ["Object", "Data"], [["#1 Person", "Name = B"], ["#2 Person", "Name = C (garbage)"]], { ok: [0], dim: [1] })] },
+      { cap: "Now with a **struct**: `var a = new PointS { X = 1 }; var b = a; b.X = 9;` Each box holds its own data. Changing `b` can't touch `a`.",
+        blocks: [T("Stack", ["Frame", "Variable", "Holds"], [["Main", "a", "{ X = 1 }"], ["Main", "b", "{ X = 9 }"]], { hl: [1] }), T("Heap", ["Object", "Data"], [["(nothing)", ""]], { dim: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "Run the code from the guess above. Then add `ref` to both the parameter and the call. Predict the output before running.",
+      code: `var x = new Person { Name = "A" };
+Rename(ref x);
+Console.WriteLine(x.Name);
+
+void Rename(ref Person p)
+{
+    p.Name = "B";
+    p = new Person { Name = "C" };
+}
+
+class Person { public string Name { get; set; } = ""; }`,
+      ans: ["Without `ref`: **B**. With `ref`: **C**.",
+            "With `ref`, `p` is not a copy of the box. It **is** `x`'s box. So `p = new Person(...)` replaces what `x` points to."] },
+    { do: "Try to change a struct inside a List, then inside an array. One line won't compile. Which one, and why?",
+      code: `var list = new List<PointS> { new PointS { X = 1 } };
+var arr  = new PointS[] { new PointS { X = 1 } };
+
+list[0].X = 5;
+arr[0].X = 5;
+
+struct PointS { public int X; }`,
+      ans: ["`list[0].X = 5` fails with **CS1612**. The List indexer is a method that **returns a copy** of the struct. Changing a temporary copy would do nothing, so the compiler stops you.",
+            "`arr[0].X = 5` works. An array element is accessed directly in place, not through a method.",
+            "This is the classic mutable-struct trap. With a class, both lines would work."] },
+    { do: "Predict, then run.",
+      code: `int n = 1;
+object o = n;   // boxing
+n = 2;
+Console.WriteLine(o);
+Console.WriteLine((int)o + n);`,
+      ans: ["`1`, then `3`. Boxing copied the value 1 into a new heap object. Changing `n` later doesn't affect that copy. Unboxing `(int)o` copies it back out: 1 + 2 = 3."] }
+  ],
+  say: "Every assignment copies the variable. For value types that copies the data; for reference types it copies the address, so both variables share one object. C# passes by value unless you use ref. I keep structs small and immutable, and avoid boxing in hot paths.",
+  qs: [
+    { q: "What does `a[0]` hold after this?", code: `
+var a = new int[] { 1, 2 };
+var b = a;
+b[0] = 9;`,
+      opts: ["9", "1", "0", "An error"], a: 0,
+      why: "Arrays are reference types, even arrays of ints. `b` and `a` hold the same address." },
+    { q: "Can a method change the caller's `string` variable without `ref`?",
+      opts: ["No. String is a reference type, but immutable, and the method only has a copy of the box", "Yes, strings are passed by reference", "Yes, with `+=`", "No, because string is a value type"], a: 0,
+      why: "`s += \"x\"` inside the method creates a new string and points the method's own box at it. The caller's box is untouched." },
+    { q: "Why are mutable structs risky?",
+      opts: ["You often edit a copy without noticing, so the change is lost", "Structs can't have methods", "They always live on the heap", "They're always slower than classes"], a: 0,
+      why: "Indexers, properties and `foreach` all give you copies of a struct." }
+  ]
+},
+/* ───────────────────────── 2. OOP ───────────────────────── */
+{
+  id: "oop", title: "Inheritance, virtual and interfaces",
+  problem: [
+    "You want code that works with \"any payment provider\" or \"any animal\", and still runs the right specific behavior for each one.",
+    "When the variable's type is only the base type, how does C# know which method to run? The answer explains `virtual`, `override`, `new`, and why interfaces make DI and testing possible."
+  ],
+  predict: {
+    q: "What does this print?",
+    code: `
+class A { public virtual string Hi() => "A"; }
+class B : A { public new string Hi() => "B"; }
+
+A obj = new B();
+Console.WriteLine(obj.Hi());`,
+    opts: ["A", "B", "AB", "Compile error"], a: 0,
+    why: "`new` doesn't replace A's method. It adds a separate method that happens to share the name. The variable's type is `A`, so A's method runs."
+  },
+  model: [
+    "Every object on the heap knows its **real type** (it's stored in the object's header). The variable's declared type only limits what you're allowed to call.",
+    "For a `virtual` method, the call is decided **at runtime**: the runtime looks at the object's real type and uses that type's **method table** (a list of method slots). This is called **dynamic dispatch**.",
+    "`override` **replaces** the base class's slot in the method table. So even through an `Animal` variable, a `Dog` object runs `Dog.Speak`.",
+    "`new` (method hiding) leaves the base slot alone and adds a second, unrelated method. The **compiler** picks one based on the variable's type. Same object, different result depending on the variable. That's why `new` is rarely used.",
+    "An **interface** is a contract: \"anything that is an `IPaymentProvider` has `Charge()`\". Calls through it are also looked up at runtime, so any implementation can be swapped in. DI, mocking and the Strategy pattern all rely on this.",
+    "An **abstract class** is a half-built class: shared fields and code, plus abstract methods the children must fill in. A class can inherit only one class but implement many interfaces.",
+    "**Encapsulation**: keep fields private and change them only through methods, so the class can protect its own rules (like \"balance can't go negative\").",
+    "**Composition over inheritance**: deep hierarchies break easily (change the base, break a child). Often a class should **hold** a dependency rather than **inherit** from it."
+  ],
+  steps: {
+    title: "Animal a = new Dog(); a.Speak();",
+    frames: [
+      { cap: "The variable's type is `Animal`, but the object on the heap is a `Dog`, and it knows that.",
+        blocks: [T("Stack", ["Variable", "Declared type", "Holds"], [["a", "Animal", "→ #1"]]), T("Heap", ["Object", "Real type"], [["#1", "Dog"]], { hl: [0] })] },
+      { cap: "With `virtual` / `override`: the runtime follows the address, sees **Dog**, and looks in Dog's method table. Dog's `override` replaced the Speak slot.",
+        blocks: [T("Animal method table", ["Slot", "Runs"], [["Speak", "Animal.Speak"]], { dim: [0] }), T("Dog method table", ["Slot", "Runs"], [["Speak", "Dog.Speak (override)"]], { ok: [0] })] },
+      { cap: "Result: **\"Woof\"**. The variable said Animal, the object said Dog, and the object won.",
+        blocks: [T("Call", ["Expression", "Result"], [["a.Speak()", "Woof"]], { ok: [0] })] },
+      { cap: "With `new` instead of `override`: Dog's table keeps Animal's Speak in the slot and adds a separate method. The compiler sees an `Animal` variable and calls the slot: **\"...\"**.",
+        blocks: [T("Dog method table (with new)", ["Slot", "Runs"], [["Speak (inherited slot)", "Animal.Speak"], ["Speak (new, separate)", "Dog.Speak"]], { hl: [0] }), T("Call", ["Expression", "Result"], [["a.Speak()", "..."]], { no: [0] })] },
+      { cap: "Same object through a `Dog` variable: `((Dog)a).Speak()` now picks the new method: \"Woof\". **Same object, two answers.** That surprise is why you almost always want `override`.",
+        blocks: [T("Call", ["Expression", "Result"], [["a.Speak()", "..."], ["((Dog)a).Speak()", "Woof"]], { hl: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Fill in a 2×2 table **before** running: Speak through an `Animal` variable and a `Dog` variable, with `override` and with `new`. Then run both versions.",
+      code: `Animal a = new Dog();
+Dog d = new Dog();
+Console.WriteLine(a.Speak());
+Console.WriteLine(d.Speak());
+
+class Animal { public virtual string Speak() => "..."; }
+class Dog : Animal { public override string Speak() => "Woof"; }
+// then change "override" to "new" and run again`,
+      ans: ["With `override`: Woof, Woof. The object's real type decides.",
+            "With `new`: ..., Woof. The variable's type decides."] },
+    { do: "Write a `BankAccount` with a **private** balance and a `Withdraw(decimal amount)` method that refuses to go below zero. From `Main`, try to set the balance directly.",
+      ans: ["Setting it from outside gives a compile error: the field is private. The only way to change the balance is through methods that check the rule. That's encapsulation."],
+      ansCode: `class BankAccount
+{
+    private decimal _balance;
+    public decimal Balance => _balance;
+
+    public void Deposit(decimal amount) => _balance += amount;
+
+    public bool Withdraw(decimal amount)
+    {
+        if (amount > _balance) return false;
+        _balance -= amount;
+        return true;
+    }
+}` },
+    { do: "Make an `IGreeter` interface with `string Greet(string name)`. Write two classes: `EnglishGreeter` and `BanglaGreeter`. Write one method `void Run(IGreeter g)` and call it with both.",
+      ans: ["`Run` never mentions a concrete class. You could add a third greeter without changing `Run` at all. That's the idea DI is built on: code depends on the contract, and the real class is plugged in from outside."],
+      ansCode: `Run(new EnglishGreeter());
+Run(new BanglaGreeter());
+
+void Run(IGreeter g) => Console.WriteLine(g.Greet("Samiul"));
+
+interface IGreeter { string Greet(string name); }
+class EnglishGreeter : IGreeter { public string Greet(string n) => $"Hello, {n}"; }
+class BanglaGreeter  : IGreeter { public string Greet(string n) => $"Assalamu alaikum, {n}"; }` }
+  ],
+  say: "Virtual calls are decided at runtime from the object's real type, through its method table; override replaces the slot, new only hides it. I use interfaces so callers depend on a contract and the implementation can be swapped, which is what DI and testing rely on. I prefer composition over deep inheritance.",
+  qs: [
+    { q: "When is an abstract class a better fit than an interface?",
+      opts: ["When the types share real code and state, like a base repository that holds the DbContext", "When a class needs several of them", "When unrelated types like Car and Bird both need Move()", "Never"], a: 0,
+      why: "Abstract classes share implementation. Interfaces share only the contract, and a class can have many." },
+    { q: "Why does dependency injection rely on interfaces?",
+      opts: ["Callers depend on the contract, so a real or fake implementation can be plugged in without changing them", "Interfaces are faster than classes", "The DI container can't create classes", "Interfaces use less memory"], a: 0,
+      why: "In a unit test you pass a fake `IEmailSender`; in production, the real one. The class under test never changes." },
+    { q: "`Animal a = new Cat();` and `Cat` **overrides** `Speak()`. Which runs for `a.Speak()`?",
+      opts: ["Cat.Speak, because the object's real type decides for virtual methods", "Animal.Speak, because of the variable's type", "Both", "It depends on the compiler"], a: 0,
+      why: "Dynamic dispatch looks at the object, not the variable." }
+  ]
+},
+/* ───────────────────────── 3. COLLECTIONS ───────────────────────── */
+{
+  id: "collections", title: "Collections and generics",
+  problem: [
+    "Choosing a collection is choosing how your data is laid out in memory. That layout decides which operations are fast and which are slow.",
+    "A wrong choice works fine with 100 items and falls over with 100,000."
+  ],
+  predict: {
+    q: "A `List<int>` has `Count = 4` and `Capacity = 4`. You call `Add` once more. What happens inside?",
+    opts: ["It creates a new array of size 8, copies the 4 items over, then adds the new one", "It links a new node to the end", "It throws an exception", "Capacity becomes 5"], a: 0,
+    why: "A List is an array inside. Arrays can't grow, so it makes a bigger one (double the size) and copies."
+  },
+  model: [
+    "`List<T>` is an **array** plus a `Count`. Reading `list[i]` is direct: start address + i × item size. O(1).",
+    "When the array is full, `Add` creates a new array **twice as big** and copies everything. That copy is O(n), but it happens rarely, so Add is O(1) on average (\"amortized\"). If you know the size, pass it: `new List<T>(10_000)`.",
+    "`Insert(0, x)` or `RemoveAt(0)` must shift every item → O(n). `Contains` checks items one by one → O(n).",
+    "`Dictionary<K,V>` calls `key.GetHashCode()`, uses that number to pick a **bucket**, then checks `Equals` on the few entries in that bucket. Average O(1).",
+    "That's why keys need correct `GetHashCode` and `Equals`, and why you must **never change a key's fields** after adding it: it would be sitting in the wrong bucket.",
+    "`HashSet<T>` is a Dictionary with keys only: fast `Contains` and no duplicates.",
+    "**Generics**: `List<int>` stores real ints, with no boxing, and the compiler checks types. The old `ArrayList` stored `object`, so every int was boxed and every read needed a cast.",
+    "`IEnumerable<T>` only means \"you can loop over me\" (maybe lazily). `IReadOnlyList<T>` adds Count and index. Accept the smallest interface you need."
+  ],
+  steps: {
+    title: "How a Dictionary finds a key",
+    frames: [
+      { cap: "`dict[\"apple\"] = 5`. Hash \"apple\" → say 93. With 8 buckets: 93 % 8 = **5**. It goes in bucket 5.",
+        blocks: [T("Buckets", ["#", "Entries"], [["0", ""], ["1", ""], ["2", ""], ["3", ""], ["4", ""], ["5", "apple → 5"], ["6", ""], ["7", ""]], { hl: [5] })] },
+      { cap: "Add \"kiwi\" (hash % 8 = 2) and \"plum\" (hash % 8 = 5). Plum lands in the same bucket as apple: a **collision**. Both are kept in bucket 5.",
+        blocks: [T("Buckets", ["#", "Entries"], [["0", ""], ["1", ""], ["2", "kiwi → 3"], ["3", ""], ["4", ""], ["5", "apple → 5, plum → 7"], ["6", ""], ["7", ""]], { hl: [2, 5] })] },
+      { cap: "Look up \"plum\": hash it → bucket 5. Compare with apple (not equal), then plum (equal). **2 comparisons**, no matter how many other keys exist.",
+        blocks: [T("Buckets", ["#", "Entries"], [["0", ""], ["1", ""], ["2", "kiwi → 3"], ["3", ""], ["4", ""], ["5", "apple → 5, plum → 7"], ["6", ""], ["7", ""]], { ok: [5], dim: [0, 1, 2, 3, 4, 6, 7] })] },
+      { cap: "`List.Contains(\"plum\")` has no hash to jump with. It compares from the start, one by one. With 1 million items, that's up to 1 million comparisons.",
+        blocks: [T("List", ["Index", "Value", "Compared?"], [["0", "apple", "yes"], ["1", "kiwi", "yes"], ["2", "fig", "yes"], ["…", "…", "yes"], ["999,999", "plum", "yes, found"]], { hl: [0, 1, 2, 3], ok: [4] })] },
+      { cap: "When buckets get too full, the Dictionary doubles the bucket count and places every key again. Like List growth, it's rare, so it averages out.",
+        blocks: [] }
+    ]
+  },
+  tryit: [
+    { do: "Time `List.Contains` against `HashSet.Contains`. Guess the difference first.",
+      code: `using System.Diagnostics;
+
+var list = Enumerable.Range(0, 100_000).ToList();
+var set  = new HashSet<int>(list);
+
+var sw = Stopwatch.StartNew();
+for (int i = 0; i < 10_000; i++) list.Contains(99_999);
+Console.WriteLine($"List:    {sw.ElapsedMilliseconds} ms");
+
+sw.Restart();
+for (int i = 0; i < 10_000; i++) set.Contains(99_999);
+Console.WriteLine($"HashSet: {sw.ElapsedMilliseconds} ms");`,
+      ans: ["List: hundreds of milliseconds (10,000 lookups × up to 100,000 comparisons each). HashSet: about 0 ms (10,000 lookups × about 1 comparison each).",
+            "Same answer, very different layout."] },
+    { do: "Watch a List grow. Print `Count` and `Capacity` after each Add, for 20 items. When does Capacity change?",
+      code: `var list = new List<int>();
+for (int i = 1; i <= 20; i++)
+{
+    list.Add(i);
+    Console.WriteLine($"Count {list.Count}, Capacity {list.Capacity}");
+}`,
+      ans: ["Capacity goes 4 → 8 → 16 → 32. It jumps only when the array is full, and doubles each time. Each jump is a new array + copy."] },
+    { do: "Break a HashSet by changing a key after adding it. Run this and explain the output.",
+      code: `var k = new Key { Id = 1 };
+var set = new HashSet<Key> { k };
+k.Id = 2;
+Console.WriteLine(set.Contains(k));
+Console.WriteLine(set.Count);
+
+class Key
+{
+    public int Id;
+    public override int GetHashCode() => Id;
+    public override bool Equals(object? o) => o is Key other && other.Id == Id;
+}`,
+      ans: ["`False`, then `1`. The object is in the set, but it was placed in the bucket for hash 1. Now its hash is 2, so `Contains` looks in a different bucket and finds nothing.",
+            "Rule: whatever feeds `GetHashCode` must not change while the object is used as a key. Records and immutable keys avoid this."] }
+  ],
+  say: "A List is an array that doubles when full, so index access is O(1) and searching is O(n). Dictionary and HashSet hash the key to jump to a bucket, so lookups are O(1) on average, as long as keys have stable hash codes. When I look things up by key inside a loop, I build a Dictionary first.",
+  qs: [
+    { q: "You must check \"have I seen this ID before?\" millions of times. Best choice?",
+      opts: ["`HashSet<int>`", "`List<int>` with `Contains`", "`Queue<int>`", "A sorted `int[]` searched with a for loop"], a: 0,
+      why: "Hashing jumps straight to the right bucket. A list scans." },
+    { q: "Why is `new List<Order>(50_000)` faster than `new List<Order>()` when you'll add 50,000 items?",
+      opts: ["It allocates the right size once, so no grow-and-copy steps happen", "It sorts the items", "It uses a HashSet inside", "It isn't faster"], a: 0,
+      why: "Starting from 4 and doubling to 65,536 means about 14 new arrays and copies." },
+    { q: "Why are generics better than storing everything as `object`?",
+      opts: ["Type checks happen at compile time, and value types aren't boxed", "They run on more threads", "They allow multiple inheritance", "They make the program smaller"], a: 0,
+      why: "`List<int>` stores ints directly. A list of `object` boxes each int and needs a cast to read it." }
+  ]
+},
+/* ───────────────────────── 4. DELEGATES ───────────────────────── */
+{
+  id: "delegates", title: "Delegates, lambdas and closures",
+  problem: [
+    "Sometimes you want to pass **behavior**, not data: \"here's how to filter\", \"call this when the order is placed\".",
+    "Delegates let you treat a method like a value. Lambdas make them short. Closures are where the surprises come from."
+  ],
+  predict: {
+    q: "What does this print?",
+    code: `
+var actions = new List<Action>();
+for (int i = 0; i < 3; i++)
+    actions.Add(() => Console.Write(i));
+
+foreach (var a in actions) a();`,
+    opts: ["333", "012", "000", "Compile error"], a: 0,
+    why: "All three lambdas use the **same** variable `i`, not a copy of its value. They run after the loop, when `i` is 3."
+  },
+  model: [
+    "A **delegate** is an object that holds a reference to a method (and the target object, for instance methods). Calling the delegate calls that method.",
+    "`Func<…, TResult>` returns a value, `Action<…>` returns nothing. They're ready-made delegate types, so you rarely declare your own.",
+    "A lambda that uses a local variable from outside is a **closure**. The compiler moves that variable out of the stack into a **hidden class** on the heap. Both the method and the lambda now use that one shared object.",
+    "That's why the lambda sees the **variable**, not a snapshot of its value. In a `for` loop, `i` is declared once, so every lambda shares it. `foreach` (since C# 5) creates a new variable each time round.",
+    "Captured variables live as long as the delegate does. A closure can keep objects alive longer than you expect.",
+    "An **event** is a delegate field that outsiders can only `+=` and `-=`. Only the owner can raise it. The publisher holds references to its subscribers' handlers, so a subscriber stays alive as long as the publisher does, unless it unsubscribes."
+  ],
+  steps: {
+    title: "What the compiler does with a closure",
+    frames: [
+      { cap: "You write this. `count` is a local variable, and the lambda changes it.",
+        blocks: [{ t: "code", code: `int count = 0;
+Action inc = () => count++;
+inc();
+inc();
+Console.WriteLine(count);` }] },
+      { cap: "The compiler rewrites it roughly like this. The local variable becomes a **field** on a hidden class, and the lambda becomes a method on that class.",
+        blocks: [{ t: "code", code: `class DisplayClass
+{
+    public int count;
+    public void Lambda() => count++;
+}
+
+var c = new DisplayClass();
+c.count = 0;
+Action inc = c.Lambda;   // delegate = (target c, method Lambda)
+inc();
+inc();
+Console.WriteLine(c.count);` }] },
+      { cap: "In memory: `c` points to the hidden object on the heap. The delegate points to the same object. There's only one `count`.",
+        blocks: [T("Stack", ["Variable", "Holds"], [["c", "→ #1"], ["inc", "→ #2"]]), T("Heap", ["Object", "Data"], [["#1 DisplayClass", "count = 0"], ["#2 Action", "target #1, method Lambda"]], { hl: [0] })] },
+      { cap: "Each call to `inc()` runs `Lambda` on #1. After two calls, `count` is 2, and `Main` sees 2 because it reads the same field.",
+        blocks: [T("Heap", ["Object", "Data"], [["#1 DisplayClass", "count = 2"], ["#2 Action", "target #1, method Lambda"]], { ok: [0] })] },
+      { cap: "The `for` loop: `i` is declared once, so there's **one** hidden object for the whole loop. All three lambdas point at it. After the loop, `i` is 3, so all print 3.",
+        blocks: [T("Heap", ["Object", "Data"], [["#1 DisplayClass", "i = 3"], ["lambda 1", "→ #1"], ["lambda 2", "→ #1"], ["lambda 3", "→ #1"]], { no: [0] })] },
+      { cap: "The fix: `int copy = i;` inside the loop body. A new variable each time round means a new hidden object each time. Each lambda gets its own: 0, 1, 2.",
+        blocks: [T("Heap", ["Object", "Data"], [["#1 DisplayClass", "copy = 0"], ["#2 DisplayClass", "copy = 1"], ["#3 DisplayClass", "copy = 2"]], { ok: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Run the loop from the guess. Fix it with a copy variable. Then try the same with `foreach (var i in Enumerable.Range(0, 3))`. What does foreach print, and why?",
+      ans: ["The copy fix prints `012`. The foreach version also prints `012` with no fix, because C# 5+ gives each foreach iteration its own new variable."],
+      ansCode: `for (int i = 0; i < 3; i++)
+{
+    int copy = i;
+    actions.Add(() => Console.Write(copy));
+}` },
+    { do: "Write a method that **returns** a function. After `MakeAdder` returns, its stack frame is gone. So where does `n` live when you call `add5(10)`?",
+      code: `Func<int, int> MakeAdder(int n) => x => x + n;
+
+var add5 = MakeAdder(5);
+Console.WriteLine(add5(10));`,
+      ans: ["Prints 15. `n` was captured, so the compiler stored it in a hidden object on the heap. The returned delegate holds a reference to that object, which keeps `n` alive."] },
+    { do: "Make a `Counter` class with `public event Action<int>? Reached;` and a method that raises it. Subscribe from outside. Then try to raise the event from outside: `counter.Reached?.Invoke(5);`. What happens?",
+      ans: ["Compile error CS0070: an event can only be invoked from inside the class that declares it. Outsiders can only `+=` and `-=`.",
+            "With a plain public delegate field (no `event` keyword), outsiders could invoke it, or wipe every subscriber with `= null`. `event` prevents both."] }
+  ],
+  say: "A delegate is an object pointing to a method. When a lambda captures a local variable, the compiler moves it into a hidden heap object, so the lambda sees the live variable, not a snapshot. That explains the classic for-loop bug, and why closures and event subscriptions can keep objects alive longer than expected.",
+  qs: [
+    { q: "What does `f()` return?", code: `
+int x = 1;
+Func<int> f = () => x;
+x = 2;`,
+      opts: ["2", "1", "0", "Compile error"], a: 0,
+      why: "The lambda captured the variable `x`, not the value 1. It reads x when it runs." },
+    { q: "Which type fits a method that takes a `string` and returns a `bool`?",
+      opts: ["`Func<string, bool>`", "`Action<string, bool>`", "`Action<bool>`", "`Func<bool, string>`"], a: 0,
+      why: "In Func, the last type is the return type." },
+    { q: "A short-lived page subscribes to a static app-wide event and never unsubscribes. What happens?",
+      opts: ["The page can never be garbage collected: a memory leak", "The event stops firing", "Compile error", "Nothing, the GC handles it"], a: 0,
+      why: "The static event holds the handler, the handler holds the page. Static fields are GC roots, so everything they reach stays alive." }
+  ]
+},
+/* ───────────────────────── 5. LINQ ───────────────────────── */
+{
+  id: "linq", title: "LINQ and deferred execution",
+  problem: [
+    "LINQ looks like it filters a list the moment you write `.Where(...)`. It doesn't.",
+    "Not knowing **when** it actually runs causes double database calls, surprising results, and whole tables loaded into memory."
+  ],
+  predict: {
+    q: "What does this print?",
+    code: `
+var nums = new List<int> { 1, 2, 3 };
+var q = nums.Select(n => n * 10);
+nums.Add(4);
+Console.WriteLine(q.Count());`,
+    opts: ["4", "3", "40", "0"], a: 0,
+    why: "`Select` didn't run when you wrote it. It ran at `Count()`, after 4 was added."
+  },
+  model: [
+    "`Where` and `Select` don't produce results. They return a small **iterator object** that remembers the source and your lambda. No work is done yet.",
+    "Work happens when something **pulls** items: `foreach`, `ToList()`, `Count()`, `First()`. The last iterator asks the one before it for the next item, all the way back to the source. Items flow through **one at a time**, like a pipeline.",
+    "Because nothing is stored, every enumeration runs the whole chain again. If you'll loop twice, call `ToList()` once.",
+    "**Streaming vs buffering**: `Where` and `Select` pass items through as they arrive. `OrderBy` and `GroupBy` must read **everything** before they can give you the first item.",
+    "**IQueryable** (EF Core): the lambdas are kept as **expression trees**, which are data describing your code. When you enumerate, EF reads the tree and writes SQL.",
+    "`AsEnumerable()` or `ToList()` switches to normal in-memory LINQ. Everything after that runs in C#, on rows already loaded from the database."
+  ],
+  steps: {
+    title: "nums.Where(n => n > 1).Select(n => n * 10).First()",
+    frames: [
+      { cap: "Building the query creates three linked iterator objects. No item has been looked at yet.",
+        blocks: [T("Pipeline", ["Stage", "State"], [["Source [1, 2, 3]", "waiting"], ["Where n > 1", "waiting"], ["Select n * 10", "waiting"], ["First()", "not called yet"]])] },
+      { cap: "`First()` is called. It asks Select for one item. Select asks Where. Where asks the source. The source gives **1**. Where checks `1 > 1`: false. It asks for another.",
+        blocks: [T("Pipeline", ["Stage", "State"], [["Source [1, 2, 3]", "gave 1"], ["Where n > 1", "1 rejected"], ["Select n * 10", "waiting"], ["First()", "waiting"]], { hl: [0], no: [1] })] },
+      { cap: "Source gives **2**. Where: `2 > 1`, passes. Select turns it into **20**. First receives 20 and **stops**.",
+        blocks: [T("Pipeline", ["Stage", "State"], [["Source [1, 2, 3]", "gave 2"], ["Where n > 1", "2 passed"], ["Select n * 10", "made 20"], ["First()", "got 20, done"]], { ok: [1, 2, 3] })] },
+      { cap: "Item **3 was never touched**. Lazy pipelines do only the work needed.",
+        blocks: [T("Items", ["Item", "Looked at?"], [["1", "yes"], ["2", "yes"], ["3", "never"]], { dim: [2] })] },
+      { cap: "Add `.OrderBy(n => n)` before First(). OrderBy can't know the smallest item until it has seen **all** of them, so it reads 1, 2 and 3 before giving anything back.",
+        blocks: [T("Items with OrderBy", ["Item", "Looked at?"], [["1", "yes"], ["2", "yes"], ["3", "yes"]], { hl: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Add a print inside the lambda to see exactly when it runs. Count the printed lines for each call.",
+      code: `var nums = new List<int> { 1, 2, 3, 4 };
+var q = nums.Where(n => { Console.WriteLine($"checking {n}"); return n > 1; });
+
+Console.WriteLine("--- First");
+q.First();
+Console.WriteLine("--- Count");
+q.Count();
+Console.WriteLine("--- Count again");
+q.Count();`,
+      ans: ["Nothing prints when `q` is created.",
+            "First: checks 1 and 2, then stops (2 lines). Count: all 4. Count again: all 4 **again**. The query re-runs every time. With a database query, that's a second round trip."] },
+    { do: "See IQueryable vs IEnumerable against the real database. Set up EF Core with SQL logging, then compare the SQL these two lines produce. (Needs the InterviewLab database and the SqlServer package. Change the server name if yours is different, e.g. `.\\SQLEXPRESS`.)",
+      code: `using Microsoft.EntityFrameworkCore;
+
+using var db = new Lab();
+var a = db.Orders.Where(o => o.Amount > 1990).Count();
+var b = db.Orders.AsEnumerable().Where(o => o.Amount > 1990).Count();
+Console.WriteLine($"{a} {b}");
+
+class Order { public int Id { get; set; } public int CustomerId { get; set; }
+  public string Status { get; set; } = ""; public decimal Amount { get; set; }
+  public DateTime CreatedAt { get; set; } }
+
+class Lab : DbContext
+{
+    public DbSet<Order> Orders => Set<Order>();
+    protected override void OnConfiguring(DbContextOptionsBuilder o) => o
+        .UseSqlServer("Server=localhost;Database=InterviewLab;Trusted_Connection=True;TrustServerCertificate=True")
+        .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
+}`,
+      ans: ["Both numbers are the same, but the SQL is very different.",
+            "Line `a`: `SELECT COUNT(*) FROM Orders WHERE Amount > 1990`. The database counts and returns one number.",
+            "Line `b`: `SELECT Id, CustomerId, Status, Amount, CreatedAt FROM Orders`. All 500,000 rows travel to your app, become objects, and C# counts them. Noticeably slower."] }
+  ],
+  say: "LINQ is lazy: Where and Select build a pipeline that runs when something enumerates it, pulling items one at a time, and it re-runs on every enumeration. With EF Core, IQueryable keeps the query as an expression tree that becomes SQL, so I keep filters on IQueryable and materialize only at the end.",
+  qs: [
+    { q: "With EF Core, which one is efficient?",
+      opts: ["`db.Users.Where(u => u.Active).Take(10).ToList()`", "`db.Users.ToList().Where(u => u.Active).Take(10)`", "`db.Users.AsEnumerable().Where(u => u.Active).Take(10)`", "All three send the same SQL"], a: 0,
+      why: "Only the first keeps Where and Take on IQueryable, so they become SQL." },
+    { q: "You call `.Count()` on a query from the database, then `foreach` over the same query. What happens?",
+      opts: ["Two database round trips, because each enumeration runs the query again", "One round trip; the result is cached", "An exception", "The foreach uses the Count result"], a: 0,
+      why: "Call `ToList()` once and use the list's Count." },
+    { q: "Why does `.OrderBy(...).First()` read every item, while `.Where(...).First()` may not?",
+      opts: ["OrderBy can't know the first item until it has seen all of them; Where can pass items through as they come", "OrderBy is buggy", "First always reads everything", "Where caches results"], a: 0,
+      why: "Sorting needs the full input. Filtering doesn't." }
+  ]
+},
+/* ───────────────────────── 6. EXCEPTIONS ───────────────────────── */
+{
+  id: "exceptions", title: "Exceptions",
+  problem: [
+    "When something fails deep inside your code, the code that can deal with it is often several calls up.",
+    "Exceptions jump straight there, cleaning up on the way. Knowing how that jump works explains `throw` vs `throw ex`, `finally`, and why exceptions are slow."
+  ],
+  predict: {
+    q: "What does this print?",
+    code: `
+static int F()
+{
+    try { return 1; }
+    finally { Console.Write("F "); }
+}
+
+Console.Write(F());`,
+    opts: ["F 1", "1", "1 F", "F"], a: 0,
+    why: "The return value 1 is decided, then `finally` runs (prints \"F \"), then the method actually returns and Main prints 1."
+  },
+  model: [
+    "When an exception is thrown, the runtime walks **up** the call stack, looking for a `catch` that matches the exception type.",
+    "Every method it leaves gets its `finally` blocks run on the way out. This is **stack unwinding**. `using` is just a `try/finally` that calls Dispose.",
+    "If no catch matches anywhere, the process crashes. In ASP.NET Core, the exception middleware is the last catch: it logs and returns 500.",
+    "The exception object records the stack trace from where it was **thrown**. `throw;` rethrows the same exception and keeps that trace. `throw ex;` throws it again **from here**, so the trace now starts at your catch block and hides the real failing line.",
+    "Throwing is **expensive**: capturing the stack trace and unwinding take real time. Use exceptions for unexpected failures, not normal flow. That's why `TryParse` exists.",
+    "Catch only where you can **do** something: retry, use a fallback, or wrap it with more context. When wrapping, pass the original as the inner exception: `throw new OrderFailedException(\"…\", ex);`",
+    "In async code, the exception is stored in the `Task` and thrown when you `await` it. A Task nobody awaits swallows its exception silently."
+  ],
+  steps: {
+    title: "An exception travels up the call stack",
+    frames: [
+      { cap: "Main calls PlaceOrder (has a catch), which calls Charge (has a finally), which calls Save. Save throws a `DbException`.",
+        blocks: [T("Call stack (top = newest)", ["Frame", "Has"], [["Save", "throw new DbException()"], ["Charge", "finally { release lock }"], ["PlaceOrder", "catch (DbException)"], ["Main", ""]], { no: [0] })] },
+      { cap: "Save has no catch. Its frame is removed.",
+        blocks: [T("Call stack", ["Frame", "Has"], [["Save", "removed"], ["Charge", "finally { release lock }"], ["PlaceOrder", "catch (DbException)"], ["Main", ""]], { dim: [0], hl: [1] })] },
+      { cap: "Charge has no catch, but it has a `finally`. It runs (the lock is released), then the frame is removed.",
+        blocks: [T("Call stack", ["Frame", "Has"], [["Save", "removed"], ["Charge", "finally ran → removed"], ["PlaceOrder", "catch (DbException)"], ["Main", ""]], { dim: [0], ok: [1], hl: [2] })] },
+      { cap: "PlaceOrder's catch matches `DbException`. It handles it. The program continues from there, as if nothing below ever happened.",
+        blocks: [T("Call stack", ["Frame", "Has"], [["PlaceOrder", "catch ran, handled"], ["Main", "continues normally"]], { ok: [0, 1] })] },
+      { cap: "If PlaceOrder caught only `TimeoutException`, nothing would match. The exception would reach Main, and with no catch there the app would crash.",
+        blocks: [T("Call stack", ["Frame", "Has"], [["PlaceOrder", "catch (TimeoutException), no match"], ["Main", "no catch → crash"]], { no: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Compare stack traces. Run with `throw;`, then change it to `throw ex;` and run again. Which line does the trace point to?",
+      code: `try { Outer(); }
+catch (Exception e) { Console.WriteLine(e.StackTrace); }
+
+void Outer()
+{
+    try { Inner(); }
+    catch (Exception ex) { throw; }   // then try: throw ex;
+}
+
+void Inner() => throw new InvalidOperationException("boom");`,
+      ans: ["With `throw;` the trace includes `Inner`, the method that actually failed.",
+            "With `throw ex;` the trace starts at `Outer`. The real source of the error is lost. That's why `throw ex;` makes production bugs harder to find."] },
+    { do: "Measure the cost of exceptions. Parse 100,000 bad strings with try/catch, then with TryParse.",
+      code: `using System.Diagnostics;
+
+var sw = Stopwatch.StartNew();
+for (int i = 0; i < 100_000; i++)
+{
+    try { int.Parse("abc"); } catch (FormatException) { }
+}
+Console.WriteLine($"try/catch: {sw.ElapsedMilliseconds} ms");
+
+sw.Restart();
+for (int i = 0; i < 100_000; i++) int.TryParse("abc", out _);
+Console.WriteLine($"TryParse:  {sw.ElapsedMilliseconds} ms");`,
+      ans: ["try/catch takes hundreds of milliseconds or more. TryParse takes a few milliseconds.",
+            "Each throw captures a stack trace and unwinds the stack. For expected failures like bad input, check first instead."] },
+    { do: "Call an async method that throws, but don't await it. Does anything print?",
+      code: `_ = Fail();
+await Task.Delay(500);
+Console.WriteLine("done");
+
+async Task Fail()
+{
+    await Task.Delay(100);
+    throw new Exception("lost");
+}`,
+      ans: ["Only \"done\" prints. The exception was stored in the Task, and nobody awaited the Task, so it vanished silently.",
+            "That's why fire-and-forget calls are dangerous: errors disappear. Await your tasks."] }
+  ],
+  say: "A thrown exception unwinds the stack, running finally blocks, until a matching catch is found. I rethrow with `throw;` to keep the original stack trace, only catch where I can actually handle or add context, and avoid exceptions for expected cases because throwing is expensive.",
+  qs: [
+    { q: "What's the difference between `throw;` and `throw ex;`?",
+      opts: ["`throw;` keeps the original stack trace; `throw ex;` restarts it from the current line", "No difference", "`throw ex;` is faster", "`throw;` swallows the exception"], a: 0,
+      why: "The trace tells you where the bug is. `throw ex;` overwrites it." },
+    { q: "You parse user input that is often invalid. Best approach?",
+      opts: ["`int.TryParse` and check the result", "`int.Parse` inside try/catch", "`Convert.ToInt32` and hope", "A regex, then `int.Parse`"], a: 0,
+      why: "Invalid input is expected, so it isn't exceptional. Avoid the cost of throwing." },
+    { q: "Does `finally` run if the `try` block returns?",
+      opts: ["Yes, before the method actually returns", "No", "Only if no exception was thrown", "Only in Debug builds"], a: 0,
+      why: "That's what makes `finally` (and `using`) reliable for cleanup." }
+  ]
+},
+/* ───────────────────────── 7. MEMORY ───────────────────────── */
+{
+  id: "memory", title: "Memory, GC and IDisposable",
+  problem: [
+    "C# frees memory for you, but not everything, and not immediately.",
+    "Knowing what the garbage collector actually does explains memory leaks in .NET, why `using` exists, and why allocating less makes code faster."
+  ],
+  predict: {
+    q: "A static `List<Order>` cache keeps getting orders added and never removed. Can the GC free those orders?",
+    opts: ["No. They're still reachable from a static field, so the GC treats them as in use", "Yes, after a while", "Yes, once they reach Gen 2", "Only if you call GC.Collect()"], a: 0,
+    why: "The GC frees what's unreachable, not what's unused. A static field keeps everything it points to alive for the whole app."
+  },
+  model: [
+    "The GC doesn't count references. It starts from **roots** (static fields, local variables on running threads' stacks, CPU registers) and **marks** every object it can reach. Anything not marked is garbage.",
+    "So a .NET \"memory leak\" means: something you no longer need is still **reachable**. Usually a static collection, an event subscription, or a cache with no expiry.",
+    "**Generations**: new objects start in **Gen 0**. A Gen 0 collection checks only young objects. It's fast, because most objects die young. Survivors move to Gen 1, then **Gen 2**. A Gen 2 collection checks everything and is expensive.",
+    "**Compacting**: after freeing, the GC slides the survivors together and updates every reference. Free space stays in one block, so allocating is just moving a pointer forward. Very cheap.",
+    "Objects of **85,000 bytes or more** go to the Large Object Heap. It's collected only with Gen 2 and isn't compacted by default. Reuse big buffers (`ArrayPool<T>`).",
+    "The GC only knows about **memory**. File handles, sockets and database connections are OS resources. `Dispose()` releases them **now**. `using` guarantees Dispose runs, even if an exception is thrown.",
+    "A **finalizer** runs \"eventually\", maybe much later, and makes the object survive one extra collection. It's only a safety net for raw OS handles."
+  ],
+  steps: {
+    title: "One Gen 0 collection",
+    frames: [
+      { cap: "Before the collection. Roots: a static `Cache` field and a local variable `req` in a running method. Objects #4 and #5 aren't referenced by anything.",
+        blocks: [T("Roots", ["Root", "Points to"], [["static Cache", "#1 Order"], ["local req", "#2 Request"]]), T("Gen 0 objects", ["Object", "Referenced by"], [["#1 Order", "Cache"], ["#2 Request", "req"], ["#3 Header", "#2"], ["#4 string", "nothing"], ["#5 byte[]", "nothing"]])] },
+      { cap: "**Mark**: start from each root and follow every reference. #1, #2 and #3 are reachable.",
+        blocks: [T("Gen 0 objects", ["Object", "Reachable?"], [["#1 Order", "yes"], ["#2 Request", "yes"], ["#3 Header", "yes (via #2)"], ["#4 string", "no"], ["#5 byte[]", "no"]], { ok: [0, 1, 2], no: [3, 4] })] },
+      { cap: "**Sweep and compact**: #4 and #5 are freed. Survivors slide together and are promoted to Gen 1.",
+        blocks: [T("After", ["Object", "Generation"], [["#1 Order", "Gen 1"], ["#2 Request", "Gen 1"], ["#3 Header", "Gen 1"]], { hl: [0, 1, 2] })] },
+      { cap: "Later the method returns, so `req` disappears. #2 and #3 become unreachable and will be freed. But #1 is still reachable from the static Cache, and it will stay for the life of the app. That's a leak, if nobody removes it.",
+        blocks: [T("Later", ["Object", "Status"], [["#1 Order", "kept forever (static root)"], ["#2 Request", "freed next time"], ["#3 Header", "freed next time"]], { no: [0], dim: [1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Watch the generations work. Allocate lots of short-lived strings and print how many collections ran in each generation.",
+      code: `for (int i = 0; i < 5_000_000; i++)
+{
+    var s = new string('x', 100);
+}
+Console.WriteLine($"Gen0: {GC.CollectionCount(0)}");
+Console.WriteLine($"Gen1: {GC.CollectionCount(1)}");
+Console.WriteLine($"Gen2: {GC.CollectionCount(2)}");`,
+      ans: ["Many Gen 0 collections, a few Gen 1, and almost no Gen 2. Each string dies right away, so cheap Gen 0 collections clean them all up. That's the generational design working."] },
+    { do: "Make a real leak. Add 1 MB arrays to a static list, then to a local list that goes out of scope. Compare memory after forcing a collection.",
+      code: `Leak();
+Console.WriteLine($"Static list: {GC.GetTotalMemory(true) / 1_000_000} MB");
+Holder.Cache.Clear();
+
+NoLeak();
+Console.WriteLine($"Local list:  {GC.GetTotalMemory(true) / 1_000_000} MB");
+
+void Leak()   { for (int i = 0; i < 100; i++) Holder.Cache.Add(new byte[1_000_000]); }
+void NoLeak() { var list = new List<byte[]>(); for (int i = 0; i < 100; i++) list.Add(new byte[1_000_000]); }
+
+static class Holder { public static List<byte[]> Cache = new(); }`,
+      ans: ["Static list: about 100 MB is still held after a full collection, because the static field is a root.",
+            "Local list: close to 0 MB. When `NoLeak` returned, the local was gone, so nothing reached the arrays."] },
+    { do: "See why Dispose matters. Open a file without disposing it, then try to delete it. Then fix it with `using`. (Works on Windows, where open files are locked.)",
+      code: `var fs = File.OpenWrite("test.txt");
+fs.WriteByte(1);
+File.Delete("test.txt");
+Console.WriteLine("deleted");`,
+      ans: ["`IOException`: the file is being used by another process (yours). The FileStream object still holds the OS file handle. The GC might close it someday, but not now.",
+            "With `using var fs = File.OpenWrite(\"test.txt\");` written in a block that ends before the delete, Dispose closes the handle immediately and the delete works."] }
+  ],
+  say: "The GC marks everything reachable from roots like static fields and stack variables, frees the rest, and compacts. It's generational because most objects die young. A .NET leak is something still reachable, like a static cache or an event subscription. The GC only manages memory, so connections and file handles need Dispose, which `using` guarantees.",
+  qs: [
+    { q: "Why do we need `using` if .NET has a garbage collector?",
+      opts: ["The GC frees memory, but not on time, and not OS resources like connections; Dispose releases them immediately", "The GC doesn't work on classes", "`using` makes code run faster", "It's only a style choice"], a: 0,
+      why: "An open DB connection waiting for the GC can exhaust the connection pool." },
+    { q: "Why are Gen 0 collections cheap?",
+      opts: ["They check only young objects, and most of those are already dead", "They skip compacting", "They run on the GPU", "They only run at night"], a: 0,
+      why: "Mark cost depends on live objects. In Gen 0 there are very few." },
+    { q: "Creating `new HttpClient()` for every request in a busy API causes what?",
+      opts: ["Socket exhaustion", "Memory drops to zero", "Only a compiler warning", "Faster requests"], a: 0,
+      why: "Each disposed client leaves its connection in a waiting state for a while. Under load you run out of sockets. Use `IHttpClientFactory`." }
+  ]
+},
+/* ───────────────────────── 8. ASYNC ───────────────────────── */
+{
+  id: "async", title: "async / await",
+  problem: [
+    "A web server has a limited number of threads. A database call takes 50 ms, and almost all of that time the thread is just **waiting**.",
+    "If the thread sits blocked during the wait, the server runs out of threads under load, even though the CPU is idle. `async/await` lets the thread go do other work during the wait."
+  ],
+  predict: {
+    q: "A request runs `await db.Users.ToListAsync()`. The database takes 2 seconds. What is the request's thread doing during those 2 seconds?",
+    opts: ["It's back in the thread pool, serving other requests", "Blocked, waiting for the database", "Sleeping until the database answers", "Spinning in a loop, checking"], a: 0,
+    why: "No thread waits for I/O. The request's remaining work is saved, and any free thread picks it up when the database replies."
+  },
+  model: [
+    "The compiler turns an async method into a **state machine**: your code is cut into pieces at each `await`.",
+    "At an `await` on an unfinished Task: the method saves its local variables into the state machine object, registers \"run the next piece when this Task finishes\", and **returns** an unfinished Task to its caller. The thread is free.",
+    "When the I/O finishes, the OS signals it, and a thread-pool thread (often a **different** one) runs the next piece.",
+    "**No thread waits for I/O.** That's why one server can handle thousands of concurrent requests with a few dozen threads.",
+    "`.Result` and `.Wait()` block the current thread until the Task is done, which throws the benefit away. Under load: **thread pool starvation** (the pool adds new threads slowly). With a single-thread context (UI apps, old ASP.NET): **deadlock**, because the next piece needs the very thread you're blocking.",
+    "`Task.WhenAll`: start several operations, then await them together. Total time ≈ the slowest one, not the sum.",
+    "`async void` returns no Task, so nobody can await it or catch its exception. Use it only for event handlers.",
+    "Async doesn't make **CPU** work faster. It frees threads during waits. CPU-heavy work needs real parallelism."
+  ],
+  steps: {
+    title: "Threads during `await db.GetUserAsync()`",
+    frames: [
+      { cap: "Thread 7 runs the request handler until it reaches `await`. The query is sent to the database.",
+        blocks: [T("Timeline", ["Time", "Thread 7", "Thread 12", "Database"], [["0 ms", "handler runs, sends query, hits await", "idle", "query received"]], { hl: [0] })] },
+      { cap: "The Task isn't finished, so the method returns. Thread 7 goes back to the pool and serves another request. **Nobody is waiting.**",
+        blocks: [T("Timeline", ["Time", "Thread 7", "Thread 12", "Database"], [["0 ms", "handler runs, sends query, hits await", "idle", "query received"], ["1–49 ms", "serving another request", "idle", "working…"]], { ok: [1] })] },
+      { cap: "The database answers. Thread 12 (a different thread) picks up the rest of the handler and sends the response.",
+        blocks: [T("Timeline", ["Time", "Thread 7", "Thread 12", "Database"], [["0 ms", "handler runs, sends query, hits await", "idle", "query received"], ["1–49 ms", "serving another request", "idle", "working…"], ["50 ms", "still busy elsewhere", "runs the rest, sends response", "done"]], { ok: [2] })] },
+      { cap: "Now with `.Result`: Thread 7 is **blocked** for 50 ms doing nothing. With 200 requests at once, that's 200 blocked threads. The pool adds threads only slowly, so new requests queue up.",
+        blocks: [T("Timeline (.Result)", ["Time", "Thread 7", "Database"], [["0 ms", "sends query, then blocks", "query received"], ["1–49 ms", "blocked, useless", "working…"], ["50 ms", "continues", "done"]], { no: [1] })] },
+      { cap: "Deadlock (UI app or old ASP.NET): the UI thread blocks in `.Result`. When the query finishes, the next piece must run **on the UI thread**, which is blocked waiting for that very piece. Both wait forever.",
+        blocks: [T("Deadlock", ["Who", "Waiting for"], [["UI thread (.Result)", "the Task to finish"], ["Task's next piece", "the UI thread to be free"]], { no: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Time sequential awaits vs `Task.WhenAll`.",
+      code: `using System.Diagnostics;
+
+var sw = Stopwatch.StartNew();
+await Task.Delay(1000);
+await Task.Delay(1000);
+Console.WriteLine($"One after another: {sw.ElapsedMilliseconds} ms");
+
+sw.Restart();
+var t1 = Task.Delay(1000);
+var t2 = Task.Delay(1000);
+await Task.WhenAll(t1, t2);
+Console.WriteLine($"WhenAll: {sw.ElapsedMilliseconds} ms");`,
+      ans: ["About 2000 ms vs about 1000 ms. Both delays were started before the first await, so they wait at the same time."] },
+    { do: "Print the thread ID before and after an await, a few times. Does the code continue on the same thread?",
+      code: `for (int i = 0; i < 5; i++)
+{
+    var before = Environment.CurrentManagedThreadId;
+    await Task.Delay(100);
+    var after = Environment.CurrentManagedThreadId;
+    Console.WriteLine($"{before} -> {after}");
+}`,
+      ans: ["Often a different number after the await. In a console app there's no special context, so any free pool thread continues the method. The method's local variables travelled in the state machine object, not on a thread."] },
+    { do: "See thread pool starvation. Run 200 tasks that each wait 1 second: first by blocking, then with await. Guess both times before running.",
+      code: `using System.Diagnostics;
+
+var sw = Stopwatch.StartNew();
+await Task.WhenAll(Enumerable.Range(0, 200)
+    .Select(_ => Task.Run(() => Task.Delay(1000).Wait())));
+Console.WriteLine($"Blocking: {sw.ElapsedMilliseconds} ms");
+
+sw.Restart();
+await Task.WhenAll(Enumerable.Range(0, 200)
+    .Select(_ => Task.Run(async () => await Task.Delay(1000))));
+Console.WriteLine($"Async: {sw.ElapsedMilliseconds} ms");`,
+      ans: ["Blocking: several seconds. Each task holds a thread for a full second, and the pool only adds new threads gradually, so tasks queue up waiting for a thread.",
+            "Async: about 1000 ms. No thread is held during the wait, so all 200 wait at the same time with just a few threads."] }
+  ],
+  say: "The compiler turns an async method into a state machine. At an await on unfinished I/O, the method returns and the thread goes back to the pool; no thread waits for I/O. That's what lets a server scale. Blocking with .Result throws that away and can starve the pool or deadlock. I use Task.WhenAll for independent calls and never async void outside event handlers.",
+  qs: [
+    { q: "In ASP.NET Core, why is `GetDataAsync().Result` a problem under load?",
+      opts: ["Each call holds a thread doing nothing, so the pool runs out and requests queue", "The method runs twice", "It doesn't compile", "There's no problem"], a: 0,
+      why: "Async is only useful if threads are released during waits. `.Result` keeps them." },
+    { q: "What's wrong with `public async void SaveAsync()`?",
+      opts: ["The caller can't await it or catch its exceptions", "async void only runs on the UI thread", "It's slower than async Task", "Nothing"], a: 0,
+      why: "An exception in async void goes straight to the context and can crash the process." },
+    { q: "Does `async/await` make a CPU-heavy loop finish faster?",
+      opts: ["No. It frees threads while waiting on I/O; CPU work still needs real threads", "Yes, it uses all cores automatically", "Yes, about twice as fast", "Only in .NET 8"], a: 0,
+      why: "For CPU work, use `Parallel.For` or similar." }
+  ]
+},
+/* ───────────────────────── 9. THREADS ───────────────────────── */
+{
+  id: "threads", title: "Threads and race conditions",
+  problem: [
+    "When two threads touch the same data at the same time, the result can depend on timing.",
+    "These bugs pass every test on your laptop and fail in production under load."
+  ],
+  predict: {
+    q: "1,000 parallel iterations each run `count++` on a shared int. What's the result?",
+    code: `
+int count = 0;
+Parallel.For(0, 1000, _ => count++);
+Console.WriteLine(count);`,
+    opts: ["Often less than 1000", "Always 1000", "Always more than 1000", "An exception"], a: 0,
+    why: "`count++` isn't one step. Threads interrupt each other in the middle and some increments get lost."
+  },
+  model: [
+    "`count++` is **three** steps: read `count` into a CPU register, add 1, write it back. Another thread can run between any of those steps.",
+    "Two threads both read 5, both write 6. Two increments happened, but the count only went up by 1. That's a **race condition**.",
+    "`Interlocked.Increment(ref count)` does all three steps as **one** CPU instruction. Nothing can get in between.",
+    "`lock (gate) { ... }` lets only one thread inside the block at a time. Others wait at the door. Keep the block tiny. Lock on a `private readonly object`, never on `this` or a string.",
+    "You **can't `await` inside `lock`**: a lock belongs to a thread, and after an await you may be on a different thread. `SemaphoreSlim(1, 1)` with `WaitAsync()` works across awaits.",
+    "**Deadlock**: two locks taken in opposite order by two threads (the same idea as in databases).",
+    "The best fix is often **no shared mutable data**: give each thread its own piece and combine at the end, use immutable objects, or use the concurrent collections."
+  ],
+  steps: {
+    title: "Two threads run count++ at the same time",
+    frames: [
+      { cap: "`count` is 5. Thread A reads it into its register.",
+        blocks: [T("Timeline", ["Step", "Thread A", "Thread B", "count in memory"], [["1", "read → 5", "", "5"]], { hl: [0] })] },
+      { cap: "Before A writes back, Thread B also reads: 5.",
+        blocks: [T("Timeline", ["Step", "Thread A", "Thread B", "count in memory"], [["1", "read → 5", "", "5"], ["2", "", "read → 5", "5"]], { hl: [1] })] },
+      { cap: "A adds 1 and writes 6.",
+        blocks: [T("Timeline", ["Step", "Thread A", "Thread B", "count in memory"], [["1", "read → 5", "", "5"], ["2", "", "read → 5", "5"], ["3", "5 + 1, write 6", "", "6"]], { hl: [2] })] },
+      { cap: "B adds 1 to **its** 5 and writes 6. Two increments, but count only went from 5 to 6. One update was **lost**.",
+        blocks: [T("Timeline", ["Step", "Thread A", "Thread B", "count in memory"], [["1", "read → 5", "", "5"], ["2", "", "read → 5", "5"], ["3", "5 + 1, write 6", "", "6"], ["4", "", "5 + 1, write 6", "6 (should be 7)"]], { no: [3] })] },
+      { cap: "With a `lock`: B can't start until A has finished all three steps. B reads 6 and writes 7. Correct, at the cost of B waiting.",
+        blocks: [T("Timeline (lock)", ["Step", "Thread A", "Thread B", "count in memory"], [["1", "enter lock, read 5", "waits at lock", "5"], ["2", "write 6, exit lock", "waits", "6"], ["3", "", "enter lock, read 6", "6"], ["4", "", "write 7, exit lock", "7"]], { wait: [0, 1], ok: [3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Run three versions of a counter with 1,000,000 parallel increments: plain `++`, `Interlocked`, and `lock`. Compare the results and the times.",
+      code: `using System.Diagnostics;
+
+const int N = 1_000_000;
+int plain = 0, inter = 0, locked = 0;
+var gate = new object();
+
+var sw = Stopwatch.StartNew();
+Parallel.For(0, N, _ => plain++);
+Console.WriteLine($"plain:       {plain} in {sw.ElapsedMilliseconds} ms");
+
+sw.Restart();
+Parallel.For(0, N, _ => Interlocked.Increment(ref inter));
+Console.WriteLine($"Interlocked: {inter} in {sw.ElapsedMilliseconds} ms");
+
+sw.Restart();
+Parallel.For(0, N, _ => { lock (gate) locked++; });
+Console.WriteLine($"lock:        {locked} in {sw.ElapsedMilliseconds} ms");`,
+      ans: ["plain: less than 1,000,000, and different every run. Lost updates.",
+            "Interlocked and lock: exactly 1,000,000. The lock is usually slower, because threads queue at the door."] },
+    { do: "Try to `await` inside a `lock`. Read the compiler error, then fix it with `SemaphoreSlim`.",
+      code: `var gate = new object();
+lock (gate)
+{
+    await Task.Delay(10);
+}`,
+      ans: ["Error CS1996: cannot await in the body of a lock statement. After the await, the code might continue on another thread, which doesn't own the lock.",
+            "SemaphoreSlim isn't tied to a thread, so it works with await."],
+      ansCode: `var sem = new SemaphoreSlim(1, 1);
+await sem.WaitAsync();
+try
+{
+    await Task.Delay(10);
+}
+finally
+{
+    sem.Release();
+}` },
+    { do: "`ConcurrentDictionary.GetOrAdd` is thread-safe. But is its factory function called only once? Run this and look at `calls`.",
+      code: `using System.Collections.Concurrent;
+
+var dict = new ConcurrentDictionary<int, string>();
+int calls = 0;
+Parallel.For(0, 100, _ =>
+    dict.GetOrAdd(1, k => { Interlocked.Increment(ref calls); Thread.Sleep(10); return "value"; }));
+Console.WriteLine($"factory ran {calls} times, dict has {dict.Count} entry");`,
+      ans: ["The factory usually runs **several** times, but the dictionary still has only 1 entry. Several threads saw \"key missing\" at once and each ran the factory; only one result was kept.",
+            "If the factory is expensive or has side effects (like a DB insert), wrap the value in `Lazy<T>` so the real work happens once."] }
+  ],
+  say: "count++ is read, add, write, so threads can interleave and lose updates. I use Interlocked for simple counters, lock for small critical sections, and SemaphoreSlim when the critical section contains an await. Better still, I avoid shared mutable state with per-thread data, immutable objects or concurrent collections.",
+  qs: [
+    { q: "You need a lock around code that contains `await`. What do you use?",
+      opts: ["`SemaphoreSlim` with `WaitAsync()` and `Release()`", "`lock`", "`Monitor.Enter`", "A static bool flag"], a: 0,
+      why: "A lock is owned by a thread; after await you may be on another thread. A semaphore just counts." },
+    { q: "Thread 1 locks A then B. Thread 2 locks B then A. What's the risk?",
+      opts: ["Deadlock", "A race condition", "Boxing", "No risk"], a: 0,
+      why: "Each holds one lock and waits forever for the other. Always take locks in the same order." },
+    { q: "Why is `lock (this)` a bad idea?",
+      opts: ["Outside code can lock the same object and cause unexpected blocking or deadlocks", "It doesn't compile", "It locks every object", "It's slower"], a: 0,
+      why: "Anyone with a reference to your object can lock on it. A private object can't be locked by anyone else." }
+  ]
+},
+/* ───────────────────────── 10. MODERN ───────────────────────── */
+{
+  id: "modern", title: "Records, nullability and modern C#",
+  problem: [
+    "Most modern C# features do one of two things: make the compiler **write boilerplate** for you, or make it **catch bugs** (like null references) before the code runs.",
+    "If you know what a feature compiles into, you can explain it in an interview instead of reciting it."
+  ],
+  predict: {
+    q: "What does this print?",
+    code: `
+public record Money(decimal Amount, string Currency);
+
+var a = new Money(10, "USD");
+var b = new Money(10, "USD");
+Console.WriteLine(a == b);`,
+    opts: ["True", "False", "Compile error", "It depends on the hash code"], a: 0,
+    why: "The compiler generated an `==` that compares every property. With a normal class, `==` compares addresses, so it would be False."
+  },
+  model: [
+    "`record` = a class where the compiler **generates** `Equals`, `GetHashCode`, `==`, a readable `ToString`, and a copy method for `with`. Equality compares every property's value.",
+    "`with` makes a **shallow** copy and changes the listed properties. The original isn't touched. Shallow means a `List` property is shared between the copy and the original.",
+    "`record struct` is the same idea for a value type.",
+    "**Nullable reference types**: with it on, `string` means \"never null\" and `string?` means \"may be null\". The compiler tracks this through your code and warns before you dereference something that could be null. It's **compile-time only**: nothing changes at runtime.",
+    "`a?.B` means \"`a == null ? null : a.B`\". `x ?? y` means \"`x` unless it's null, then `y`\".",
+    "`switch` expressions and pattern matching (`is`, property patterns) compile into ordinary `if` checks. They're about readability.",
+    "`const` values are **copied into the calling code** at compile time. If a library changes a `const`, callers keep the old value until they're recompiled. `readonly` is read at runtime, and can be set in the constructor."
+  ],
+  steps: {
+    title: "What one line of record becomes",
+    frames: [
+      { cap: "You write one line.",
+        blocks: [{ t: "code", code: `public record Money(decimal Amount, string Currency);` }] },
+      { cap: "The compiler generates a class with init-only properties and a constructor.",
+        blocks: [{ t: "code", code: `public class Money
+{
+    public decimal Amount  { get; init; }
+    public string Currency { get; init; }
+
+    public Money(decimal amount, string currency)
+        => (Amount, Currency) = (amount, currency);` }] },
+      { cap: "It generates value equality: two Money objects are equal when every property is equal. And a matching hash code, so records work as dictionary keys.",
+        blocks: [{ t: "code", code: `    public virtual bool Equals(Money? other)
+        => other is not null
+           && Amount == other.Amount
+           && Currency == other.Currency;
+
+    public override int GetHashCode()
+        => HashCode.Combine(Amount, Currency);
+
+    public static bool operator ==(Money? a, Money? b) => /* uses Equals */;` }] },
+      { cap: "And a hidden copy method used by `with`. `a with { Amount = 20 }` = clone, then set Amount.",
+        blocks: [{ t: "code", code: `    public override string ToString()
+        => $"Money {{ Amount = {Amount}, Currency = {Currency} }}";
+
+    // used by: var b = a with { Amount = 20 };
+    protected Money(Money original) { Amount = original.Amount; Currency = original.Currency; }
+}` }] },
+      { cap: "So `new Money(10, \"USD\") == new Money(10, \"USD\")` is **true**. For a normal class the default `==` compares addresses, and two `new` objects never share one.",
+        blocks: [T("Comparison", ["Type", "a == b", "Why"], [["record Money", "True", "compares Amount and Currency"], ["class Money", "False", "compares addresses"]], { ok: [0], no: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Make the same type as a `class` and as a `record`. Print `==` and `ToString()` for both.",
+      code: `var c1 = new MoneyC(10, "USD"); var c2 = new MoneyC(10, "USD");
+var r1 = new MoneyR(10, "USD"); var r2 = new MoneyR(10, "USD");
+Console.WriteLine($"class:  {c1 == c2}  {c1}");
+Console.WriteLine($"record: {r1 == r2}  {r1}");
+
+class MoneyC { public decimal A; public string C;
+  public MoneyC(decimal a, string c) { A = a; C = c; } }
+record MoneyR(decimal A, string C);`,
+      ans: ["class: `False` and just the type name `MoneyC`.",
+            "record: `True` and `MoneyR { A = 10, C = USD }`. Both come from code the compiler generated."] },
+    { do: "`with` is a **shallow** copy. Predict the output before running.",
+      code: `var a = new Post("Hi", new List<string> { "csharp" });
+var b = a with { Title = "Hello" };
+b.Tags.Add("dotnet");
+
+Console.WriteLine(a.Title + " " + string.Join(",", a.Tags));
+Console.WriteLine(b.Title + " " + string.Join(",", b.Tags));
+
+record Post(string Title, List<string> Tags);`,
+      ans: ["`Hi csharp,dotnet` and `Hello csharp,dotnet`.",
+            "The title was replaced in the copy only. But `with` copied the **reference** to the list, so both records share one list. Records are only as immutable as their properties. Use `IReadOnlyList` or an immutable collection for real immutability."] },
+    { do: "Make sure `<Nullable>enable</Nullable>` is in your .csproj (it's on by default in new projects). Write the code below and read the warning. Then fix it two different ways.",
+      code: `string? name = GetName();
+Console.WriteLine(name.Length);
+
+string? GetName() => DateTime.Now.Second % 2 == 0 ? "Sam" : null;`,
+      ans: ["Warning CS8602: dereference of a possibly null reference. The compiler saw `string?` and knows `name` may be null here.",
+            "Fix 1: check first (`if (name != null) ...`). The compiler sees the check and stops warning inside it. Fix 2: `name?.Length ?? 0`."] }
+  ],
+  say: "A record is a class where the compiler generates value-based equality, hash code, ToString and a copy method for `with`, which is a shallow copy. Nullable reference types are compile-time analysis: string? marks values that can be null and the compiler warns before I dereference them. I use records for DTOs and value objects.",
+  qs: [
+    { q: "What's the difference between `const` and `readonly`?",
+      opts: ["`const` is baked into the calling code at compile time; `readonly` is read at runtime and can be set in the constructor", "No difference", "`readonly` is faster", "`const` can be changed in the constructor"], a: 0,
+      why: "That's why public consts in shared libraries can cause stale values in apps that weren't recompiled." },
+    { q: "`user` is null. What is `name`?", code: `
+var name = user?.Profile?.Name ?? "Guest";`,
+      opts: ["\"Guest\"", "null", "NullReferenceException", "An empty string"], a: 0,
+      why: "`?.` stops at null and gives null; `??` replaces that null with \"Guest\"." },
+    { q: "Does turning on nullable reference types stop `NullReferenceException` at runtime?",
+      opts: ["No. It only adds compile-time warnings; runtime behavior is unchanged", "Yes, completely", "Yes, it adds null checks to every method", "Only in Release builds"], a: 0,
+      why: "It helps you find the bugs earlier, but it can't stop a null that comes from outside (JSON, reflection, the `!` operator)." }
+  ]
+},
+/* ───────────────────────── 11. ASP.NET ───────────────────────── */
+{
+  id: "aspnet", title: "ASP.NET Core: middleware and DI",
+  problem: [
+    "An ASP.NET Core app is two things: a **pipeline** every request travels through, and a **container** that creates your services.",
+    "Most interview questions here (middleware order, service lifetimes, captive dependencies) come straight from how those two work."
+  ],
+  predict: {
+    q: "A Singleton service takes `AppDbContext` (Scoped) in its constructor. Two different requests use that singleton. Which DbContext do they get?",
+    opts: ["The same one, forever. It was captured when the singleton was created", "Each request gets its own", "A new one per method call", "A compile error stops this"], a: 0,
+    why: "A singleton is built once and keeps whatever it received. The scoped DbContext is now shared by every request and thread: stale data and thread-safety errors."
+  },
+  model: [
+    "**Middleware**: each piece receives the request and a `next` function. It can do something, call `next()` to pass the request on, then do something on the way back. It's like nested function calls: the first one added is the **outermost**.",
+    "A middleware that doesn't call `next` **short-circuits**: the request stops there. That's how authorization returns 403, or static files return a file without reaching your controller.",
+    "So order matters: exception handling first (outermost, so it catches everything), then routing, authentication (who are you?), authorization (are you allowed?), then your endpoints.",
+    "**DI container**: you register \"when someone asks for `IOrderService`, create `OrderService`\". The container then builds the whole tree of constructor dependencies for you.",
+    "**Lifetimes**: **Singleton** = one instance for the app's life. **Scoped** = one per scope, and ASP.NET creates **one scope per request**. **Transient** = a new instance every time one is asked for.",
+    "When the request ends, its scope is disposed, which disposes its scoped services (closing the DbContext).",
+    "**Captive dependency**: a service must only depend on services that live **as long or longer**. Singleton → Singleton only. Scoped → Scoped or Singleton. Transient → anything."
+  ],
+  steps: {
+    title: "GET /orders/5 travels through the app",
+    frames: [
+      { cap: "The request enters the **exception handler** first. It wraps everything after it in a try/catch, then calls next.",
+        blocks: [T("Pipeline", ["Middleware", "What happens"], [["Exception handler", "try { next() }"], ["Routing", ""], ["Authentication", ""], ["Authorization", ""], ["Endpoint", ""]], { hl: [0] })] },
+      { cap: "**Routing** matches `/orders/5` to the endpoint `GetOrder(int id)` and remembers it. Next.",
+        blocks: [T("Pipeline", ["Middleware", "What happens"], [["Exception handler", "try { next() }"], ["Routing", "matched GetOrder"], ["Authentication", ""], ["Authorization", ""], ["Endpoint", ""]], { hl: [1] })] },
+      { cap: "**Authentication** reads the cookie or JWT and sets `HttpContext.User`. It doesn't block anyone. It only answers \"who are you?\"",
+        blocks: [T("Pipeline", ["Middleware", "What happens"], [["Exception handler", "try { next() }"], ["Routing", "matched GetOrder"], ["Authentication", "User = samiul"], ["Authorization", ""], ["Endpoint", ""]], { hl: [2] })] },
+      { cap: "**Authorization**: the endpoint requires role Admin. The user isn't Admin, so it returns **403** and does **not** call next. The endpoint never runs.",
+        blocks: [T("Pipeline", ["Middleware", "What happens"], [["Exception handler", "try { next() }"], ["Routing", "matched GetOrder"], ["Authentication", "User = samiul"], ["Authorization", "403, stops here"], ["Endpoint", "never reached"]], { no: [3], dim: [4] })] },
+      { cap: "If the user is allowed, the endpoint runs. The response then travels back **out** through the same middleware in reverse order.",
+        blocks: [T("Pipeline", ["Middleware", "Way in", "Way out"], [["Exception handler", "1", "9"], ["Routing", "2", "8"], ["Authentication", "3", "7"], ["Authorization", "4", "6"], ["Endpoint", "5", "—"]], { ok: [4] })] },
+      { cap: "**DI for this request**: a new scope is created. The controller asks for `OrderService` and `AppDbContext`; OrderService also asks for `AppDbContext`. Both get the **same** DbContext, because it's Scoped. When the request ends, the scope is disposed.",
+        blocks: [T("Request scope", ["Service", "Lifetime", "Instance"], [["AppDbContext", "Scoped", "#A (shared in this request)"], ["OrderService", "Scoped", "#B, holds #A"], ["IClock", "Singleton", "#1 (same for every request)"], ["EmailBuilder", "Transient", "new each time asked"]], { hl: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "Create a web app (`dotnet new web -n DiLab`) and replace `Program.cs` with this. Open `/` in the browser and refresh a few times. Watch which IDs change.",
+      code: `var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddTransient<TransientDep>();
+builder.Services.AddScoped<ScopedDep>();
+builder.Services.AddSingleton<SingletonDep>();
+var app = builder.Build();
+
+app.MapGet("/", (TransientDep t1, TransientDep t2, ScopedDep s1, ScopedDep s2, SingletonDep g) =>
+    $"Transient: {t1.Id} / {t2.Id}\\nScoped:    {s1.Id} / {s2.Id}\\nSingleton: {g.Id}");
+
+app.Run();
+
+class Dep { public string Id { get; } = Guid.NewGuid().ToString()[..4]; }
+class TransientDep : Dep { }
+class ScopedDep : Dep { }
+class SingletonDep : Dep { }`,
+      ans: ["**Transient**: the two IDs differ even inside one request. A new object every time one is asked for.",
+            "**Scoped**: the two IDs are the same inside a request, and change on refresh. One per request.",
+            "**Singleton**: never changes until you restart the app."] },
+    { do: "Create a captive dependency on purpose: register a Singleton whose constructor takes `ScopedDep`. Run the app. What happens?",
+      code: `builder.Services.AddSingleton<BadSingleton>();
+// ...
+app.MapGet("/bad", (BadSingleton b) => b.Scoped.Id);
+
+class BadSingleton
+{
+    public ScopedDep Scoped { get; }
+    public BadSingleton(ScopedDep s) => Scoped = s;
+}`,
+      ans: ["In Development, the app fails with: \"Cannot consume scoped service 'ScopedDep' from singleton 'BadSingleton'\". Scope validation catches it.",
+            "In Production that check is off by default, so the bug would silently ship. Fix: inject `IServiceScopeFactory` into the singleton and create a scope when you need the scoped service."] },
+    { do: "Add two middlewares that print on the way in and on the way out. Predict the order of the 5 lines before calling `/`.",
+      code: `app.Use(async (ctx, next) => { Console.WriteLine("A in");  await next(); Console.WriteLine("A out"); });
+app.Use(async (ctx, next) => { Console.WriteLine("B in");  await next(); Console.WriteLine("B out"); });
+app.MapGet("/", () => { Console.WriteLine("endpoint"); return "ok"; });`,
+      ans: ["A in, B in, endpoint, B out, A out. Like nested calls: the first one added wraps everything after it."] }
+  ],
+  say: "Middleware is a chain where each piece can act, call next, and act again on the way back, so order matters and any piece can short-circuit. The DI container builds constructor dependencies with three lifetimes; ASP.NET makes one scope per request, so DbContext is scoped. A service must never depend on a shorter-lived one, like a singleton holding a scoped service.",
+  qs: [
+    { q: "Correct DI lifetime for an EF Core `DbContext` in a web app?",
+      opts: ["Scoped", "Singleton", "Transient", "A static field"], a: 0,
+      why: "One per request: everything in a request shares one change tracker and transaction, and it's disposed when the request ends." },
+    { q: "The user is logged in but lacks the required role. Which status code?",
+      opts: ["403 Forbidden", "401 Unauthorized", "404 Not Found", "400 Bad Request"], a: 0,
+      why: "401 = \"we don't know who you are\". 403 = \"we know, and you're not allowed\"." },
+    { q: "You add `UseAuthorization()` before `UseAuthentication()`. What happens?",
+      opts: ["Authorization runs before the user is identified, so valid users get rejected", "Nothing, order doesn't matter", "Compile error", "Requests get faster"], a: 0,
+      why: "Middleware runs in the order added. Authorization needs the user that authentication sets." }
+  ]
+},
+/* ───────────────────────── 12. EF CORE ───────────────────────── */
+{
+  id: "efcore", title: "Entity Framework Core",
+  problem: [
+    "EF Core writes SQL for you. That's great, until it runs 51 queries instead of 1, or tracks 100,000 objects you never change.",
+    "You need to know what EF does behind your C# so you can predict the SQL."
+  ],
+  predict: {
+    q: "You load one order, change its `Amount`, and call `SaveChanges()`. You never called `Update()`. How does EF know what to save?",
+    opts: ["Its change tracker kept a snapshot of the original values and compares them", "It updates every column of every loaded row", "It doesn't; you must call Update()", "It reloads the row from the database to compare"], a: 0,
+    why: "Loading with tracking stores the entity and a copy of its original values. SaveChanges compares them and writes only what changed."
+  },
+  model: [
+    "A `DbContext` is a **unit of work**: a change tracker plus a database connection. It's meant to live for one request.",
+    "When you load entities normally (**tracking**), EF keeps each one plus a **snapshot** of its original values.",
+    "`SaveChanges()` runs **DetectChanges**: compare each tracked entity with its snapshot, build INSERT/UPDATE/DELETE statements for only what changed, and run them in **one transaction**.",
+    "**Identity map**: inside one DbContext, loading the same row twice gives you the same object.",
+    "Tracking costs memory and CPU. `AsNoTracking()` skips the snapshots. Use it for read-only queries.",
+    "Related data isn't loaded automatically. `Include` adds a JOIN to the same query. A `Select` projection loads only the columns you name. Loading related data **one entity at a time** (lazy or explicit loading in a loop) is the **N+1 problem**.",
+    "**Optimistic concurrency**: with a `RowVersion` column, EF adds `WHERE RowVersion = @original` to the UPDATE. If 0 rows change, someone else edited the row first, and EF throws `DbUpdateConcurrencyException`."
+  ],
+  steps: {
+    title: "Change tracking from Find to SaveChanges",
+    frames: [
+      { cap: "`var o = db.Orders.Find(5);` One SELECT runs. EF stores the entity **and** a snapshot of its original values. State: Unchanged.",
+        blocks: [T("Change tracker", ["Entity", "Current Amount", "Snapshot Amount", "State"], [["Order 5", "100", "100", "Unchanged"]]), { t: "code", code: `SELECT TOP(1) ... FROM Orders WHERE Id = @id` }] },
+      { cap: "`o.Amount = 150;` This is just a C# property set. **No SQL runs.** EF doesn't even know yet.",
+        blocks: [T("Change tracker", ["Entity", "Current Amount", "Snapshot Amount", "State"], [["Order 5", "150", "100", "Unchanged (not checked yet)"]], { hl: [0] })] },
+      { cap: "`SaveChanges()` starts with DetectChanges: compare current values with the snapshot. Amount differs, so the entity is **Modified**, and only Amount is marked.",
+        blocks: [T("Change tracker", ["Entity", "Current Amount", "Snapshot Amount", "State"], [["Order 5", "150", "100", "Modified (Amount)"]], { hl: [0] })] },
+      { cap: "EF sends one UPDATE for just that column, inside a transaction. Then the snapshot is refreshed and the state goes back to Unchanged.",
+        blocks: [{ t: "code", code: `BEGIN TRANSACTION
+UPDATE Orders SET Amount = @p0 WHERE Id = @p1
+COMMIT` }, T("Change tracker", ["Entity", "Current Amount", "Snapshot Amount", "State"], [["Order 5", "150", "150", "Unchanged"]], { ok: [0] })] },
+      { cap: "**N+1**: load 50 orders, then load each order's customer separately inside a loop. 1 query + 50 queries = 51 round trips.",
+        blocks: [T("Queries", ["#", "SQL"], [["1", "SELECT … FROM Orders (50 rows)"], ["2", "SELECT … FROM Customers WHERE Id = 1"], ["3", "SELECT … FROM Customers WHERE Id = 2"], ["…", "…"], ["51", "SELECT … FROM Customers WHERE Id = 50"]], { no: [1, 2, 3, 4] })] },
+      { cap: "With `Include(o => o.Customer)`: **one** query with a JOIN. With `Select(o => new { o.Id, o.Customer.Name })`: one query with only those two columns, and nothing tracked.",
+        blocks: [T("Queries", ["#", "SQL"], [["1", "SELECT … FROM Orders JOIN Customers ON …"]], { ok: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "Set up EF against the InterviewLab database (see the lab tips). Use this DbContext for the tasks below. It prints every SQL statement EF runs.",
+      code: `using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+// task code goes here
+
+class Customer { public int Id { get; set; } public string Name { get; set; } = "";
+  public string Email { get; set; } = ""; public string City { get; set; } = ""; }
+
+class Order { public int Id { get; set; } public int CustomerId { get; set; }
+  public Customer Customer { get; set; } = null!;
+  public string Status { get; set; } = ""; public decimal Amount { get; set; }
+  public DateTime CreatedAt { get; set; } }
+
+class Lab : DbContext
+{
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    protected override void OnConfiguring(DbContextOptionsBuilder o) => o
+        .UseSqlServer("Server=localhost;Database=InterviewLab;Trusted_Connection=True;TrustServerCertificate=True")
+        .LogTo(Console.WriteLine, LogLevel.Information);
+}`,
+      ans: ["Nothing to see yet. Make sure it builds. If the connection fails, change `Server=localhost` to your SQL Server name (for example `.\\SQLEXPRESS`)."] },
+    { do: "Cause N+1, then fix it two ways. Count the SQL statements printed for each version.",
+      code: `using var db = new Lab();
+
+// Version 1: N+1
+var orders = db.Orders.OrderBy(o => o.Id).Take(20).ToList();
+foreach (var o in orders)
+{
+    db.Entry(o).Reference(x => x.Customer).Load();
+    Console.WriteLine(o.Customer.Name);
+}
+
+// Version 2: Include
+// var orders = db.Orders.Include(o => o.Customer).OrderBy(o => o.Id).Take(20).ToList();
+
+// Version 3: projection
+// var rows = db.Orders.OrderBy(o => o.Id).Take(20)
+//     .Select(o => new { o.Id, CustomerName = o.Customer.Name }).ToList();`,
+      ans: ["Version 1: **21** queries: 1 for the orders + 1 per order for its customer.",
+            "Version 2: **1** query with a JOIN, loading all columns of both tables.",
+            "Version 3: **1** query selecting only `Id` and `Name`. Smallest and untracked. Best for read-only screens."] },
+    { do: "Change one order's Amount and save. Read the UPDATE that EF prints. Which columns does it set?",
+      code: `using var db = new Lab();
+var o = db.Orders.Find(5)!;
+o.Amount = o.Amount + 1;
+db.SaveChanges();`,
+      ans: ["`UPDATE [Orders] SET [Amount] = @p0 WHERE [Id] = @p1`. Only Amount. The change tracker compared the entity with its snapshot and found one difference.",
+            "You'll also see EF wrap it in a transaction."] },
+    { do: "Load 50,000 orders with and without tracking. Compare time and how many entities the change tracker holds.",
+      code: `using System.Diagnostics;
+using var db = new Lab();
+
+var sw = Stopwatch.StartNew();
+var tracked = db.Orders.Take(50_000).ToList();
+Console.WriteLine($"Tracked: {sw.ElapsedMilliseconds} ms, tracker has {db.ChangeTracker.Entries().Count()}");
+
+db.ChangeTracker.Clear();
+sw.Restart();
+var untracked = db.Orders.AsNoTracking().Take(50_000).ToList();
+Console.WriteLine($"NoTracking: {sw.ElapsedMilliseconds} ms, tracker has {db.ChangeTracker.Entries().Count()}");`,
+      ans: ["The tracked version holds 50,000 entries and is slower: EF built a snapshot for each one.",
+            "AsNoTracking holds 0 and is faster. (Turn off the SQL logging line if the console output slows things down.)"] }
+  ],
+  say: "DbContext is a unit of work: tracked entities get a snapshot, and SaveChanges compares against it to write only the changes, in one transaction. For read-only queries I use AsNoTracking and project to DTOs. I watch the SQL log for N+1 and fix it with Include or projection.",
+  qs: [
+    { q: "A page shows 50 orders with customer names and runs 51 SQL queries. What's this, and the fix?",
+      opts: ["N+1; use Include or a Select projection", "A deadlock; add a lock", "Boxing; use a struct", "A cache miss; restart the server"], a: 0,
+      why: "One query for the list, then one per row. Load related data in the same query." },
+    { q: "Why is `AsNoTracking()` faster for read-only lists?",
+      opts: ["EF skips building a snapshot and tracker entry for each entity", "It uses a different database", "It caches results", "It skips the SQL"], a: 0,
+      why: "Tracking exists to detect changes. If you won't save, it's wasted work." },
+    { q: "Two users edit the same invoice. The second save silently overwrites the first. How do you make EF detect this?",
+      opts: ["Add a RowVersion concurrency token; EF throws DbUpdateConcurrencyException", "Turn on lazy loading", "Use AsNoTracking", "Add a migration"], a: 0,
+      why: "The UPDATE includes `WHERE RowVersion = @original`. If someone changed the row first, 0 rows match." }
+  ]
+},
+/* ───────────────────────── 13. SOLID ───────────────────────── */
+{
+  id: "solid", title: "SOLID and design patterns",
+  problem: [
+    "Code that's easy to write once is often painful to change later.",
+    "SOLID is five checks for \"will this hurt when requirements change?\". Interviewers want to see you apply them to real code, not recite what the letters stand for."
+  ],
+  predict: {
+    q: "`TaxCalculator` has a big `switch` on country code. A new country is added every month. What's the main problem?",
+    opts: ["Every new country means editing and re-testing the same class, risking the countries that already work", "switch statements are slow", "There are too many classes", "Nothing"], a: 0,
+    why: "That's the Open/Closed principle: you want to add behavior by adding new code, not by editing code that already works."
+  },
+  model: [
+    "**S: Single Responsibility.** A class should have one reason to change. A class that calculates tax, formats the PDF and emails it will change for three different reasons, often requested by three different people.",
+    "**O: Open/Closed.** Add new behavior by adding code (a new class), not by editing tested code. Usually: an interface plus one class per variation.",
+    "**L: Liskov Substitution.** Code that works with a base type must keep working with any subtype. `Square : Rectangle` breaks it. So does a subclass that throws `NotSupportedException` for a base method.",
+    "**I: Interface Segregation.** Don't force classes to implement methods they don't need. Split a fat interface into small ones.",
+    "**D: Dependency Inversion.** High-level code depends on interfaces, and the real classes are injected from outside. This is what lets you swap implementations and write unit tests.",
+    "**Patterns** are named solutions: **Strategy** (swap an algorithm behind an interface), **Decorator** (wrap an object to add behavior like caching or logging), **Factory** (decide which class to create), **Observer** (events), **Repository** (hide data access).",
+    "Don't over-apply them. An interface with one implementation and no test that needs it is just extra code. Apply these when change actually happens."
+  ],
+  steps: {
+    title: "Refactoring a tax switch",
+    frames: [
+      { cap: "The starting point. Works fine for three countries.",
+        blocks: [{ t: "code", code: `class TaxCalculator
+{
+    public decimal Calc(string country, decimal amount) => country switch
+    {
+        "UK" => amount * 0.20m,
+        "BD" => amount * 0.15m,
+        "JP" => amount * 0.10m,
+        _    => throw new NotSupportedException(country)
+    };
+}` }] },
+      { cap: "Look at what each change request forces you to touch. **Everything** goes through one class, so every change risks breaking the other countries.",
+        blocks: [T("Change request", ["Change", "Files you edit"], [["Add Germany", "TaxCalculator"], ["UK rule changes", "TaxCalculator"], ["Japan adds exemptions", "TaxCalculator"]], { no: [0, 1, 2] })] },
+      { cap: "**Strategy**: one interface, one class per country. Each rule lives alone and can be tested alone.",
+        blocks: [{ t: "code", code: `interface ITaxRule
+{
+    string Country { get; }
+    decimal Apply(decimal amount);
+}
+
+class UkTax : ITaxRule { public string Country => "UK"; public decimal Apply(decimal a) => a * 0.20m; }
+class BdTax : ITaxRule { public string Country => "BD"; public decimal Apply(decimal a) => a * 0.15m; }` }] },
+      { cap: "The calculator receives all rules from DI and picks one. It never mentions a specific country again.",
+        blocks: [{ t: "code", code: `class TaxCalculator(IEnumerable<ITaxRule> rules)
+{
+    private readonly Dictionary<string, ITaxRule> _byCountry =
+        rules.ToDictionary(r => r.Country);
+
+    public decimal Calc(string country, decimal amount)
+        => _byCountry[country].Apply(amount);
+}` }] },
+      { cap: "Now adding Germany = **one new class + one DI registration**. No existing code is edited. That's Open/Closed.",
+        blocks: [T("Change request", ["Change", "Files you edit"], [["Add Germany", "new DeTax.cs (+ registration)"], ["UK rule changes", "UkTax.cs only"], ["Japan adds exemptions", "JpTax.cs only"]], { ok: [0, 1, 2] })] },
+      { cap: "**Decorator**: need logging on every rule? Wrap any `ITaxRule` in a `LoggingTaxRule` that implements the same interface. The rules themselves don't change.",
+        blocks: [{ t: "code", code: `class LoggingTaxRule(ITaxRule inner, ILogger log) : ITaxRule
+{
+    public string Country => inner.Country;
+    public decimal Apply(decimal amount)
+    {
+        var result = inner.Apply(amount);
+        log.LogInformation("{Country}: {Amount} -> {Tax}", Country, amount, result);
+        return result;
+    }
+}` }] }
+    ]
+  },
+  tryit: [
+    { do: "Build the Strategy version in a console app with UK and BD. Then add Japan **without touching** `TaxCalculator`. (No DI needed: just pass a list of rules into the constructor.)",
+      ans: ["You only added a `JpTax` class and put `new JpTax()` into the list you pass in. `TaxCalculator` stayed exactly the same."],
+      ansCode: `var calc = new TaxCalculator(new ITaxRule[] { new UkTax(), new BdTax(), new JpTax() });
+Console.WriteLine(calc.Calc("JP", 1000));
+
+class JpTax : ITaxRule { public string Country => "JP"; public decimal Apply(decimal a) => a * 0.10m; }` },
+    { do: "Write a caching **decorator** for this repository. It should call the real repository only the first time for each id. Count how many times the real one is called when you ask for id 1 three times.",
+      code: `interface IProductRepository { string GetName(int id); }
+
+class SlowRepository : IProductRepository
+{
+    public int Calls;
+    public string GetName(int id) { Calls++; Thread.Sleep(200); return $"Product {id}"; }
+}`,
+      ans: ["The real repository is called once. The second and third calls come from the dictionary. Nobody calling `IProductRepository` can tell the difference."],
+      ansCode: `var real = new SlowRepository();
+IProductRepository repo = new CachedRepository(real);
+repo.GetName(1); repo.GetName(1); repo.GetName(1);
+Console.WriteLine($"Real calls: {real.Calls}");   // 1
+
+class CachedRepository(IProductRepository inner) : IProductRepository
+{
+    private readonly Dictionary<int, string> _cache = new();
+    public string GetName(int id)
+    {
+        if (!_cache.TryGetValue(id, out var name))
+            _cache[id] = name = inner.GetName(id);
+        return name;
+    }
+}` },
+    { do: "Which principle does this break, and how would you fix it?",
+      code: `interface IWorker
+{
+    void Work();
+    void Eat();
+}
+
+class RobotWorker : IWorker
+{
+    public void Work() { /* ... */ }
+    public void Eat() => throw new NotSupportedException();
+}`,
+      ans: ["**Interface Segregation** (and it also hurts **Liskov**: code that calls `Eat()` on any IWorker crashes for robots).",
+            "Fix: split into `IWorkable` and `IEatable`. Humans implement both; robots implement only `IWorkable`."] }
+  ],
+  say: "I use SOLID as a set of questions about change: does this class change for one reason, can I add behavior without editing working code, can every subtype replace its base, are interfaces small, and do I depend on abstractions. When a switch keeps growing I'd move to Strategy; for cross-cutting things like caching I'd use a Decorator. I don't add abstractions until change actually needs them.",
+  qs: [
+    { q: "`Square` inherits `Rectangle`. Setting Width also changes Height, breaking code written for Rectangle. Which principle?",
+      opts: ["Liskov Substitution", "Single Responsibility", "Open/Closed", "Interface Segregation"], a: 0,
+      why: "Code that works with a Rectangle stops working when given a Square." },
+    { q: "Add caching to `IProductRepository` without changing its code. Which pattern?",
+      opts: ["Decorator", "Singleton", "Factory", "Observer"], a: 0,
+      why: "A wrapper with the same interface adds behavior around the real object." },
+    { q: "Controllers receive `IOrderService` in the constructor instead of calling `new OrderService()`. Which principle?",
+      opts: ["Dependency Inversion", "Liskov Substitution", "Interface Segregation", "Single Responsibility"], a: 0,
+      why: "The controller depends on an abstraction, and the real class is provided from outside. Easy to swap for a fake in tests." }
+  ]
+}
+];
+
+(function () {
+  const KEY = "iv2-" + PAGE_ID;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const codeHtml = s => esc(s.replace(/^\n+|\s+$/g, "")).replace(/(\/\/ .*|-- .*)$/gm, '<span class="c">$1</span>');
+  const codeBox = s => `<div class="codebox"><pre>${codeHtml(s)}</pre><button type="button" class="copy">Copy</button></div>`;
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function order(id, n) { const r = rng(hash(id)); const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function blockHtml(b) {
+    if (b.t === "table") {
+      const cls = i => ["hl", "ok", "no", "dim", "wait"].find(k => (b[k] || []).includes(i)) || "";
+      return `<div class="blk">${b.label ? `<div class="blk-lbl">${esc(b.label)}</div>` : ""}<div class="tscroll"><table class="d"><thead><tr>${b.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${cls(i)}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    }
+    if (b.t === "tree") {
+      return `<div class="blk"><div class="blk-lbl">${esc(b.label || "")}</div><div class="tree">${b.levels.map((lev, li) => `<div class="tlev"><span class="lvl">${esc((b.names || ["root", "middle", "leaf"])[li] || "")}</span>${lev.map((n, ni) => `<span class="node${b.hl.includes(li + "-" + ni) ? " hl" : ""}">${esc(n)}</span>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (b.t === "code") return `<div class="blk" style="flex:1 1 100%"><pre>${codeHtml(b.code)}</pre></div>`;
+    return "";
+  }
+  function quizCard(id, label, q, mono) {
+    const ord = order(id, q.opts.length);
+    let h = `<div class="q" id="q-${id}" data-id="${id}" data-status="open"><div class="q-num">${esc(label)}</div><p class="q-text">${md(q.q)}</p>`;
+    if (q.code) h += `<pre>${codeHtml(q.code)}</pre>`;
+    h += `<div class="opts" role="group" aria-label="Answers">`;
+    ord.forEach((oi, k) => { h += `<button type="button" class="opt${q.mono ? " mono" : ""}" data-o="${oi}"><span class="k">${"ABCD"[k]}</span><span class="v">${q.mono ? esc(q.opts[oi]) : md(q.opts[oi])}</span></button>`; });
+    return h + `</div><div class="why" hidden></div></div>`;
+  }
+
+  if (typeof LAB !== "undefined") {
+    document.getElementById("lab").innerHTML = `<div class="lab"><div class="kick">Before you start</div><h2>${esc(LAB.title)}</h2>${LAB.text.map(p => `<p>${md(p)}</p>`).join("")}${LAB.tips ? `<ul>${LAB.tips.map(t => `<li>${md(t)}</li>`).join("")}</ul>` : ""}${LAB.code ? codeBox(LAB.code) : ""}</div>`;
+  }
+
+  const all = [], steppers = [];
+  let html = "", tocHtml = "";
+  SECTIONS.forEach((s, si) => {
+    const n = String(si + 1).padStart(2, "0");
+    tocHtml += `<li><a href="#${s.id}"><span class="n">${n}</span>${esc(s.title)} <span class="st" data-st="${s.id}"></span></a></li>`;
+    html += `<section class="topic" id="${s.id}"><div class="topic-head"><span class="n">${n}</span><h2 class="t">${esc(s.title)}</h2></div><div class="learn">`;
+    html += `<div class="part problem"><div class="kick">1 · The problem</div>${s.problem.map(p => `<p>${md(p)}</p>`).join("")}</div>`;
+    if (s.predict) {
+      const id = s.id + "-p";
+      all.push({ id, sid: s.id, q: s.predict });
+      html += `<div class="part"><div class="kick">2 · Guess first</div><p class="intro" style="font-size:15px">Pick what you think happens. Wrong guesses are fine. They make the next part stick.</p><div class="qs">${quizCard(id, "Your guess", s.predict)}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">3 · How it works</div><ul class="model">${s.model.map(p => `<li>${md(p)}</li>`).join("")}</ul>${s.code ? `<pre>${codeHtml(s.code)}</pre>` : ""}</div>`;
+    if (s.steps) {
+      steppers.push({ id: s.id, steps: s.steps });
+      html += `<div class="part"><div class="kick">4 · Step through it</div><div class="stepper" data-stepper="${s.id}"><div class="st-title">${esc(s.steps.title)}</div><p class="st-cap"></p><div class="st-blocks"></div><div class="st-nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button><span class="dots"></span><span class="st-count"></span></div></div></div>`;
+    }
+    if (s.tryit && s.tryit.length) {
+      html += `<div class="part"><div class="kick">5 · ${esc(TRY_LABEL)}</div><div class="tasks">${s.tryit.map((t, ti) => `<div class="task"><div class="task-n">Task ${ti + 1}</div><p class="do">${md(t.do)}</p>${t.code ? codeBox(t.code) : ""}${t.look ? `<p style="font-size:15px;color:var(--muted)">${md(t.look)}</p>` : ""}<button type="button" class="reveal" aria-expanded="false">Show what you should see</button><div class="ans" hidden><span class="lbl">What you should see</span>${t.ans.map(p => `<p>${md(p)}</p>`).join("")}${t.ansCode ? `<pre>${codeHtml(t.ansCode)}</pre>` : ""}</div></div>`).join("")}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">6 · In the interview, say</div><div class="say">${md(s.say)}</div></div></div>`;
+    html += `<div class="part"><div class="kick">7 · Check your understanding</div><div class="qs">`;
+    s.qs.forEach((q, qi) => { const id = s.id + "-" + qi; all.push({ id, sid: s.id, q }); html += quizCard(id, `Q ${si + 1}.${qi + 1}`, q); });
+    html += `</div></div></section>`;
+  });
+  const host = document.getElementById("topics");
+  host.innerHTML = html;
+  document.getElementById("toc").innerHTML = tocHtml;
+
+  steppers.forEach(({ id, steps }) => {
+    const el = document.querySelector(`[data-stepper="${id}"]`);
+    let i = 0;
+    const cap = el.querySelector(".st-cap"), blocks = el.querySelector(".st-blocks"), prev = el.querySelector(".prev"), next = el.querySelector(".next"), dots = el.querySelector(".dots"), count = el.querySelector(".st-count");
+    dots.innerHTML = steps.frames.map(() => "<i></i>").join("");
+    function show() {
+      const f = steps.frames[i];
+      cap.innerHTML = md(f.cap);
+      blocks.innerHTML = (f.blocks || []).map(blockHtml).join("");
+      prev.disabled = i === 0;
+      next.textContent = i === steps.frames.length - 1 ? "Start again" : "Next";
+      count.textContent = `Step ${i + 1} of ${steps.frames.length}`;
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    }
+    prev.addEventListener("click", () => { if (i > 0) { i--; show(); } });
+    next.addEventListener("click", () => { i = i === steps.frames.length - 1 ? 0 : i + 1; show(); });
+    show();
+  });
+
+  const byId = Object.fromEntries(all.map(x => [x.id, x]));
+  function paint(id) {
+    const el = document.getElementById("q-" + id), item = byId[id], chosen = state[id], why = el.querySelector(".why");
+    el.querySelectorAll(".opt").forEach(b => {
+      b.classList.remove("is-right", "is-wrong", "dim");
+      b.disabled = chosen !== undefined;
+      if (chosen === undefined) return;
+      const o = +b.dataset.o;
+      if (o === item.q.a) b.classList.add("is-right"); else if (o === chosen) b.classList.add("is-wrong"); else b.classList.add("dim");
+    });
+    if (chosen === undefined) { el.dataset.status = "open"; why.hidden = true; return; }
+    const ok = chosen === item.q.a;
+    el.dataset.status = ok ? "right" : "wrong";
+    why.innerHTML = `<span class="verdict ${ok ? "good" : "bad"}">${ok ? "Correct." : "Not quite."}</span> ${md(item.q.why)}`;
+    why.hidden = false;
+  }
+  let missedOnly = false;
+  function refresh() {
+    let answered = 0, right = 0; const per = {};
+    all.forEach(x => {
+      per[x.sid] = per[x.sid] || { t: 0, a: 0 }; per[x.sid].t++;
+      if (state[x.id] !== undefined) { answered++; per[x.sid].a++; if (state[x.id] === x.q.a) right++; }
+    });
+    document.getElementById("score").innerHTML = `<b>${answered}</b> of ${all.length} answered · <span class="ok">${right} correct</span>` + (answered ? ` · ${Math.round(right / answered * 100)}%` : "");
+    document.getElementById("fill").style.width = (answered / all.length * 100) + "%";
+    document.querySelectorAll("[data-st]").forEach(e => { const p = per[e.dataset.st]; e.textContent = p.a ? `${p.a}/${p.t}` : ""; });
+    let anyShown = false;
+    document.querySelectorAll("section.topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".q").forEach(q => { const hide = missedOnly && q.dataset.status !== "wrong"; q.hidden = hide; if (!hide) shown++; });
+      sec.querySelector(".learn").querySelectorAll(".part").forEach(p => { if (!p.querySelector(".q")) p.hidden = missedOnly; });
+      sec.querySelectorAll(".part").forEach(p => { if (p.querySelector(".q")) p.hidden = missedOnly && !p.querySelector('.q[data-status="wrong"]'); });
+      sec.hidden = missedOnly && shown === 0;
+      if (!sec.hidden) anyShown = true;
+    });
+    document.getElementById("empty").hidden = !(missedOnly && !anyShown);
+    document.querySelector(".toc").hidden = missedOnly;
+    document.getElementById("lab").hidden = missedOnly;
+  }
+  all.forEach(x => paint(x.id)); refresh();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !b.disabled) { const id = b.closest(".q").dataset.id; state[id] = +b.dataset.o; save(); paint(id); refresh(); return; }
+    const r = e.target.closest(".reveal");
+    if (r) { const a = r.nextElementSibling; a.hidden = !a.hidden; r.setAttribute("aria-expanded", String(!a.hidden)); r.textContent = a.hidden ? "Show what you should see" : "Hide answer"; return; }
+    const c = e.target.closest(".copy");
+    if (c) {
+      const pre = c.previousElementSibling, txt = pre.innerText;
+      const done = () => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy", 1500); };
+      const fallback = () => { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); s.removeAllRanges(); s.addRange(rg); c.textContent = "Selected"; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
+    }
+  });
+  const mBtn = document.getElementById("missed");
+  mBtn.addEventListener("click", () => { missedOnly = !missedOnly; mBtn.setAttribute("aria-pressed", String(missedOnly)); refresh(); });
+  const rBtn = document.getElementById("reset"); let armed = false, timer;
+  rBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; rBtn.classList.add("arm"); rBtn.textContent = "Tap again to clear everything"; timer = setTimeout(() => { armed = false; rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; }, 4000); return; }
+    clearTimeout(timer); armed = false; state = {}; save(); rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; all.forEach(x => paint(x.id)); refresh();
+  });
+})();
+</script>
+
+</body></html>

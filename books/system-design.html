@@ -1,0 +1,1244 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>System Design Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column. Each topic follows a fixed learning path:
+   problem → guess → how it works → step-through → run it → say it → check */
+:root {
+  --bg: #F4F5F9;
+  --surface: #FFFFFF;
+  --sunk: #EBEDF3;
+  --ink: #181B26;
+  --muted: #5A6075;
+  --line: #D9DCE6;
+  --accent: #1E5AA8;
+  --accent-soft: #E3ECF8;
+  --good: #187A4E;
+  --good-soft: #E1F3EA;
+  --bad: #B93A33;
+  --bad-soft: #FBE7E5;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+    --accent: #8DB8F2; --accent-soft: #17233A;
+    --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+  --accent: #8DB8F2; --accent-soft: #17233A;
+  --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; max-width: 66ch; }
+
+.hero { padding-block: 28px 8px; }
+.eyebrow, .kick { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+.intro { color: var(--muted); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.path li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.path li b { font-family: var(--f-mono); color: var(--accent); margin-right: 4px; font-size: 11px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 10px; }
+.score { font-variant-numeric: tabular-nums; font-size: 15px; flex: 1 1 auto; min-width: 0; }
+.score b { font-family: var(--f-display); font-size: 18px; }
+.score .ok { color: var(--good); font-weight: 700; }
+.track { flex-basis: 100%; height: 5px; background: var(--sunk); border-radius: 3px; overflow: hidden; order: 3; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+button { font: inherit; }
+.tbtn { font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toc { padding-block: 18px 6px; }
+.toc h2 { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.toc a .n { font-family: var(--f-mono); color: var(--accent); font-size: 12px; }
+.toc a .st { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+
+/* lab */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; }
+.lab h2 { font-family: var(--f-display); font-size: 22px; margin: 4px 0 8px; }
+.lab ul { margin: 0 0 10px; padding-left: 1.15em; max-width: 66ch; }
+
+/* topics */
+section.topic { padding-block: 34px 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+.topic-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.topic-head .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+h2.t { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.part { margin-top: 26px; }
+.part > .kick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.part > .kick::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.problem p { font-size: 18px; }
+.model { padding-left: 1.15em; margin: 0; max-width: 66ch; }
+.model li { margin: 0 0 10px; }
+.model li::marker { color: var(--accent); }
+
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre .c { color: var(--muted); }
+.codebox { position: relative; }
+.copy { position: absolute; top: 6px; right: 6px; font-size: 12px; font-family: var(--f-mono); background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.st-title { font-family: var(--f-mono); font-size: 13px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.st-cap { min-height: 3.2em; margin: 0 0 12px; max-width: 66ch; }
+.st-blocks { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.blk { min-width: 0; max-width: 100%; }
+.blk-lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+table.d { border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.d th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; white-space: nowrap; }
+table.d td { padding: 4px 10px 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.d td:first-child { padding-left: 6px; }
+tr.hl td { background: var(--accent-soft); }
+tr.ok td { background: var(--good-soft); color: var(--good); font-weight: 600; }
+tr.no td { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.wait td { background: var(--sunk); font-style: italic; }
+tr.dim td { opacity: .35; }
+.tree { display: grid; gap: 10px; }
+.tlev { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlev .lvl { font-family: var(--f-mono); font-size: 10px; color: var(--muted); width: 46px; flex: none; padding-top: 5px; text-transform: uppercase; }
+.node { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.node.hl { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+.st-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.st-nav button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.st-nav button.next { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.st-nav button:disabled { opacity: .4; cursor: default; }
+.st-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+
+/* try it */
+.tasks { display: grid; gap: 12px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.task-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.task .do { margin: 4px 0 6px; }
+.reveal { font-size: 14px; border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+.ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ans .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* quiz */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.q[data-status="right"] { border-color: var(--good); }
+.q[data-status="wrong"] { border-color: var(--bad); }
+.q-num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.q-text { margin: 4px 0 10px; font-weight: 700; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 600; flex: none; padding-top: 1px; }
+.opt .v { min-width: 0; overflow-wrap: anywhere; }
+.opt.mono .v { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; }
+.opt:disabled { cursor: default; }
+.opt.is-right { background: var(--good-soft); border-color: var(--good); }
+.opt.is-right .k { color: var(--good); }
+.opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.is-wrong .k { color: var(--bad); }
+.opt.dim { opacity: .6; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); max-width: 66ch; }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
+.reset { font-size: 14px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.reset.arm { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); padding-block: 30px; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">Interview prep · System design</div>
+  <h1>System Design Workbook</h1>
+  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem, shows what happens inside, lets you step through it, and gives you something to try yourself. The goal is to understand, so you can reason through questions you've never seen.</p>
+  <ol class="path">
+    <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Design it yourself</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
+  </ol>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score" id="score">0 answered</div>
+    <button class="tbtn" id="missed" aria-pressed="false" type="button">Show only my mistakes</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="lab"></div>
+  <nav class="toc" aria-label="Topics">
+    <h2>Topics, in learning order</h2>
+    <ol id="toc"></ol>
+  </nav>
+  <div id="topics"></div>
+  <p class="empty" id="empty" hidden>No mistakes yet. Turn the filter off to keep going.</p>
+  <footer>
+    <p>Your quiz answers stay saved in this browser only.</p>
+    <button class="reset" id="reset" type="button">Reset all answers</button>
+  </footer>
+</main>
+
+<script>
+function T(label, cols, rows, m) { return Object.assign({ t: "table", label, cols, rows }, m || {}); }
+function TREE(label, levels, hl, names) { return { t: "tree", label, levels, hl: hl || [], names }; }
+const PAGE_ID = "sd-v1";
+const TRY_LABEL = "Design it yourself";
+const LAB = {
+  title: "How to use this workbook",
+  text: [
+    "System design is learned by designing. Most tasks here are short design exercises or back-of-the-envelope calculations: think it through (on paper is best), **then** tap to compare with a model answer.",
+    "There's no single correct design. A model answer shows one good path and the trade-offs it makes. If yours differs, check whether you can explain **why** yours is better for the stated requirements."
+  ],
+  tips: [
+    "Topics 1–3 are the method, 4–6 and 9 are building blocks, 7–12 are classic interview questions, and 13 is reliability.",
+    "Many building blocks are covered in depth in the other workbooks (caching and CDNs in Networking, sharding and replication in Event-Driven & Distributed Systems). This one focuses on combining them."
+  ]
+};
+
+const SECTIONS = [
+/* ───────── 1 ───────── */
+{
+  id: "method", title: "How to run a design interview",
+  problem: [
+    "\"Design Twitter\" in 45 minutes is impossible to do completely. The interviewer isn't checking whether you finish.",
+    "They're checking whether you **scope** the problem, make **reasoned trade-offs**, and **communicate** while you go. A repeatable structure is what makes that possible under pressure."
+  ],
+  predict: {
+    q: "The interviewer says: \"Design a URL shortener.\" What should you do first?",
+    opts: ["Ask questions to pin down the requirements and scale", "Draw the database schema", "Pick Redis and Kafka", "Start estimating storage immediately"], a: 0,
+    why: "Every later decision depends on what the system must do and how big it is. Designing before scoping is the most common way to fail."
+  },
+  model: [
+    "**1. Requirements (about 5 min).** **Functional**: what the system does (shorten a URL, redirect, maybe analytics). **Non-functional**: scale, latency, availability, consistency, durability. Agree on what's **out of scope**.",
+    "**2. Estimates (about 5 min).** Requests per second (read vs write), storage over time, bandwidth. These numbers decide whether you need caching, sharding or queues at all (topic 2).",
+    "**3. API (about 5 min).** The main endpoints or operations, with inputs and outputs.",
+    "**4. Data model.** Main entities, keys, access patterns, and which kind of database fits (topic 5).",
+    "**5. High-level design (about 10 min).** Boxes and arrows for the main path: clients, load balancer, services, cache, database, queues. Walk one request through it.",
+    "**6. Deep dives (about 15 min).** The interviewer picks, or you offer: the hardest part (ID generation, fan-out, hot keys, failure handling). This is where most of the scoring happens.",
+    "**7. Wrap up.** Bottlenecks, what you'd monitor, what you'd do with more time.",
+    "Throughout: **say your trade-offs out loud** (\"I'm choosing X over Y because the requirements say Z\"). Silence and unexplained choices score badly."
+  ],
+  steps: {
+    title: "A 45-minute interview, minute by minute",
+    frames: [
+      { cap: "**0–5 min: requirements.** Ask, then write them down where the interviewer can see them.",
+        blocks: [T("Notes on the board", ["Type", "Item"], [["Functional", "shorten a long URL; redirect a short URL"], ["Functional (maybe)", "custom aliases, expiry, click analytics"], ["Non-functional", "100M new URLs/month; reads ≫ writes"], ["Non-functional", "redirect fast (< 50 ms), highly available"]], { hl: [0, 1, 2, 3] })] },
+      { cap: "**5–10 min: estimates.** Turn the scale into requests per second and storage. (Worked through in topic 8.)",
+        blocks: [T("Estimates", ["Quantity", "Value"], [["Writes", "≈ 40 / s"], ["Reads (100:1)", "≈ 4,000 / s"], ["Storage, 5 years", "≈ 3 TB"]])] },
+      { cap: "**10–20 min: API, data model, high-level design.** Draw the main path and walk one request through it.",
+        blocks: [T("Main path", ["Step", "Component"], [["1", "client → load balancer"], ["2", "→ stateless app servers"], ["3", "→ cache (Redis) → database on miss"], ["4", "← 302 redirect"]])] },
+      { cap: "**20–40 min: deep dives.** Pick the hardest parts and go deep, comparing options out loud.",
+        blocks: [T("Deep dives", ["Topic", "Options compared"], [["Short code generation", "counter + base62 vs hash vs random"], ["Hot links", "cache, CDN"], ["Analytics", "async events, not in the redirect path"]], { hl: [0, 1, 2] })] },
+      { cap: "**40–45 min: wrap up.** Bottlenecks, monitoring, and what you'd do next.",
+        blocks: [T("Wrap-up", ["Point"], [["Single points of failure and how they're covered"], ["Key metrics: redirect latency p99, cache hit rate"], ["Next: abuse protection, custom domains"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Practice scoping. For \"Design a URL shortener\", write down at least **six** clarifying questions before reading the answer.",
+      ans: ["Good questions: How many new URLs per day or month? Read-to-write ratio? How long do links live; do they expire? Custom aliases allowed? Do we need click analytics, and how real-time? Can a long URL be shortened twice to the same code? Any length limit on the short code? Who are the users: public or logged-in? Latency target for redirects?",
+            "Each answer changes the design, which is exactly why you ask."] },
+    { do: "Practice saying trade-offs. Finish this sentence three different ways for a URL shortener's database: \"I'll use ___ because ___, and the cost is ___.\"",
+      ans: ["\"A key-value store like DynamoDB, because every lookup is by short code and it scales horizontally easily; the cost is weaker querying for analytics.\"",
+            "\"PostgreSQL, because the data is small and simple and I get strong consistency for uniqueness; the cost is sharding work later if we grow a lot.\"",
+            "\"Cassandra, because writes and reads at huge scale across regions; the cost is eventual consistency and more operational complexity.\""] }
+  ],
+  say: "I start by clarifying functional and non-functional requirements and agreeing on scope, then estimate traffic and storage, define the API and data model, and sketch the high-level design by walking one request through it. Most of the time goes into deep dives on the hardest parts, where I compare options and state trade-offs out loud. I finish with bottlenecks, failure handling and what I'd monitor.",
+  qs: [
+    { q: "Which is a **non-functional** requirement?",
+      opts: ["Redirects must complete in under 50 ms at the 99th percentile", "Users can shorten a URL", "Users can choose a custom alias", "Links can be deleted"], a: 0,
+      why: "Non-functional = how well the system does things: latency, availability, scale, durability." },
+    { q: "Why do estimates matter in a design interview?",
+      opts: ["They show whether you need caching, sharding or queues at all, and justify those choices", "Interviewers want exact numbers", "They replace the design", "They don't"], a: 0,
+      why: "40 writes per second fits on one database; 400,000 doesn't." },
+    { q: "Where does most of the scoring usually happen?",
+      opts: ["In the deep dives, where you compare options and explain trade-offs", "In drawing neat boxes", "In naming many technologies", "In finishing every feature"], a: 0,
+      why: "Naming Kafka scores nothing; explaining why you need it (or don't) does." }
+  ]
+},
+/* ───────── 2 ───────── */
+{
+  id: "estimates", title: "Back-of-the-envelope estimation",
+  problem: [
+    "Design decisions depend on scale. Is it 40 requests per second or 400,000? A few gigabytes or a few petabytes?",
+    "You need to get within a factor of 10 or so, quickly, with round numbers, and say each step out loud."
+  ],
+  predict: {
+    q: "10 million daily active users each make 10 requests per day. Roughly what's the **average** requests per second?",
+    opts: ["About 1,000 to 1,200", "About 100", "About 10,000", "About 100,000"], a: 0,
+    why: "10M users × 10 requests = 100M requests per day. A day has about 86,400 seconds (≈ 100,000). 100M ÷ 100,000 ≈ 1,000. (Exact: 100M ÷ 86,400 ≈ 1,157.)"
+  },
+  model: [
+    "**Seconds per day**: 86,400. Round to **100,000** (10^5) for quick math. Per month: about 2.5 million seconds.",
+    "**Average QPS** (queries per second) = total requests per day ÷ 86,400.",
+    "**Peak QPS** is usually 2–3× average (traffic isn't even across the day). Design for the peak.",
+    "**Read vs write**: most systems read far more than they write (10:1 to 1000:1). Say the ratio you assume.",
+    "**Storage** = items per day × size per item × days kept. Add replication (often ×3) if relevant.",
+    "**Bandwidth** = QPS × response size.",
+    "**Sizes to remember**: a character ≈ 1 byte (ASCII), a typical row or JSON record ≈ 1 KB, a photo ≈ 200 KB–2 MB, a minute of HD video ≈ 50–100 MB.",
+    "**Powers of 10**: thousand = KB, million = MB, billion = GB, trillion = TB. Approximate machine capacity: one app server handles hundreds to a few thousand requests per second; one well-tuned SQL database thousands to tens of thousands of simple queries per second; Redis about 100,000 operations per second."
+  ],
+  steps: {
+    title: "Estimating a photo-sharing app",
+    frames: [
+      { cap: "**Given**: 50 million daily active users. Each uploads 2 photos per day and views 100.",
+        blocks: [T("Inputs", ["Quantity", "Value", "Source"], [["Daily active users", "50,000,000", "given"], ["Uploads per user per day", "2", "given"], ["Views per user per day", "100", "given"], ["Average photo size", "500 KB", "assumed"]])] },
+      { cap: "**Write QPS**: 50M users × 2 uploads = 100M uploads per day. 100M ÷ 86,400 s ≈ **1,160 uploads/s** average. Peak (× 3) ≈ 3,500/s.",
+        blocks: [T("Writes", ["Step", "Calculation", "Result"], [["Uploads per day", "50,000,000 × 2", "100,000,000"], ["Average per second", "100,000,000 ÷ 86,400", "≈ 1,160"], ["Peak (×3)", "1,160 × 3", "≈ 3,500"]], { ok: [2] })] },
+      { cap: "**Read QPS**: 50M × 100 views = 5 billion per day. 5,000,000,000 ÷ 86,400 ≈ **58,000 views/s** average, ≈ 175,000/s at peak. Read-to-write ratio is 50:1. This screams caching and a CDN.",
+        blocks: [T("Reads", ["Step", "Calculation", "Result"], [["Views per day", "50,000,000 × 100", "5,000,000,000"], ["Average per second", "5,000,000,000 ÷ 86,400", "≈ 58,000"], ["Peak (×3)", "58,000 × 3", "≈ 175,000"]], { ok: [2] })] },
+      { cap: "**Storage**: 100M photos/day × 500 KB = 50 TB per day. Per year: 50 TB × 365 ≈ 18 PB. That's blob storage (S3/Azure Blob), not a database.",
+        blocks: [T("Storage", ["Step", "Calculation", "Result"], [["Per day", "100,000,000 × 500 KB", "50 TB"], ["Per year", "50 TB × 365", "≈ 18,250 TB ≈ 18 PB"]], { ok: [1] })] },
+      { cap: "**Bandwidth (egress)**: 58,000 views/s × 500 KB ≈ 29 GB/s on average. Serving that from your own servers is impractical, so a CDN is required, not optional.",
+        blocks: [T("Bandwidth", ["Step", "Calculation", "Result"], [["Average egress", "58,000 × 500 KB", "≈ 29,000,000 KB/s ≈ 29 GB/s"]], { no: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "A chat app has 50 million daily active users. Each sends 40 messages a day, averaging 100 bytes. Estimate (a) average write QPS and (b) message storage per year.",
+      ans: ["(a) Messages per day = 50,000,000 × 40 = 2,000,000,000. Per second = 2,000,000,000 ÷ 86,400 ≈ **23,000 messages/s** average (≈ 70,000/s at a 3× peak).",
+            "(b) Bytes per day = 2,000,000,000 × 100 B = 200,000,000,000 B = **200 GB/day**. Per year = 200 GB × 365 = 73,000 GB ≈ **73 TB/year**, before replication and indexes (×3 replication ≈ 220 TB)."] },
+    { do: "A URL shortener gets 100 million new URLs per month and keeps them for 5 years. Each record (short code, long URL, created date, owner) is about 500 bytes. Estimate total storage.",
+      ans: ["Records over 5 years = 100,000,000 × 12 months × 5 years = 6,000,000,000.",
+            "Storage = 6,000,000,000 × 500 B = 3,000,000,000,000 B = **3 TB**. Small enough for a single well-provisioned database cluster, with room to shard later if needed."] }
+  ],
+  say: "I estimate with round numbers and say each step: daily users times actions per user gives requests per day, divided by about 86,400, or 10^5 for quick math, gives average QPS, and peak is about 2 to 3 times that. Storage is items per day times size times retention, plus replication. The point isn't precision; it's knowing whether we need caching, a CDN, sharding or a queue, and being able to justify it.",
+  qs: [
+    { q: "1 billion requests per day is roughly how many per second on average?",
+      opts: ["About 11,600", "About 1,000", "About 100,000", "About 1 million"], a: 0,
+      why: "1,000,000,000 ÷ 86,400 ≈ 11,574." },
+    { q: "Why design for peak rather than average QPS?",
+      opts: ["Traffic is uneven during the day; a system sized for the average falls over at busy times", "Peak is easier to calculate", "Averages are always wrong", "It doesn't matter"], a: 0,
+      why: "Assume 2–3× average unless told otherwise, or more for spiky events like sales." },
+    { q: "1 million users each store 2 MB of files. Roughly how much storage?",
+      opts: ["2 TB", "2 GB", "200 GB", "2 PB"], a: 0,
+      why: "1,000,000 × 2 MB = 2,000,000 MB = 2,000 GB = 2 TB." }
+  ]
+},
+/* ───────── 3 ───────── */
+{
+  id: "scaling", title: "Scaling a web app step by step",
+  problem: [
+    "Every big system started as one server. Interviewers often ask: \"How would this grow from 1,000 to 10 million users?\"",
+    "The answer is a sequence: find the **current** bottleneck, fix it with the simplest change, repeat."
+  ],
+  predict: {
+    q: "A popular app runs on one server with the database on the same machine. As traffic grows, what usually becomes the bottleneck first?",
+    opts: ["The database, competing with the app for the same CPU, memory and disk", "The network card", "DNS", "The load balancer"], a: 0,
+    why: "Separating the database onto its own machine is usually step one."
+  },
+  model: [
+    "**Step 1: separate the database** onto its own server. App and database stop fighting over resources and can be scaled differently.",
+    "**Step 2: load balancer + several stateless app servers.** Move sessions out of memory (Redis or tokens) so any server can handle any request. Now app servers scale horizontally and one can die without an outage.",
+    "**Step 3: cache** hot reads (Redis) in front of the database. Often removes most of the read load.",
+    "**Step 4: read replicas** for the remaining reads. Writes still go to the primary. Watch out for replication lag.",
+    "**Step 5: CDN** for static files and cacheable pages: lower latency for far-away users and less load on your servers.",
+    "**Step 6: queues and workers** for slow or non-urgent work (emails, image processing, reports), so requests stay fast.",
+    "**Step 7: shard the database** (or split by service) when writes or data size outgrow one primary.",
+    "**Step 8: multiple regions** for global latency and disaster recovery.",
+    "Each step adds complexity. Do it only when the numbers say you need it, and say that in the interview."
+  ],
+  steps: {
+    title: "Growing from one server",
+    frames: [
+      { cap: "**Day 1**: one server runs the web app and the database. Simple, cheap, and a single point of failure.",
+        blocks: [T("Architecture", ["Layer", "Setup"], [["App", "1 server"], ["Database", "same server"]], { hl: [0, 1] })] },
+      { cap: "**Separate the database** and add a **load balancer** with 3 stateless app servers. Sessions move to Redis.",
+        blocks: [T("Architecture", ["Layer", "Setup"], [["Load balancer", "1 (managed)"], ["App", "3 stateless servers"], ["Sessions", "Redis"], ["Database", "1 primary"]], { ok: [0, 1, 2] })] },
+      { cap: "Reads dominate, so add a **cache** for hot data and **read replicas** for the rest. The primary now mostly handles writes.",
+        blocks: [T("Architecture", ["Layer", "Setup"], [["Load balancer", "1"], ["App", "3–10 servers"], ["Cache", "Redis (hot reads)"], ["Database", "1 primary + 2 read replicas"]], { ok: [2, 3] })] },
+      { cap: "Add a **CDN** for images, scripts and cacheable pages, and a **queue + workers** for emails and image resizing.",
+        blocks: [T("Architecture", ["Layer", "Setup"], [["CDN", "static and cacheable content"], ["Load balancer", "1"], ["App", "autoscaled"], ["Queue + workers", "emails, thumbnails, reports"], ["Cache", "Redis"], ["Database", "primary + replicas"]], { ok: [0, 3] })] },
+      { cap: "Writes outgrow one primary: **shard** by user ID (or tenant). Later, deploy to **multiple regions**.",
+        blocks: [T("Architecture", ["Layer", "Setup"], [["Database", "4 shards × (primary + replicas)"], ["Regions", "2, with traffic routed to the nearest"]], { hl: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "A news site runs on 4 app servers and one SQL database. During a big event, pages are slow and the database CPU is at 100%. 95% of requests are article **reads**. What do you change first, second and third, and why?",
+      ans: ["**First: cache** rendered articles or article data in Redis (or output caching), with a short expiry. With 95% reads on popular articles, the cache hit rate will be very high, removing most database load immediately.",
+            "**Second: CDN** for article pages and images, so many requests never reach your servers at all.",
+            "**Third: read replicas** for the remaining reads (comments, less popular articles).",
+            "Not first: sharding. The problem is read load, which caching solves much more cheaply."] },
+    { do: "Your app keeps user sessions in each server's memory. You add a load balancer and a second server. What breaks, and name two fixes.",
+      ans: ["Users get logged out or lose their cart when the next request lands on the other server.",
+            "Fix 1: store sessions in a shared store (Redis). Fix 2: make sessions stateless with a signed token or cookie (JWT, ASP.NET auth cookie). (Sticky sessions also work, but they unbalance load and lose sessions when a server dies.)"] }
+  ],
+  say: "I scale in steps, fixing the current bottleneck with the simplest change: move the database to its own server, put stateless app servers behind a load balancer with sessions in Redis, cache hot reads, add read replicas, put static content on a CDN, move slow work to queues and workers, and only then shard the database or go multi-region. Each step adds complexity, so I'd justify it with the numbers.",
+  qs: [
+    { q: "What must be true before you can add more app servers behind a load balancer?",
+      opts: ["The app servers are stateless, with sessions and files stored somewhere shared", "They use the same IP address", "They share one CPU", "The database is sharded"], a: 0,
+      why: "Otherwise each request needs to land on one specific server." },
+    { q: "Reads are 95% of traffic and the database is overloaded. Cheapest effective fix?",
+      opts: ["A cache in front of the database", "Sharding the database", "A second region", "A bigger load balancer"], a: 0,
+      why: "Caching hot reads usually removes most of the load for little complexity." },
+    { q: "What new problem do read replicas introduce?",
+      opts: ["Replication lag: a user may not see their own change right away", "Writes become impossible", "The cache stops working", "Nothing"], a: 0,
+      why: "Fix with read-your-writes: read from the primary just after a user's own write." }
+  ]
+},
+/* ───────── 4 ───────── */
+{
+  id: "caching", title: "Caching strategies",
+  problem: [
+    "Caching is the most common performance fix in system design. It's also a common source of bugs: stale data, sudden load spikes when the cache empties, and one hot key melting a server.",
+    "Knowing **how** the cache is filled and invalidated matters as much as adding one."
+  ],
+  predict: {
+    q: "A popular product page's cache entry expires. 2,000 requests arrive in that same second. With a plain cache-aside setup, how many hit the database?",
+    opts: ["Potentially all 2,000, because they all see a miss before any of them refills the cache", "Exactly 1", "None", "About 20"], a: 0,
+    why: "This is a **cache stampede** (thundering herd). Every request misses at the same moment and goes to the database."
+  },
+  model: [
+    "**Cache-aside** (most common): the app checks the cache; on a miss it reads the database, then stores the result in the cache. On update: write the database, then **delete** the cache key.",
+    "**Read-through**: the cache itself loads from the database on a miss (a library or service does it). **Write-through**: writes go to the cache, which writes the database synchronously. **Write-behind**: writes go to the cache and are saved to the database later. Fast, but data can be lost if the cache dies.",
+    "**TTL** (time to live): every entry expires after a while. It bounds how stale data can get, even if an invalidation is missed.",
+    "**Eviction** when memory is full: **LRU** (least recently used) is the usual default; **LFU** (least frequently used) keeps popular items better.",
+    "**Cache stampede**: many simultaneous misses for the same key. Fixes: let only one request per key load it while others wait (a lock or request coalescing), refresh popular entries **before** they expire, and add random jitter to TTLs so keys don't expire all at once.",
+    "**Hot key**: one key gets so much traffic that its cache node is overloaded. Fixes: a small in-process cache in each app server in front of Redis, or copies of the key spread across nodes.",
+    "**Consistency**: the cache and database can disagree briefly. Delete-on-write plus TTL is the usual compromise. Never cache data that must be exactly current (account balances) without careful thought.",
+    "What to cache: things read often, changed rarely, and expensive to compute."
+  ],
+  steps: {
+    title: "Cache-aside, and a stampede",
+    frames: [
+      { cap: "**Hit**: the app asks Redis for `product:42`. Found. No database call. About 1 ms.",
+        blocks: [T("Request", ["Step", "Where", "Result"], [["1", "Redis GET product:42", "hit → return"]], { ok: [0] })] },
+      { cap: "**Miss**: not in Redis. Read from the database (say 50 ms), store it in Redis with a 10-minute TTL, return it.",
+        blocks: [T("Request", ["Step", "Where", "Result"], [["1", "Redis GET product:42", "miss"], ["2", "SQL SELECT …", "50 ms"], ["3", "Redis SET product:42, TTL 600 s", "stored"]], { hl: [1, 2] })] },
+      { cap: "**Update**: the price changes. Write to the database, then **delete** `product:42` from Redis. The next read reloads the fresh value.",
+        blocks: [T("Update", ["Step", "Action"], [["1", "UPDATE Products SET Price = …"], ["2", "Redis DEL product:42"]], { ok: [0, 1] })] },
+      { cap: "**Stampede**: the key expires during a traffic spike. 2,000 requests miss at the same moment and all query the database. Database CPU spikes, queries slow down, and more requests pile up.",
+        blocks: [T("At 10:00:00.000", ["Requests", "See", "Then"], [["2,000", "miss", "all query the database"]], { no: [0] })] },
+      { cap: "**With single-flight loading**: the first request takes a per-key lock and loads from the database. The other 1,999 wait briefly and then read the freshly cached value. One database query instead of 2,000.",
+        blocks: [T("At 10:00:00.000", ["Requests", "See", "Then"], [["1", "miss, gets the lock", "queries the database, fills cache"], ["1,999", "miss, lock taken", "wait, then read from cache"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Simulate a stampede. 100 concurrent requests miss the cache at once, and each calls a slow \"database\". Count the database calls. Then **fix it** so only one call happens per key (hint: store a `Lazy<Task<string>>` per key in a `ConcurrentDictionary`).",
+      code: `using System.Collections.Concurrent;
+
+int dbCalls = 0;
+async Task<string> LoadFromDb(string key)
+{
+    Interlocked.Increment(ref dbCalls);
+    await Task.Delay(200);           // slow query
+    return $"value of {key}";
+}
+
+var cache = new ConcurrentDictionary<string, string>();
+async Task<string> Get(string key)
+{
+    if (cache.TryGetValue(key, out var v)) return v;
+    v = await LoadFromDb(key);
+    cache[key] = v;
+    return v;
+}
+
+await Task.WhenAll(Enumerable.Range(0, 100).Select(_ => Get("product:42")));
+Console.WriteLine($"database calls: {dbCalls}");`,
+      ans: ["Plain cache-aside: **100** database calls, because every request saw the miss before the first one finished.",
+            "With a `Lazy<Task>` per key: **1** call. All 100 requests await the same in-flight task."],
+      ansCode: `var inflight = new ConcurrentDictionary<string, Lazy<Task<string>>>();
+
+Task<string> Get(string key) =>
+    inflight.GetOrAdd(key, k => new Lazy<Task<string>>(() => LoadFromDb(k))).Value;
+// (In real code, remove the entry when it expires or fails, so it can be reloaded.)` },
+    { do: "Decide what to cache, and with what TTL: (a) a product catalog page; (b) a user's account balance; (c) the list of countries for a dropdown; (d) a stock price shown on a trading screen.",
+      ans: ["(a) Yes, minutes, deleted on product update.",
+            "(b) Usually no, or only with very short TTL and delete-on-write: showing a wrong balance is a serious bug.",
+            "(c) Yes, hours or days: it almost never changes.",
+            "(d) Only for a second or two, or use a push channel (topic 10) instead: staleness is the whole problem here."] }
+  ],
+  say: "I usually use cache-aside: read from the cache, load from the database on a miss and store it with a TTL, and on writes update the database then delete the key. TTLs bound staleness and LRU handles eviction. I protect hot keys from stampedes with single-flight loading per key, early refresh and TTL jitter, and use a small local cache for extremely hot keys. I only cache data where brief staleness is acceptable.",
+  qs: [
+    { q: "On an update, why delete the cache key instead of writing the new value into it?",
+      opts: ["Two concurrent updates can write cache values in the wrong order and leave a stale value; deleting forces a fresh reload", "Deleting is required by Redis", "Writing is slower", "It doesn't matter"], a: 0,
+      why: "A deleted key can only be refilled from the current database value." },
+    { q: "Why add random jitter to TTLs?",
+      opts: ["So many keys cached at the same time don't all expire at once and cause a load spike", "To save memory", "For security", "To make keys unique"], a: 0,
+      why: "Spreading expirations spreads the reload load." },
+    { q: "What's the risk of write-behind caching?",
+      opts: ["Writes can be lost if the cache fails before they reach the database", "Reads become slower", "It can't use TTLs", "None"], a: 0,
+      why: "It trades durability for write speed." }
+  ]
+},
+/* ───────── 5 ───────── */
+{
+  id: "storage", title: "Choosing data stores",
+  problem: [
+    "\"Which database would you use?\" has no single answer. The right store depends on the **shape** of the data and, above all, the **access patterns**: how it's read and written.",
+    "Large systems usually use several stores, each for what it's good at."
+  ],
+  predict: {
+    q: "You need users to search products by words in their descriptions, with typo tolerance and relevance ranking. Best tool?",
+    opts: ["A search engine like Elasticsearch, kept in sync from the main database", "SQL `LIKE '%word%'`", "Redis", "A blob store"], a: 0,
+    why: "Search engines build inverted indexes for full-text matching and ranking. `LIKE '%word%'` scans every row and has no relevance."
+  },
+  model: [
+    "**Relational (SQL Server, PostgreSQL)**: structured data, relationships, joins, flexible queries, strong transactions. The default for business data: orders, invoices, accounts.",
+    "**Document (MongoDB, Cosmos DB)**: read and write a whole object (with nested parts) by key; the shape can vary. Good when you load an aggregate as a unit, like a product with its variants.",
+    "**Key-value (Redis, DynamoDB)**: get and put by key, extremely fast. Caching, sessions, counters, leaderboards.",
+    "**Wide-column (Cassandra)**: massive write throughput, partitioned by key, designed around known queries. Time-series, logs, messages at huge scale.",
+    "**Search engine (Elasticsearch, OpenSearch)**: full-text search, relevance, facets, typo tolerance. A secondary index fed from the main database, not the source of truth.",
+    "**Blob / object storage (S3, Azure Blob)**: files, images, video, backups. Cheap and huge. Store the file there and its URL in the database.",
+    "**Time-series** (InfluxDB, TimescaleDB): metrics and sensor data with time-based queries and retention.",
+    "**Graph (Neo4j)**: highly connected data with many-hop queries (\"friends of friends who like X\").",
+    "Choose by: access patterns, consistency needs, scale, and what your team can operate. When in doubt for business data, start relational."
+  ],
+  steps: {
+    title: "One e-commerce site, several stores",
+    frames: [
+      { cap: "Orders, payments and inventory need transactions and consistency: **relational**.",
+        blocks: [T("Data → store", ["Data", "Store", "Why"], [["Orders, payments, inventory", "SQL Server / PostgreSQL", "transactions, joins, consistency"]], { hl: [0] })] },
+      { cap: "Product images and invoices (PDFs): **blob storage**, served through a CDN. The database keeps only their URLs.",
+        blocks: [T("Data → store", ["Data", "Store", "Why"], [["Orders, payments, inventory", "SQL", "transactions"], ["Images, PDFs", "Blob storage + CDN", "big files, cheap, cacheable"]], { hl: [1] })] },
+      { cap: "Product search with typos and filters: **Elasticsearch**, updated from product-change events.",
+        blocks: [T("Data → store", ["Data", "Store", "Why"], [["Orders, payments, inventory", "SQL", "transactions"], ["Images, PDFs", "Blob + CDN", "big files"], ["Product search", "Elasticsearch", "full-text, ranking, facets"]], { hl: [2] })] },
+      { cap: "Sessions, carts and hot product data: **Redis**. Clickstream for analytics: a **log** (Kafka) into a warehouse.",
+        blocks: [T("Data → store", ["Data", "Store", "Why"], [["Orders, payments, inventory", "SQL", "transactions"], ["Images, PDFs", "Blob + CDN", "big files"], ["Product search", "Elasticsearch", "full-text"], ["Sessions, carts, hot data", "Redis", "fast key lookups"], ["Clickstream", "Kafka → data warehouse", "huge volume, analysis later"]], { hl: [3, 4] })] }
+    ]
+  },
+  tryit: [
+    { do: "Pick a store for each and give a one-line reason: (a) a leaderboard of top 100 players, updated constantly; (b) user-uploaded videos; (c) a tax calculation engine's rules and results that must be auditable; (d) 2 billion IoT temperature readings per day; (e) \"people you may know\" suggestions.",
+      ans: ["(a) **Redis sorted set**: add or update a score and read the top N in milliseconds.",
+            "(b) **Blob storage + CDN**, metadata in a database.",
+            "(c) **Relational**, with strong transactions; possibly event-sourced for a full audit trail.",
+            "(d) **Time-series or wide-column store** (or Kafka into a data lake): huge write volume, queries by device and time range.",
+            "(e) **Graph database** (or precomputed suggestions in a key-value store): it's a multi-hop relationship query."] },
+    { do: "Your team stores product descriptions in SQL and search uses `WHERE Description LIKE '%' + @word + '%'` on 5 million rows. It's slow and misses typos. Sketch the fix, including how the search index stays up to date.",
+      ans: ["Add Elasticsearch (or SQL Server's full-text search for a smaller step). Index name, description, category and price.",
+            "Keep it in sync: publish a `ProductChanged` event (from the outbox) whenever a product changes, and a consumer updates the search index. Or use change data capture.",
+            "SQL stays the source of truth; the search index can be rebuilt from it at any time. Search results may lag by seconds, which is fine for search."] }
+  ],
+  say: "I choose stores by access pattern. Relational for core business data that needs transactions; key-value like Redis for caching, sessions and counters; document stores when I load whole aggregates by key; wide-column for huge write volumes; a search engine for full-text search fed from the source of truth; blob storage for files; and graph or time-series stores for those specific shapes. Big systems combine several, and when unsure I start relational.",
+  qs: [
+    { q: "Why shouldn't Elasticsearch be the source of truth for orders?",
+      opts: ["It's built for search, not for transactional guarantees; the main database should own the data and the index be rebuildable", "It can't store numbers", "It's too slow for search", "It has no API"], a: 0,
+      why: "Treat it as a derived, rebuildable index." },
+    { q: "Where should a 50 MB user-uploaded video be stored?",
+      opts: ["Blob/object storage, with its URL in the database", "In a SQL VARBINARY column", "In Redis", "In Elasticsearch"], a: 0,
+      why: "Blob storage is far cheaper, scales without limit, and pairs with a CDN." },
+    { q: "When is a document database a good fit?",
+      opts: ["When you usually read and write a whole object together by its key, and its shape varies", "When you need many joins across entities", "For full-text search", "For file storage"], a: 0,
+      why: "It's weaker at queries that cut across many documents." }
+  ]
+},
+/* ───────── 6 ───────── */
+{
+  id: "api", title: "API design",
+  problem: [
+    "The API is the contract between your system and everyone using it. Once clients depend on it, it's hard to change.",
+    "Interviewers check that you design clear resources, safe retries, pagination that scales, and sensible errors."
+  ],
+  predict: {
+    q: "A list endpoint uses `?page=5000&size=20`. New items are inserted at the top while a user is paging. What problems appear?",
+    opts: ["Deep pages get slow, and the user sees duplicates or misses items as rows shift", "Nothing", "Only a security issue", "The API returns 404"], a: 0,
+    why: "Offset pagination re-counts from the start on each page. A cursor (\"items after ID X\") is stable and fast."
+  },
+  model: [
+    "**Resources as nouns**: `/orders`, `/orders/{id}`, `/orders/{id}/items`. Use HTTP methods for actions: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.",
+    "**Status codes**: `201 Created` with a Location header, `204 No Content`, `400` validation, `401`/`403`, `404`, `409` conflict, `429` rate limited, `5xx` server errors. Return errors in a consistent shape, like RFC 7807 \"problem details\" (built into ASP.NET Core).",
+    "**Pagination**: prefer **cursor** pagination (`?after=<last id>&limit=20`, returning `nextCursor`). It's stable while data changes and fast at any depth. Offset pagination is fine for small admin tables.",
+    "**Idempotency**: for POSTs that create or charge something, accept an `Idempotency-Key` header and return the stored result on a retry.",
+    "**Versioning**: `/v1/...` in the URL or a header. Add fields freely; never remove or rename one without a new version.",
+    "**Filtering, sorting, fields**: `?status=paid&sort=-createdAt&fields=id,total`.",
+    "**Long operations**: return `202 Accepted` with a status URL to poll (or a webhook), instead of holding the request open.",
+    "**Rate limits**: return `429` with `Retry-After` and limit headers.",
+    "**REST vs gRPC vs GraphQL**: REST for public APIs and simplicity; gRPC for fast internal service-to-service calls; GraphQL when many different clients need flexible, nested reads."
+  ],
+  steps: {
+    title: "Offset vs cursor pagination while new orders arrive",
+    frames: [
+      { cap: "Page 1 with `?offset=0&limit=3` returns orders 10, 9, 8 (newest first).",
+        blocks: [T("Page 1", ["Order", "Returned"], [["10", "yes"], ["9", "yes"], ["8", "yes"], ["7", ""], ["6", ""]], { ok: [0, 1, 2] })] },
+      { cap: "Before the user asks for page 2, order 11 is created. Everything shifts down by one row.",
+        blocks: [T("Current list", ["Position", "Order"], [["1", "11 (new)"], ["2", "10"], ["3", "9"], ["4", "8"], ["5", "7"]], { hl: [0] })] },
+      { cap: "Page 2 with `?offset=3&limit=3` returns positions 4–6: orders 8, 7, 6. Order 8 is shown **twice**.",
+        blocks: [T("Page 2 (offset)", ["Order", "Returned"], [["8", "yes ✗ duplicate"], ["7", "yes"], ["6", "yes"]], { no: [0] })] },
+      { cap: "**Cursor**: page 1 returned `nextCursor = 8`. Page 2 asks for `?after=8&limit=3`, meaning \"orders older than 8\": 7, 6, 5. Correct, no matter what was inserted, and it uses an index seek at any depth.",
+        blocks: [T("Page 2 (cursor)", ["Order", "Returned"], [["7", "yes"], ["6", "yes"], ["5", "yes"]], { ok: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Design the REST API for orders in an online shop: create an order, get one, list a customer's orders (paged), cancel an order, and add a line item. Write the method, path, success status and one key detail for each.",
+      ans: ["`POST /orders` → 201 + Location; accepts an `Idempotency-Key` header.",
+            "`GET /orders/{id}` → 200, or 404.",
+            "`GET /customers/{id}/orders?after=<cursor>&limit=20` → 200 with `items` and `nextCursor`.",
+            "Cancel: `POST /orders/{id}/cancel` → 200 (an action with business rules), or 409 if already shipped. (Some teams use `PATCH /orders/{id}` with `status=cancelled`; either is fine if you explain it.)",
+            "`POST /orders/{id}/items` → 201; 409 if the order is no longer editable."] },
+    { do: "Generating a large report takes 2 minutes. Design the API so clients don't hold a request open for 2 minutes.",
+      ans: ["`POST /reports` → **202 Accepted** with `Location: /reports/{id}` (and the job goes to a queue).",
+            "`GET /reports/{id}` → `{ \"status\": \"running\" }`, later `{ \"status\": \"done\", \"downloadUrl\": \"…\" }`. Clients poll with backoff, or register a webhook to be notified."] }
+  ],
+  say: "I model resources as nouns with HTTP methods and precise status codes, and return errors in a consistent problem-details format. I use cursor pagination for lists that change, idempotency keys on POSTs that create or charge, explicit versioning, and 202 with a status URL for long-running work. REST is my default for public APIs, gRPC for internal service calls, and GraphQL when many clients need flexible reads.",
+  qs: [
+    { q: "Why prefer cursor pagination for a feed?",
+      opts: ["It's stable when new items arrive and stays fast at any depth", "It's easier to jump to page 500", "Offsets aren't allowed in REST", "It uses less JSON"], a: 0,
+      why: "The trade-off: you can't jump straight to page N." },
+    { q: "A client must start a job that takes 5 minutes. Best response?",
+      opts: ["202 Accepted with a URL to check the job's status", "200 after 5 minutes", "500", "204 immediately with no information"], a: 0,
+      why: "Long requests hit timeouts in proxies and load balancers." },
+    { q: "Which change to a public v1 API is safe without a new version?",
+      opts: ["Adding a new optional field to a response", "Renaming a field", "Removing a field", "Changing a field's type"], a: 0,
+      why: "Well-behaved clients ignore fields they don't know." }
+  ]
+},
+/* ───────── 7 ───────── */
+{
+  id: "ratelimit", title: "Design a rate limiter",
+  problem: [
+    "An API must stop any single client from overwhelming it, whether by accident (a retry bug) or on purpose (abuse, scraping).",
+    "A rate limiter decides, very quickly and for every request, whether this client may proceed. It's a classic interview question because it's small but full of trade-offs."
+  ],
+  predict: {
+    q: "A **fixed window** limiter allows 100 requests per minute (counter resets at :00). What can a client do around the reset?",
+    opts: ["Send 100 at 0:59 and 100 more at 1:00, so 200 in about one second", "Nothing, the limit is exact", "Only 50", "Get blocked forever"], a: 0,
+    why: "Fixed windows allow a burst of up to 2× the limit across a boundary."
+  },
+  model: [
+    "**Where**: in the API gateway or load balancer (protects everything), or in the app (knows the user and plan). Limit by API key, user ID or IP.",
+    "**Fixed window**: one counter per client per minute. Simple and cheap; allows a 2× burst at window edges.",
+    "**Sliding window log**: store each request's timestamp and count those in the last 60 s. Exact, but uses memory per request.",
+    "**Sliding window counter**: blend the current and previous window counts by how far into the window you are. Close to exact, and cheap.",
+    "**Token bucket**: a bucket holds up to **B** tokens and refills at **R** per second. Each request takes one token; empty bucket → rejected. Allows short bursts up to B while enforcing an average rate of R. The most common choice.",
+    "**Leaky bucket**: requests queue and are processed at a fixed rate. Smooths output.",
+    "**Distributed**: with many app servers, keep counters in **Redis** (`INCR` + `EXPIRE`, or a Lua script so check-and-update is atomic). Redis adds about a millisecond per request.",
+    "**Response**: `429 Too Many Requests`, with `Retry-After` and headers showing the limit and what's remaining.",
+    "**Failure mode**: if Redis is down, do you allow all traffic (fail open) or block it (fail closed)? Usually fail open, with alerts."
+  ],
+  steps: {
+    title: "Token bucket: capacity 5, refills 1 token per second",
+    frames: [
+      { cap: "The bucket starts full with 5 tokens.",
+        blocks: [T("Bucket", ["Time", "Event", "Tokens after"], [["0.0 s", "start", "5"]])] },
+      { cap: "A burst of 5 requests arrives at once. Each takes a token. All allowed. The bucket is empty.",
+        blocks: [T("Bucket", ["Time", "Event", "Tokens after"], [["0.0 s", "start", "5"], ["0.1 s", "5 requests → all allowed", "0"]], { ok: [1] })] },
+      { cap: "A 6th request at 0.2 s finds no tokens: rejected with 429.",
+        blocks: [T("Bucket", ["Time", "Event", "Tokens after"], [["0.0 s", "start", "5"], ["0.1 s", "5 requests → all allowed", "0"], ["0.2 s", "1 request → 429", "0"]], { no: [2] })] },
+      { cap: "Tokens refill at 1 per second. At 1.2 s there's 1 token; a request is allowed. Over time, the average can't exceed 1 per second, but short bursts up to 5 are fine.",
+        blocks: [T("Bucket", ["Time", "Event", "Tokens after"], [["1.2 s", "refilled to 1; 1 request → allowed", "0"], ["3.2 s", "refilled to 2; 1 request → allowed", "1"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Implement a token bucket in C#: `TryTake()` returns true or false. Refill lazily: when `TryTake` is called, add tokens for the time passed since the last call (use `Stopwatch`), capped at capacity. Test with capacity 5, refill 1 per second, and 10 requests sent at once.",
+      ans: ["The first 5 return true, the next 5 false. If you wait 2 seconds and try again, 2 succeed."],
+      ansCode: `using System.Diagnostics;
+
+class TokenBucket(double capacity, double refillPerSecond)
+{
+    double _tokens = capacity;
+    readonly Stopwatch _clock = Stopwatch.StartNew();
+    double _last;
+    readonly object _gate = new();
+
+    public bool TryTake()
+    {
+        lock (_gate)
+        {
+            double now = _clock.Elapsed.TotalSeconds;
+            _tokens = Math.Min(capacity, _tokens + (now - _last) * refillPerSecond);
+            _last = now;
+            if (_tokens < 1) return false;
+            _tokens -= 1;
+            return true;
+        }
+    }
+}
+
+var bucket = new TokenBucket(5, 1);
+for (int i = 1; i <= 10; i++) Console.WriteLine($"request {i}: {(bucket.TryTake() ? "allowed" : "429")}");` },
+    { do: "Use ASP.NET Core's built-in rate limiter. In a web app (`dotnet new web`), add a fixed window policy of 3 requests per 10 seconds on an endpoint, then refresh quickly in the browser.",
+      code: `using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = 429;
+    o.AddFixedWindowLimiter("tight", opt =>
+    {
+        opt.PermitLimit = 3;
+        opt.Window = TimeSpan.FromSeconds(10);
+    });
+});
+var app = builder.Build();
+app.UseRateLimiter();
+app.MapGet("/", () => "ok").RequireRateLimiting("tight");
+app.Run();`,
+      ans: ["The first 3 refreshes show \"ok\"; the 4th within 10 seconds gets 429. This limiter is per app instance. With several servers behind a load balancer, each would allow 3, so a real distributed limit needs a shared store like Redis."] }
+  ],
+  say: "I'd put rate limiting at the gateway for broad protection and in the app for per-user plans, keyed by API key or user ID. My default algorithm is a token bucket, which allows short bursts while enforcing an average rate; fixed windows are simpler but allow double bursts at the boundary, and sliding windows fix that. Across many servers I keep counters in Redis with atomic operations, return 429 with Retry-After, and usually fail open with an alert if the limiter store is down.",
+  qs: [
+    { q: "What does a token bucket's **capacity** control?",
+      opts: ["The largest burst allowed at once", "The long-term average rate", "The number of users", "The timeout"], a: 0,
+      why: "The refill rate controls the average." },
+    { q: "Why use a Redis Lua script (or a single atomic command) for a distributed limiter?",
+      opts: ["So reading the count and updating it happen atomically, without races between servers", "Lua is faster than C#", "Redis requires it", "To encrypt the counters"], a: 0,
+      why: "Separate get-then-set calls let two servers both see \"99\" and both allow request 100." },
+    { q: "Your limiter's Redis goes down. What's the usual choice?",
+      opts: ["Fail open (allow traffic) and alert, so an outage of the limiter doesn't become an outage of the API", "Block all traffic", "Restart every server", "Switch to fixed windows"], a: 0,
+      why: "Some security-critical limits (login attempts) may fail closed instead." }
+  ]
+},
+/* ───────── 8 ───────── */
+{
+  id: "shortener", title: "Design a URL shortener",
+  problem: [
+    "Turn a long URL into a short one like `sho.rt/aZ3kQ9x`, and redirect anyone who opens it.",
+    "It looks trivial. The interview is about generating unique short codes at scale, making redirects fast, and keeping analytics out of the hot path."
+  ],
+  predict: {
+    q: "Short codes use the characters a–z, A–Z and 0–9 (62 characters). How many unique codes do 7 characters give?",
+    opts: ["About 3.5 trillion", "About 62 million", "About 7 billion", "About 1 million"], a: 0,
+    why: "62^7 = 3,521,614,606,208 ≈ 3.5 trillion. At 100 million new URLs a month, that lasts thousands of years."
+  },
+  model: [
+    "**Requirements**: create a short URL; redirect; optional custom alias, expiry and click analytics. Reads ≫ writes (assume 100:1). Redirects must be fast and highly available.",
+    "**Estimates** (from topic 2): about 40 writes/s, 4,000 reads/s, 3 TB over 5 years.",
+    "**API**: `POST /urls {longUrl}` → `{shortUrl}`; `GET /{code}` → redirect.",
+    "**Code generation option 1: counter + base62.** A unique number (from a database sequence, or ranges handed out to each server) encoded in base 62. No collisions, short codes. Codes are guessable in order, which may matter.",
+    "**Option 2: hash** the long URL (MD5/SHA) and take 7 characters. The same URL gets the same code, but collisions are possible, so you must check and retry.",
+    "**Option 3: random** 7 characters, checked against the database. Not guessable; collisions are rare but must be handled.",
+    "**Redirect**: **301** (permanent) lets browsers cache it, so fewer requests reach you, but you lose click counts. **302** (temporary) means every click comes to you: needed for analytics.",
+    "**Speed**: cache popular codes in Redis; the code → URL mapping almost never changes, so it caches perfectly. A key-value store or a simple SQL table keyed by code both work.",
+    "**Analytics**: never update counters synchronously in the redirect. Publish a click event to a queue and aggregate it elsewhere."
+  ],
+  steps: {
+    title: "Create and open a short link",
+    frames: [
+      { cap: "**Create**: the app gets the next unique ID, say 125, from a sequence.",
+        blocks: [T("Create", ["Step", "Value"], [["Long URL", "https://example.com/some/very/long/path"], ["Next ID", "125"]])] },
+      { cap: "Encode 125 in base 62 by repeatedly dividing by 62: 125 = 2 × 62 + 1. Digits from last to first: 2, 1. With the alphabet `0-9a-zA-Z`, digit 2 = '2' and digit 1 = '1'. Code = **\"21\"**. (Real IDs are bigger, giving 6–7 characters.)",
+        blocks: [T("Base 62", ["Step", "Calculation", "Digit"], [["1", "125 ÷ 62 = 2 remainder 1", "1 (last digit)"], ["2", "2 ÷ 62 = 0 remainder 2", "2 (first digit)"], ["Result", "digits 2, 1", "\"21\""]], { ok: [2] })] },
+      { cap: "Save `21 → long URL` and return `sho.rt/21`.",
+        blocks: [T("urls table", ["Code (PK)", "LongUrl", "CreatedAt"], [["21", "https://example.com/some/very/long/path", "2026-11-08"]], { ok: [0] })] },
+      { cap: "**Open**: `GET /21`. Check Redis first. Miss → database → store in Redis. Return **302** with `Location: <long URL>`. Publish a `Clicked` event to a queue for analytics.",
+        blocks: [T("Redirect", ["Step", "Where", "Time"], [["1", "Redis GET code:21 (hit)", "~1 ms"], ["2", "302 Location: …", ""], ["3", "publish Clicked (async)", "doesn't delay the user"]], { ok: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Write `Base62Encode(long n)` and `Base62Decode(string s)` in C#, using the alphabet `0-9a-zA-Z`. Check that decode(encode(n)) == n for a few values, including 125 and 3,521,614,606,207.",
+      ans: ["125 encodes to \"21\". 3,521,614,606,207 = 62^7 − 1 encodes to \"ZZZZZZZ\", the largest 7-character code."],
+      ansCode: `const string Alphabet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+static string Base62Encode(long n)
+{
+    if (n == 0) return "0";
+    var chars = new Stack<char>();
+    while (n > 0) { chars.Push(Alphabet[(int)(n % 62)]); n /= 62; }
+    return new string(chars.ToArray());
+}
+
+static long Base62Decode(string s) =>
+    s.Aggregate(0L, (acc, c) => acc * 62 + Alphabet.IndexOf(c));
+
+foreach (var n in new long[] { 0, 125, 3_521_614_606_207 })
+    Console.WriteLine($"{n} → {Base62Encode(n)} → {Base62Decode(Base62Encode(n))}");` },
+    { do: "Deep dive: with 20 app servers, how do you hand out unique IDs without every create hitting one database sequence? And what's the downside of sequential codes?",
+      ans: ["Give each server a **range**: a coordinator (or a database row updated in a transaction) hands server 7 the range 7,000,000–7,999,999; it uses them from memory and asks for a new range when it runs out. Or use a Snowflake-style generator (topic 9).",
+            "Downside of sequential: codes are guessable, so people can enumerate everyone's links. If that matters, shuffle the number with a reversible scramble before encoding, or use random codes with a uniqueness check."] }
+  ],
+  say: "For a URL shortener I'd generate codes from a unique counter encoded in base 62; seven characters give about 3.5 trillion codes. Servers get ID ranges so they don't hit one sequence for every create, and I'd scramble or randomize if guessable codes are a problem. Redirects check Redis first, then a key-value store or SQL table keyed by code. I'd use 302 if we need click analytics, publishing click events to a queue instead of updating counters in the redirect path.",
+  qs: [
+    { q: "Why might you choose 302 instead of 301 for redirects?",
+      opts: ["Browsers cache 301s, so later clicks never reach you and can't be counted", "302 is faster", "301 is deprecated", "302 is required by HTTPS"], a: 0,
+      why: "301 reduces your load; 302 keeps you in the path for analytics or changing the target." },
+    { q: "What's the main risk of using the first 7 characters of a hash of the URL as the code?",
+      opts: ["Two different URLs can produce the same 7 characters (a collision), so you must check and retry", "Hashes are too slow", "Hashes contain spaces", "The code would be too long"], a: 0,
+      why: "Truncating a hash makes collisions much more likely than with the full hash." },
+    { q: "Why not increment a click counter in the database during each redirect?",
+      opts: ["It adds a write to the hottest, most latency-sensitive path; events can be aggregated asynchronously", "Counters can't be incremented", "It breaks the cache", "Redirects can't access the database"], a: 0,
+      why: "Keep the redirect path read-only and fast." }
+  ]
+},
+/* ───────── 9 ───────── */
+{
+  id: "ids", title: "Generating unique IDs",
+  problem: [
+    "Almost every system needs unique IDs. With one database, an auto-increment column is enough.",
+    "With many servers, many databases, or IDs needed before saving, you need another way, and the choice affects index performance and sorting."
+  ],
+  predict: {
+    q: "A table's clustered primary key is a random UUID (v4). Inserts get slower as the table grows. Why?",
+    opts: ["Each insert lands at a random place in the index, causing page splits and poor caching", "UUIDs are too long to compare", "UUIDs aren't unique", "SQL Server limits UUID tables"], a: 0,
+    why: "Sequential keys append at the end of the B-tree. Random keys scatter writes across every page."
+  },
+  model: [
+    "**Auto-increment** (IDENTITY / SEQUENCE): simple, small, ordered. But one database is the single source, IDs reveal counts, and you only know the ID after inserting.",
+    "**UUID v4**: 128 random bits; any machine can generate one with no coordination. Downsides: 16 bytes, not sortable, and random inserts fragment B-tree indexes.",
+    "**Time-ordered UUIDs (UUID v7) / ULID**: start with a millisecond timestamp, then random bits. Still generated anywhere, but roughly sorted by creation time, so they insert near the end of the index. In .NET 9: `Guid.CreateVersion7()`.",
+    "**Snowflake** (Twitter's design): a 64-bit number = **41 bits** of milliseconds since a custom start date + **10 bits** machine ID + **12 bits** sequence within that millisecond.",
+    "Snowflake capacity: 2^12 = 4,096 IDs per millisecond per machine; 2^10 = 1,024 machines; 2^41 ms ≈ 69 years of timestamps.",
+    "Snowflake IDs are 8 bytes, sortable by time, and need no coordination at runtime. Risks: a clock moving backwards can create duplicates (the generator must detect and wait), and each machine needs a unique ID.",
+    "**Database ranges** (topic 8): a central allocator hands out blocks of IDs.",
+    "SQL Server note: a `uniqueidentifier` sorts by its **last** bytes, so a time-ordered GUID still isn't ordered there. `NEWSEQUENTIALID()` or a bigint Snowflake avoids that."
+  ],
+  steps: {
+    title: "Inside a Snowflake ID",
+    frames: [
+      { cap: "64 bits, split into four parts.",
+        blocks: [T("Snowflake layout", ["Bits", "Field", "Meaning"], [["1", "sign", "always 0"], ["41", "timestamp", "ms since a custom start date"], ["10", "machine ID", "which generator (0–1,023)"], ["12", "sequence", "counter within the same ms (0–4,095)"]])] },
+      { cap: "Machine 7 generates its first ID at 1,000 ms after the start date: timestamp 1000, machine 7, sequence 0.",
+        blocks: [T("IDs from machine 7", ["Timestamp", "Machine", "Sequence"], [["1000", "7", "0"]], { hl: [0] })] },
+      { cap: "Two more requests in the same millisecond get sequence 1 and 2. The next millisecond resets the sequence to 0.",
+        blocks: [T("IDs from machine 7", ["Timestamp", "Machine", "Sequence"], [["1000", "7", "0"], ["1000", "7", "1"], ["1000", "7", "2"], ["1001", "7", "0"]], { hl: [1, 2, 3] })] },
+      { cap: "Because the timestamp is in the highest bits, sorting IDs sorts them by time across all machines (to the millisecond). And new IDs are always larger, so they append to the end of an index.",
+        blocks: [T("Sorted across machines", ["ID (as parts)", "From"], [["1000 | 3 | 0", "machine 3"], ["1000 | 7 | 0", "machine 7"], ["1000 | 7 | 1", "machine 7"], ["1001 | 3 | 0", "machine 3"]], { ok: [0, 1, 2, 3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Implement a Snowflake generator in C#: `long Next()` combining the timestamp, a machine ID and a sequence with bit shifts. Handle two edge cases: more than 4,096 IDs in one millisecond (wait for the next ms) and the clock moving backwards (throw or wait). Generate 10 IDs and decode one back into its parts.",
+      ans: ["IDs come out increasing. Decoding: timestamp = id >> 22, machine = (id >> 12) & 1023, sequence = id & 4095."],
+      ansCode: `class Snowflake(int machineId)
+{
+    static readonly DateTime Epoch = new(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    long _lastMs = -1, _seq;
+    readonly object _gate = new();
+
+    long NowMs() => (long)(DateTime.UtcNow - Epoch).TotalMilliseconds;
+
+    public long Next()
+    {
+        lock (_gate)
+        {
+            long ms = NowMs();
+            if (ms < _lastMs) throw new InvalidOperationException("clock moved backwards");
+            if (ms == _lastMs)
+            {
+                _seq = (_seq + 1) & 4095;
+                if (_seq == 0) while ((ms = NowMs()) <= _lastMs) { }   // sequence used up: wait for next ms
+            }
+            else _seq = 0;
+            _lastMs = ms;
+            return (ms << 22) | ((long)machineId << 12) | _seq;
+        }
+    }
+}
+
+var gen = new Snowflake(machineId: 7);
+var ids = Enumerable.Range(0, 10).Select(_ => gen.Next()).ToList();
+ids.ForEach(Console.WriteLine);
+long id = ids[0];
+Console.WriteLine($"ms {id >> 22}, machine {(id >> 12) & 1023}, seq {id & 4095}");` },
+    { do: "In .NET 9, print 5 `Guid.NewGuid()` values and 5 `Guid.CreateVersion7()` values, each created 10 ms apart. Look at the first characters of each.",
+      ans: ["The v4 GUIDs look completely random. The v7 GUIDs share their first characters and increase over time, because they start with a millisecond timestamp. Sorted as strings, they're in creation order."] }
+  ],
+  say: "For a single database, auto-increment is fine. Across services I'd use IDs that need no coordination: random UUIDs are simple but fragment indexes, so I prefer time-ordered ones like UUID v7 or ULID, or a 64-bit Snowflake ID with 41 bits of timestamp, 10 of machine ID and 12 of sequence, giving 4,096 IDs per millisecond per machine. Those sort by time and append to indexes, but need unique machine IDs and protection against clocks moving backwards.",
+  qs: [
+    { q: "How many IDs per millisecond can one Snowflake generator produce?",
+      opts: ["4,096 (12-bit sequence)", "1,024", "41", "Unlimited"], a: 0,
+      why: "2^12 = 4,096. After that it waits for the next millisecond." },
+    { q: "Why is a clock moving backwards dangerous for Snowflake IDs?",
+      opts: ["The generator could reuse a timestamp and sequence it already issued, creating duplicate IDs", "IDs get longer", "The machine ID changes", "It isn't"], a: 0,
+      why: "Generators detect it and wait or refuse." },
+    { q: "Main advantage of UUID v7 over v4 as a database key?",
+      opts: ["It's time-ordered, so inserts go near the end of the index instead of random places", "It's shorter", "It's more random", "It's human-readable"], a: 0,
+      why: "Still generated anywhere without coordination." }
+  ]
+},
+/* ───────── 10 ───────── */
+{
+  id: "chat", title: "Design a chat system",
+  problem: [
+    "One-to-one and group chat, delivered in real time, stored forever, with \"delivered\" and \"read\" receipts and notifications for offline users.",
+    "The interesting parts: holding millions of open connections, routing a message to whichever server the recipient is connected to, and keeping each conversation in order."
+  ],
+  predict: {
+    q: "Alice is connected to chat server 3. Bob is connected to chat server 7. Bob sends Alice a message. How does server 7 get it to Alice?",
+    opts: ["Look up which server Alice is connected to (or publish to a pub/sub channel for her), and that server pushes it down her connection", "Server 7 opens a connection to Alice's phone", "Alice polls server 7 every second", "It can't; both must be on the same server"], a: 0,
+    why: "Each server only holds its own users' connections, so messages must be routed between servers."
+  },
+  model: [
+    "**Connections**: clients keep a **WebSocket** open to a chat gateway server. Gateways are stateful (they hold connections), so a load balancer spreads new connections across them.",
+    "**Routing between servers**: a **presence/session store** (Redis: `user → gateway server`) or a **pub/sub backplane** (each gateway subscribes to channels for its connected users). Centrifugo and SignalR backplanes do exactly this.",
+    "**Send flow**: sender → its gateway → chat service: assign the next **sequence number** in that conversation, **save** the message, then fan out to the recipients' gateways. Saving before delivering means nothing is lost.",
+    "**Storage**: messages partitioned by **conversation ID**, sorted by sequence number. Wide-column stores (Cassandra) suit this: huge write volume, and reads are \"latest N messages in conversation X\".",
+    "**Ordering**: per-conversation sequence numbers from the chat service (not client clocks). Clients sort by them and spot gaps.",
+    "**Offline users**: the message is stored; send a **push notification** (APNs/FCM). When the client reconnects, it fetches everything after the last sequence number it has.",
+    "**Receipts**: delivered = the recipient's device acknowledged it; read = the app reported it was viewed. Both are small events back to the sender.",
+    "**Groups**: fan out to every member's gateway. For very large groups, fan out asynchronously through a queue.",
+    "**Presence** (online/offline): heartbeats with a TTL in Redis; broadcast changes only to contacts, and throttle them."
+  ],
+  steps: {
+    title: "Bob sends Alice a message",
+    frames: [
+      { cap: "Bob's app sends the message over its WebSocket to gateway 7.",
+        blocks: [T("Flow", ["Step", "Component", "Action"], [["1", "Bob → gateway 7", "message over WebSocket"]], { hl: [0] })] },
+      { cap: "The chat service assigns the next sequence number for the Bob–Alice conversation (#1,042) and saves the message. Then it acks Bob: \"sent\" (one tick).",
+        blocks: [T("Flow", ["Step", "Component", "Action"], [["1", "Bob → gateway 7", "message over WebSocket"], ["2", "chat service", "seq 1042, save to message store"], ["3", "→ Bob", "ack: sent ✓"]], { ok: [1, 2] })] },
+      { cap: "Look up Alice's connection: the presence store says she's on gateway 3. Publish the message to gateway 3, which pushes it down her WebSocket.",
+        blocks: [T("Flow", ["Step", "Component", "Action"], [["4", "presence store (Redis)", "alice → gateway 3"], ["5", "pub/sub → gateway 3", "push to Alice"]], { ok: [0, 1] })] },
+      { cap: "Alice's app acknowledges: Bob sees \"delivered\" (two ticks). When she opens the chat: \"read\".",
+        blocks: [T("Flow", ["Step", "Component", "Action"], [["6", "Alice → gateway 3", "ack delivered → Bob sees ✓✓"], ["7", "Alice opens chat", "read receipt → Bob"]], { ok: [0, 1] })] },
+      { cap: "If Alice were **offline**: no gateway in the presence store. The message is already saved; send a push notification. When she reconnects, her app asks for everything after the last sequence number it has.",
+        blocks: [T("Offline path", ["Step", "Action"], [["1", "presence: alice not connected"], ["2", "push notification via FCM/APNs"], ["3", "later: reconnect, fetch messages after seq 1041"]], { hl: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Estimate: 50 million daily users, each with one open WebSocket at peak for half of them. One gateway server can hold about 100,000 open connections. How many gateway servers do you need at peak, and what happens to connections when one dies?",
+      ans: ["Peak connections = 50,000,000 × 50% = 25,000,000. Servers = 25,000,000 ÷ 100,000 = **250 gateways**, plus spare capacity (say 20–30% more) for failures and deployments.",
+            "When one dies, its ~100,000 clients reconnect (with jittered backoff, to avoid a reconnect storm), land on other gateways, update the presence store, and fetch any messages they missed using their last sequence number."] },
+    { do: "Design the message table (columns and key) for a store partitioned by conversation, and write the two main queries the app needs.",
+      ans: ["Partition key: `ConversationId`. Clustering/sort key: `Seq` (descending for \"latest first\"). Columns: `SenderId`, `Body`, `CreatedAt`, `MessageId` (for client-side dedupe).",
+            "Query 1 (open a chat): latest 50 messages for a conversation: `WHERE ConversationId = @c ORDER BY Seq DESC LIMIT 50`.",
+            "Query 2 (reconnect / scroll): messages after or before a sequence number: `WHERE ConversationId = @c AND Seq > @lastSeen`."] }
+  ],
+  say: "Clients keep WebSockets to stateful gateway servers. A message goes to the chat service, which assigns a per-conversation sequence number and stores it, partitioned by conversation ID, before delivery. Then it finds the recipient's gateway through a presence store or pub/sub backplane and pushes it. Offline users get push notifications and catch up by fetching messages after their last sequence number. Receipts are acks flowing back; large groups fan out through a queue.",
+  qs: [
+    { q: "Why assign message order on the server rather than using the sender's phone clock?",
+      opts: ["Device clocks differ and can be wrong; a per-conversation server sequence gives one agreed order", "Phones have no clock", "It's faster", "For encryption"], a: 0,
+      why: "It also lets clients detect missing messages by gaps in the sequence." },
+    { q: "Why save the message before pushing it to the recipient?",
+      opts: ["So it isn't lost if delivery fails or the recipient is offline", "Saving is faster", "To compress it", "So it can be edited"], a: 0,
+      why: "Delivery can then be retried or done on reconnect." },
+    { q: "What's the role of the presence/session store?",
+      opts: ["Knowing which gateway server each online user is connected to, so messages can be routed there", "Storing message history", "Encrypting messages", "Load balancing HTTP"], a: 0,
+      why: "With a pub/sub backplane, the gateway subscribes on the user's behalf instead." }
+  ]
+},
+/* ───────── 11 ───────── */
+{
+  id: "feed", title: "Design a news feed",
+  problem: [
+    "Show each user a feed of recent posts from people they follow, quickly, for hundreds of millions of users.",
+    "The central decision: do you assemble each feed **when a post is written**, or **when the feed is read**? And what about accounts with 50 million followers?"
+  ],
+  predict: {
+    q: "A celebrity with 50 million followers posts. With **fan-out on write** (push the post into every follower's feed), what happens?",
+    opts: ["50 million feed writes for one post, which takes a long time and huge resources", "One write", "Only active followers get it", "Nothing special"], a: 0,
+    why: "That's why real systems treat accounts with huge follower counts differently."
+  },
+  model: [
+    "**Fan-out on write (push)**: when someone posts, insert the post ID into each follower's precomputed feed (for example a Redis list per user, capped at a few hundred items). Reading a feed is then one quick lookup. Great for normal users.",
+    "**Fan-out on read (pull)**: store posts only by author. When a user opens their feed, fetch recent posts from everyone they follow and merge them. Writes are cheap; reads are slow for people following thousands.",
+    "**Hybrid** (what large networks do): push for normal accounts; for celebrities, don't push. At read time, merge the precomputed feed with recent posts pulled from the few celebrities the user follows.",
+    "**Feed items store IDs**, not whole posts. Post content, like counts and author details are fetched (and cached) separately, so edits and new likes show up without rewriting feeds.",
+    "**Ranking**: chronological is simplest; ranked feeds score candidates (recency, engagement, relationship) at read time.",
+    "**Pagination**: a cursor based on the last post ID or timestamp.",
+    "**Inactive users**: skip pushing to users who haven't logged in for weeks; build their feed on demand when they return.",
+    "Fan-out runs **asynchronously** through a queue and workers, so posting stays fast."
+  ],
+  steps: {
+    title: "Push, pull and hybrid",
+    frames: [
+      { cap: "**Push**: Sara (300 followers) posts. A worker adds the post ID to each follower's feed list. 300 small writes, done in the background.",
+        blocks: [T("Fan-out on write", ["Event", "Writes", "Read cost later"], [["Sara posts (300 followers)", "300 list inserts", "1 lookup per feed read"]], { ok: [0] })] },
+      { cap: "**Push for a celebrity**: 50 million followers = 50 million inserts for one post. Feeds update slowly, and workers are swamped.",
+        blocks: [T("Fan-out on write", ["Event", "Writes"], [["Celebrity posts (50M followers)", "50,000,000 list inserts ✗"]], { no: [0] })] },
+      { cap: "**Pull**: Rahim follows 2,000 people. Opening his feed means querying 2,000 authors' recent posts and merging them. Slow on every refresh.",
+        blocks: [T("Fan-out on read", ["Event", "Read cost"], [["Rahim opens feed (follows 2,000)", "fetch + merge from 2,000 authors ✗"]], { no: [0] })] },
+      { cap: "**Hybrid**: Rahim's feed list already has posts pushed from normal accounts. At read time, also pull recent posts from the 3 celebrities he follows, merge, rank and return.",
+        blocks: [T("Hybrid read", ["Source", "How"], [["Normal accounts he follows", "precomputed feed list (push)"], ["3 celebrities he follows", "pulled at read time"], ["Result", "merged, ranked, first page"]], { ok: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Estimate fan-out writes: 200 million posts a day, average 200 followers per poster, pure fan-out on write. How many feed inserts per second on average?",
+      ans: ["Inserts per day = 200,000,000 posts × 200 followers = 40,000,000,000.",
+            "Per second = 40,000,000,000 ÷ 86,400 ≈ **463,000 inserts/s**. Heavy but achievable with a Redis cluster and many workers, which is why push works for normal accounts, and why the celebrity skew (millions of followers) has to be handled separately."] },
+    { do: "Where should the follower threshold for switching from push to pull be, and what goes into the decision?",
+      ans: ["Typically somewhere in the thousands to hundreds of thousands of followers. Factors: worker capacity for fan-out, how quickly posts must appear, and how many celebrities a typical user follows (that's the read-time cost).",
+            "A good interview answer says the threshold is tunable and is set from measurements, rather than naming one magic number."] }
+  ],
+  say: "I'd use a hybrid fan-out. For normal accounts, a post is pushed asynchronously into each follower's precomputed feed, such as a capped Redis list of post IDs, so reading a feed is one lookup. For accounts with huge follower counts, I skip the push and pull their recent posts at read time, merging them in. Feeds store IDs, with post details fetched and cached separately; pagination uses a cursor; inactive users get their feed built on demand.",
+  qs: [
+    { q: "Main advantage of fan-out on write?",
+      opts: ["Reading a feed is very fast, because it's precomputed", "Posting is cheaper", "It handles celebrities well", "It needs no storage"], a: 0,
+      why: "It moves work from read time (frequent) to write time (less frequent)." },
+    { q: "Why store post IDs in feeds rather than full posts?",
+      opts: ["Edits, likes and deletions then show up without rewriting millions of feeds, and feeds use less memory", "IDs are encrypted", "Redis can't store text", "It's required for sorting"], a: 0,
+      why: "Post details are fetched from a cache by ID at read time." },
+    { q: "How does a hybrid feed handle a celebrity's post?",
+      opts: ["It isn't pushed; followers' feeds pull it in at read time", "It's pushed to everyone at once", "It's dropped", "It's emailed"], a: 0,
+      why: "That avoids millions of writes per celebrity post." }
+  ]
+},
+/* ───────── 12 ───────── */
+{
+  id: "notify", title: "Design a notification system",
+  problem: [
+    "Send notifications by email, SMS and push, triggered by many services: order shipped, password reset, weekly digest.",
+    "It must be reliable (a password reset can't be lost), not spam users (no duplicates, respect preferences), and survive third-party providers being slow or down."
+  ],
+  predict: {
+    q: "The SMS provider is down for 20 minutes. What should happen to SMS notifications created during that time?",
+    opts: ["Stay in the SMS queue and be retried with backoff (or sent through a backup provider), without affecting email or push", "Be dropped", "Block all other notifications", "Be sent by email instead without asking"], a: 0,
+    why: "A queue per channel isolates failures: one slow provider can't hold up the others."
+  },
+  model: [
+    "**Entry point**: services call a notification API or publish events (`OrderShipped`). The notification service decides **who**, **which channels**, and **what text**.",
+    "**User preferences**: opted-out channels, quiet hours, language. Check before sending.",
+    "**Templates**: content per notification type, channel and language, filled with data from the event.",
+    "**A queue per channel** (email, SMS, push), each with its own workers. A slow SMS provider only backs up the SMS queue.",
+    "**Retries with backoff** for provider errors, then a **DLQ**. Optionally fail over to a second provider.",
+    "**Deduplication**: an idempotency key per (user, notification type, triggering event), so retries and duplicate events don't send twice.",
+    "**Priority**: password resets and 2FA codes go in a high-priority queue; marketing in a low-priority one, so a big campaign can't delay a login code.",
+    "**Rate limiting per user**: no more than N notifications per hour; bundle low-priority ones into digests.",
+    "**Scheduling**: store future sends (digests, reminders) and have a scheduler enqueue them when due.",
+    "**Tracking**: record sent, delivered, opened and failed for each notification, for debugging and analytics."
+  ],
+  steps: {
+    title: "OrderShipped → email and push",
+    frames: [
+      { cap: "The order service publishes `OrderShipped` for user 42.",
+        blocks: [T("Flow", ["Step", "Action"], [["1", "OrderShipped (user 42, order 9001) published"]], { hl: [0] })] },
+      { cap: "The notification service checks user 42's preferences: email on, push on, SMS off. It renders the templates in Bangla.",
+        blocks: [T("Flow", ["Step", "Action"], [["1", "OrderShipped published"], ["2", "preferences: email ✓, push ✓, SMS ✗"], ["3", "render templates (language: bn)"]], { hl: [1, 2] })] },
+      { cap: "It records an idempotency key `42:OrderShipped:9001` and enqueues one job in the email queue and one in the push queue.",
+        blocks: [T("Queues", ["Queue", "Jobs"], [["email", "1 (user 42, order 9001)"], ["push", "1 (user 42, order 9001)"], ["sms", "—"]], { ok: [0, 1] })] },
+      { cap: "The email provider returns 503. The email job is retried after 1 s, 2 s, 4 s… Push is unaffected and delivered immediately.",
+        blocks: [T("Workers", ["Queue", "Result"], [["email", "503 → retry with backoff"], ["push", "delivered ✓"]], { wait: [0], ok: [1] })] },
+      { cap: "The same event arrives again (at-least-once delivery). The key `42:OrderShipped:9001` already exists, so nothing is sent twice.",
+        blocks: [T("Duplicate event", ["Check", "Result"], [["idempotency key exists?", "yes → skip"]], { ok: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "A marketing campaign enqueues 5 million emails. Meanwhile users requesting password resets complain they arrive 40 minutes late. What's wrong in the design, and how do you fix it?",
+      ans: ["Transactional and bulk emails share one queue, so resets wait behind 5 million marketing emails.",
+            "Fix: separate **priority** queues (or separate queues per category) with dedicated workers, so transactional messages are always processed first. Also rate-limit the campaign's sending to stay within the provider's limits and sender reputation."] },
+    { do: "Sketch the tables you'd need: preferences, templates, and a notification log. Name the key columns.",
+      ans: ["`UserPreferences(UserId, Channel, Enabled, QuietHoursStart, QuietHoursEnd, Language)`.",
+            "`Templates(Type, Channel, Language, Subject, Body, Version)`.",
+            "`Notifications(Id, IdempotencyKey UNIQUE, UserId, Type, Channel, Status [queued/sent/delivered/failed], ProviderMessageId, CreatedAt, SentAt, Error)`. The unique key prevents duplicate sends."] }
+  ],
+  say: "Services publish events; the notification service checks user preferences, renders templates, records an idempotency key and enqueues jobs on a queue per channel, with separate high-priority queues for things like password resets. Channel workers call providers with retries, backoff, a DLQ and optional provider failover, so one provider's outage doesn't affect other channels. I'd add per-user rate limits and digests, a scheduler for future sends, and a log of each notification's status.",
+  qs: [
+    { q: "Why use a separate queue for each channel?",
+      opts: ["So a slow or failing provider only backs up its own channel", "Queues can only hold one message type", "It's cheaper", "For encryption"], a: 0,
+      why: "Failure isolation, and independent scaling per channel." },
+    { q: "How do you stop a duplicate event from sending a notification twice?",
+      opts: ["An idempotency key per user, notification type and triggering event, stored with a unique constraint", "Hope the broker doesn't duplicate", "Send twice and apologize", "Use UDP"], a: 0,
+      why: "Same idea as idempotent consumers in the Event-Driven workbook." },
+    { q: "Where should 2FA codes go relative to marketing emails?",
+      opts: ["A separate high-priority queue with its own workers", "The same queue, first in first out", "A daily digest", "A low-priority queue"], a: 0,
+      why: "A login code that arrives late is useless." }
+  ]
+},
+/* ───────── 13 ───────── */
+{
+  id: "reliability", title: "Reliability: availability, redundancy and recovery",
+  problem: [
+    "\"Highly available\" needs a number, and every extra nine costs much more than the last.",
+    "Interviewers expect you to find single points of failure, add redundancy where it matters, and plan for losing a whole data center."
+  ],
+  predict: {
+    q: "Roughly how much downtime per month does 99.9% availability allow?",
+    opts: ["About 43 minutes", "About 4 minutes", "About 7 hours", "About 1 day"], a: 0,
+    why: "A 30-day month has 30 × 24 × 60 = 43,200 minutes. 0.1% of that = 43.2 minutes."
+  },
+  model: [
+    "Allowed downtime per 30-day month (43,200 minutes): **99%** → 432 min (7.2 h); **99.9%** → 43 min; **99.95%** → 22 min; **99.99%** → 4.3 min; **99.999%** → 26 seconds.",
+    "**Single point of failure (SPOF)**: anything whose failure takes the system down. Look at each box: one load balancer? one database primary without failover? one region?",
+    "**Redundancy**: run at least two of everything critical, in different **availability zones** (separate data centers in one region). Stateless services just run more instances; databases need replication with **automatic failover**.",
+    "**Components in series multiply** (topic in the Event-Driven workbook). **Redundant copies in parallel** combine the other way: two independent 99% instances fail together only 1% × 1% = 0.01% of the time, so the pair is 99.99% available.",
+    "**Graceful degradation**: if recommendations are down, show the page without them instead of failing the page.",
+    "**Backups** are only real if you've **tested restoring** them.",
+    "**RPO** (recovery point objective): how much data you can afford to lose (\"at most 5 minutes\"). **RTO** (recovery time objective): how long you can be down (\"back within 1 hour\").",
+    "Disaster recovery options, cheaper to costlier: backup & restore (hours) → pilot light (minimal copy running) → warm standby (scaled-down copy) → active-active multi-region (seconds, most complex).",
+    "**SLI / SLO / SLA**: the measured indicator, the internal target, and the contractual promise with penalties (more in the Security & DevOps workbook)."
+  ],
+  steps: {
+    title: "Removing single points of failure",
+    frames: [
+      { cap: "The starting design. Find the single points of failure.",
+        blocks: [T("Design", ["Component", "Count", "SPOF?"], [["Load balancer", "1", "yes"], ["App servers", "3", "no"], ["Redis", "1", "yes"], ["SQL database", "1 primary", "yes"], ["Region / zone", "1", "yes"]], { no: [0, 2, 3, 4], ok: [1] })] },
+      { cap: "Use a managed load balancer (redundant internally) and spread app servers across 2 availability zones.",
+        blocks: [T("Design", ["Component", "Setup", "SPOF?"], [["Load balancer", "managed, multi-zone", "no"], ["App servers", "3 in zone A, 3 in zone B", "no"], ["Redis", "1", "yes"], ["SQL database", "1 primary", "yes"]], { ok: [0, 1], no: [2, 3] })] },
+      { cap: "Redis with a replica and automatic failover. SQL with a synchronous replica in the other zone and automatic failover.",
+        blocks: [T("Design", ["Component", "Setup", "SPOF?"], [["Redis", "primary + replica, auto failover", "no"], ["SQL database", "primary (A) + sync replica (B), auto failover", "no"]], { ok: [0, 1] })] },
+      { cap: "Losing a whole **region** still takes you down. Add backups copied to another region (cheap, RTO in hours), or a warm standby there (costlier, RTO in minutes), depending on the RPO and RTO the business needs.",
+        blocks: [T("Disaster recovery", ["Option", "RTO (approx.)", "Cost"], [["Backup & restore in another region", "hours", "low"], ["Warm standby", "minutes", "medium"], ["Active-active", "seconds", "high"]], { hl: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Work it out: what's the monthly downtime budget (30-day month) for 99.95%? And what's the availability of two independent app instances behind a load balancer if each is 99% available on its own?",
+      ans: ["Minutes per month = 30 × 24 × 60 = 43,200. Allowed downtime = 0.05% × 43,200 = **21.6 minutes**.",
+            "Both instances fail at the same time with probability 0.01 × 0.01 = 0.0001. Availability = 1 − 0.0001 = **99.99%** (assuming failures are independent, which is why they go in different zones)."] },
+    { do: "A product page calls 5 services: product (critical), price (critical), reviews, recommendations and recently-viewed. Recommendations is down. What should the page do, and how do you implement it?",
+      ans: ["Render the page without the recommendations section (graceful degradation). Only product and price failures should fail the page.",
+            "Implementation: short timeouts on non-critical calls, a circuit breaker so a dead service is skipped instantly, and fallbacks (empty list, cached old data). Call them in parallel so one slow call doesn't delay the page."] }
+  ],
+  say: "I translate the availability target into a downtime budget, about 43 minutes a month for 99.9%, then remove single points of failure: redundant instances across availability zones, managed load balancers, and databases and caches with replicas and automatic failover. Non-critical dependencies get timeouts, circuit breakers and fallbacks so the system degrades gracefully. For disaster recovery I pick between backup-and-restore, warm standby and active-active based on the RPO and RTO the business needs, and I test restores.",
+  qs: [
+    { q: "What does RPO measure?",
+      opts: ["How much data loss is acceptable, measured in time", "How long recovery may take", "Requests per second", "Response time at the 99th percentile"], a: 0,
+      why: "RTO is the allowed downtime. An RPO of 5 minutes means backups or replication at least every 5 minutes." },
+    { q: "Why place redundant instances in different availability zones?",
+      opts: ["So a single data center failure (power, network) doesn't take out all copies at once", "It's cheaper", "Zones are faster", "It's required for HTTPS"], a: 0,
+      why: "Redundancy only helps if the copies fail independently." },
+    { q: "How much downtime per month does 99.99% allow?",
+      opts: ["About 4.3 minutes", "About 43 minutes", "About 26 seconds", "About 7 hours"], a: 0,
+      why: "0.01% × 43,200 minutes ≈ 4.3 minutes." }
+  ]
+}
+];
+
+(function () {
+  const KEY = "iv2-" + PAGE_ID;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const codeHtml = s => esc(s.replace(/^\n+|\s+$/g, "")).replace(/(\/\/ .*|-- .*)$/gm, '<span class="c">$1</span>');
+  const codeBox = s => `<div class="codebox"><pre>${codeHtml(s)}</pre><button type="button" class="copy">Copy</button></div>`;
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function order(id, n) { const r = rng(hash(id)); const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function blockHtml(b) {
+    if (b.t === "table") {
+      const cls = i => ["hl", "ok", "no", "dim", "wait"].find(k => (b[k] || []).includes(i)) || "";
+      return `<div class="blk">${b.label ? `<div class="blk-lbl">${esc(b.label)}</div>` : ""}<div class="tscroll"><table class="d"><thead><tr>${b.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${cls(i)}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    }
+    if (b.t === "tree") {
+      return `<div class="blk"><div class="blk-lbl">${esc(b.label || "")}</div><div class="tree">${b.levels.map((lev, li) => `<div class="tlev"><span class="lvl">${esc((b.names || ["root", "middle", "leaf"])[li] || "")}</span>${lev.map((n, ni) => `<span class="node${b.hl.includes(li + "-" + ni) ? " hl" : ""}">${esc(n)}</span>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (b.t === "code") return `<div class="blk" style="flex:1 1 100%"><pre>${codeHtml(b.code)}</pre></div>`;
+    return "";
+  }
+  function quizCard(id, label, q, mono) {
+    const ord = order(id, q.opts.length);
+    let h = `<div class="q" id="q-${id}" data-id="${id}" data-status="open"><div class="q-num">${esc(label)}</div><p class="q-text">${md(q.q)}</p>`;
+    if (q.code) h += `<pre>${codeHtml(q.code)}</pre>`;
+    h += `<div class="opts" role="group" aria-label="Answers">`;
+    ord.forEach((oi, k) => { h += `<button type="button" class="opt${q.mono ? " mono" : ""}" data-o="${oi}"><span class="k">${"ABCD"[k]}</span><span class="v">${q.mono ? esc(q.opts[oi]) : md(q.opts[oi])}</span></button>`; });
+    return h + `</div><div class="why" hidden></div></div>`;
+  }
+
+  if (typeof LAB !== "undefined") {
+    document.getElementById("lab").innerHTML = `<div class="lab"><div class="kick">Before you start</div><h2>${esc(LAB.title)}</h2>${LAB.text.map(p => `<p>${md(p)}</p>`).join("")}${LAB.tips ? `<ul>${LAB.tips.map(t => `<li>${md(t)}</li>`).join("")}</ul>` : ""}${LAB.code ? codeBox(LAB.code) : ""}</div>`;
+  }
+
+  const all = [], steppers = [];
+  let html = "", tocHtml = "";
+  SECTIONS.forEach((s, si) => {
+    const n = String(si + 1).padStart(2, "0");
+    tocHtml += `<li><a href="#${s.id}"><span class="n">${n}</span>${esc(s.title)} <span class="st" data-st="${s.id}"></span></a></li>`;
+    html += `<section class="topic" id="${s.id}"><div class="topic-head"><span class="n">${n}</span><h2 class="t">${esc(s.title)}</h2></div><div class="learn">`;
+    html += `<div class="part problem"><div class="kick">1 · The problem</div>${s.problem.map(p => `<p>${md(p)}</p>`).join("")}</div>`;
+    if (s.predict) {
+      const id = s.id + "-p";
+      all.push({ id, sid: s.id, q: s.predict });
+      html += `<div class="part"><div class="kick">2 · Guess first</div><p class="intro" style="font-size:15px">Pick what you think happens. Wrong guesses are fine. They make the next part stick.</p><div class="qs">${quizCard(id, "Your guess", s.predict)}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">3 · How it works</div><ul class="model">${s.model.map(p => `<li>${md(p)}</li>`).join("")}</ul>${s.code ? `<pre>${codeHtml(s.code)}</pre>` : ""}</div>`;
+    if (s.steps) {
+      steppers.push({ id: s.id, steps: s.steps });
+      html += `<div class="part"><div class="kick">4 · Step through it</div><div class="stepper" data-stepper="${s.id}"><div class="st-title">${esc(s.steps.title)}</div><p class="st-cap"></p><div class="st-blocks"></div><div class="st-nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button><span class="dots"></span><span class="st-count"></span></div></div></div>`;
+    }
+    if (s.tryit && s.tryit.length) {
+      html += `<div class="part"><div class="kick">5 · ${esc(TRY_LABEL)}</div><div class="tasks">${s.tryit.map((t, ti) => `<div class="task"><div class="task-n">Task ${ti + 1}</div><p class="do">${md(t.do)}</p>${t.code ? codeBox(t.code) : ""}${t.look ? `<p style="font-size:15px;color:var(--muted)">${md(t.look)}</p>` : ""}<button type="button" class="reveal" aria-expanded="false">Show what you should see</button><div class="ans" hidden><span class="lbl">What you should see</span>${t.ans.map(p => `<p>${md(p)}</p>`).join("")}${t.ansCode ? `<pre>${codeHtml(t.ansCode)}</pre>` : ""}</div></div>`).join("")}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">6 · In the interview, say</div><div class="say">${md(s.say)}</div></div></div>`;
+    html += `<div class="part"><div class="kick">7 · Check your understanding</div><div class="qs">`;
+    s.qs.forEach((q, qi) => { const id = s.id + "-" + qi; all.push({ id, sid: s.id, q }); html += quizCard(id, `Q ${si + 1}.${qi + 1}`, q); });
+    html += `</div></div></section>`;
+  });
+  const host = document.getElementById("topics");
+  host.innerHTML = html;
+  document.getElementById("toc").innerHTML = tocHtml;
+
+  steppers.forEach(({ id, steps }) => {
+    const el = document.querySelector(`[data-stepper="${id}"]`);
+    let i = 0;
+    const cap = el.querySelector(".st-cap"), blocks = el.querySelector(".st-blocks"), prev = el.querySelector(".prev"), next = el.querySelector(".next"), dots = el.querySelector(".dots"), count = el.querySelector(".st-count");
+    dots.innerHTML = steps.frames.map(() => "<i></i>").join("");
+    function show() {
+      const f = steps.frames[i];
+      cap.innerHTML = md(f.cap);
+      blocks.innerHTML = (f.blocks || []).map(blockHtml).join("");
+      prev.disabled = i === 0;
+      next.textContent = i === steps.frames.length - 1 ? "Start again" : "Next";
+      count.textContent = `Step ${i + 1} of ${steps.frames.length}`;
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    }
+    prev.addEventListener("click", () => { if (i > 0) { i--; show(); } });
+    next.addEventListener("click", () => { i = i === steps.frames.length - 1 ? 0 : i + 1; show(); });
+    show();
+  });
+
+  const byId = Object.fromEntries(all.map(x => [x.id, x]));
+  function paint(id) {
+    const el = document.getElementById("q-" + id), item = byId[id], chosen = state[id], why = el.querySelector(".why");
+    el.querySelectorAll(".opt").forEach(b => {
+      b.classList.remove("is-right", "is-wrong", "dim");
+      b.disabled = chosen !== undefined;
+      if (chosen === undefined) return;
+      const o = +b.dataset.o;
+      if (o === item.q.a) b.classList.add("is-right"); else if (o === chosen) b.classList.add("is-wrong"); else b.classList.add("dim");
+    });
+    if (chosen === undefined) { el.dataset.status = "open"; why.hidden = true; return; }
+    const ok = chosen === item.q.a;
+    el.dataset.status = ok ? "right" : "wrong";
+    why.innerHTML = `<span class="verdict ${ok ? "good" : "bad"}">${ok ? "Correct." : "Not quite."}</span> ${md(item.q.why)}`;
+    why.hidden = false;
+  }
+  let missedOnly = false;
+  function refresh() {
+    let answered = 0, right = 0; const per = {};
+    all.forEach(x => {
+      per[x.sid] = per[x.sid] || { t: 0, a: 0 }; per[x.sid].t++;
+      if (state[x.id] !== undefined) { answered++; per[x.sid].a++; if (state[x.id] === x.q.a) right++; }
+    });
+    document.getElementById("score").innerHTML = `<b>${answered}</b> of ${all.length} answered · <span class="ok">${right} correct</span>` + (answered ? ` · ${Math.round(right / answered * 100)}%` : "");
+    document.getElementById("fill").style.width = (answered / all.length * 100) + "%";
+    document.querySelectorAll("[data-st]").forEach(e => { const p = per[e.dataset.st]; e.textContent = p.a ? `${p.a}/${p.t}` : ""; });
+    let anyShown = false;
+    document.querySelectorAll("section.topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".q").forEach(q => { const hide = missedOnly && q.dataset.status !== "wrong"; q.hidden = hide; if (!hide) shown++; });
+      sec.querySelector(".learn").querySelectorAll(".part").forEach(p => { if (!p.querySelector(".q")) p.hidden = missedOnly; });
+      sec.querySelectorAll(".part").forEach(p => { if (p.querySelector(".q")) p.hidden = missedOnly && !p.querySelector('.q[data-status="wrong"]'); });
+      sec.hidden = missedOnly && shown === 0;
+      if (!sec.hidden) anyShown = true;
+    });
+    document.getElementById("empty").hidden = !(missedOnly && !anyShown);
+    document.querySelector(".toc").hidden = missedOnly;
+    document.getElementById("lab").hidden = missedOnly;
+  }
+  all.forEach(x => paint(x.id)); refresh();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !b.disabled) { const id = b.closest(".q").dataset.id; state[id] = +b.dataset.o; save(); paint(id); refresh(); return; }
+    const r = e.target.closest(".reveal");
+    if (r) { const a = r.nextElementSibling; a.hidden = !a.hidden; r.setAttribute("aria-expanded", String(!a.hidden)); r.textContent = a.hidden ? "Show what you should see" : "Hide answer"; return; }
+    const c = e.target.closest(".copy");
+    if (c) {
+      const pre = c.previousElementSibling, txt = pre.innerText;
+      const done = () => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy", 1500); };
+      const fallback = () => { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); s.removeAllRanges(); s.addRange(rg); c.textContent = "Selected"; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
+    }
+  });
+  const mBtn = document.getElementById("missed");
+  mBtn.addEventListener("click", () => { missedOnly = !missedOnly; mBtn.setAttribute("aria-pressed", String(missedOnly)); refresh(); });
+  const rBtn = document.getElementById("reset"); let armed = false, timer;
+  rBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; rBtn.classList.add("arm"); rBtn.textContent = "Tap again to clear everything"; timer = setTimeout(() => { armed = false; rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; }, 4000); return; }
+    clearTimeout(timer); armed = false; state = {}; save(); rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; all.forEach(x => paint(x.id)); refresh();
+  });
+})();
+</script>
+
+</body></html>

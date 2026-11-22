@@ -1,0 +1,1300 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Security & DevOps Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column. Each topic follows a fixed learning path:
+   problem → guess → how it works → step-through → run it → say it → check */
+:root {
+  --bg: #F4F5F9;
+  --surface: #FFFFFF;
+  --sunk: #EBEDF3;
+  --ink: #181B26;
+  --muted: #5A6075;
+  --line: #D9DCE6;
+  --accent: #A33A2A;
+  --accent-soft: #F8E6E2;
+  --good: #187A4E;
+  --good-soft: #E1F3EA;
+  --bad: #B93A33;
+  --bad-soft: #FBE7E5;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+    --accent: #F29A8B; --accent-soft: #331D19;
+    --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+  --accent: #F29A8B; --accent-soft: #331D19;
+  --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; max-width: 66ch; }
+
+.hero { padding-block: 28px 8px; }
+.eyebrow, .kick { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+.intro { color: var(--muted); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.path li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.path li b { font-family: var(--f-mono); color: var(--accent); margin-right: 4px; font-size: 11px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 10px; }
+.score { font-variant-numeric: tabular-nums; font-size: 15px; flex: 1 1 auto; min-width: 0; }
+.score b { font-family: var(--f-display); font-size: 18px; }
+.score .ok { color: var(--good); font-weight: 700; }
+.track { flex-basis: 100%; height: 5px; background: var(--sunk); border-radius: 3px; overflow: hidden; order: 3; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+button { font: inherit; }
+.tbtn { font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toc { padding-block: 18px 6px; }
+.toc h2 { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.toc a .n { font-family: var(--f-mono); color: var(--accent); font-size: 12px; }
+.toc a .st { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+
+/* lab */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; }
+.lab h2 { font-family: var(--f-display); font-size: 22px; margin: 4px 0 8px; }
+.lab ul { margin: 0 0 10px; padding-left: 1.15em; max-width: 66ch; }
+
+/* topics */
+section.topic { padding-block: 34px 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+.topic-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.topic-head .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+h2.t { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.part { margin-top: 26px; }
+.part > .kick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.part > .kick::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.problem p { font-size: 18px; }
+.model { padding-left: 1.15em; margin: 0; max-width: 66ch; }
+.model li { margin: 0 0 10px; }
+.model li::marker { color: var(--accent); }
+
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre .c { color: var(--muted); }
+.codebox { position: relative; }
+.copy { position: absolute; top: 6px; right: 6px; font-size: 12px; font-family: var(--f-mono); background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.st-title { font-family: var(--f-mono); font-size: 13px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.st-cap { min-height: 3.2em; margin: 0 0 12px; max-width: 66ch; }
+.st-blocks { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.blk { min-width: 0; max-width: 100%; }
+.blk-lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+table.d { border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.d th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; white-space: nowrap; }
+table.d td { padding: 4px 10px 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.d td:first-child { padding-left: 6px; }
+tr.hl td { background: var(--accent-soft); }
+tr.ok td { background: var(--good-soft); color: var(--good); font-weight: 600; }
+tr.no td { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.wait td { background: var(--sunk); font-style: italic; }
+tr.dim td { opacity: .35; }
+.tree { display: grid; gap: 10px; }
+.tlev { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlev .lvl { font-family: var(--f-mono); font-size: 10px; color: var(--muted); width: 46px; flex: none; padding-top: 5px; text-transform: uppercase; }
+.node { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.node.hl { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+.st-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.st-nav button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.st-nav button.next { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.st-nav button:disabled { opacity: .4; cursor: default; }
+.st-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+
+/* try it */
+.tasks { display: grid; gap: 12px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.task-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.task .do { margin: 4px 0 6px; }
+.reveal { font-size: 14px; border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+.ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ans .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* quiz */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.q[data-status="right"] { border-color: var(--good); }
+.q[data-status="wrong"] { border-color: var(--bad); }
+.q-num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.q-text { margin: 4px 0 10px; font-weight: 700; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 600; flex: none; padding-top: 1px; }
+.opt .v { min-width: 0; overflow-wrap: anywhere; }
+.opt.mono .v { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; }
+.opt:disabled { cursor: default; }
+.opt.is-right { background: var(--good-soft); border-color: var(--good); }
+.opt.is-right .k { color: var(--good); }
+.opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.is-wrong .k { color: var(--bad); }
+.opt.dim { opacity: .6; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); max-width: 66ch; }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
+.reset { font-size: 14px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.reset.arm { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); padding-block: 30px; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">Interview prep · Security, delivery and operations</div>
+  <h1>Security & DevOps Workbook</h1>
+  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem, shows what happens inside, lets you step through it, and gives you something to try yourself. The goal is to understand, so you can reason through questions you've never seen.</p>
+  <ol class="path">
+    <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Try it yourself</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
+  </ol>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score" id="score">0 answered</div>
+    <button class="tbtn" id="missed" aria-pressed="false" type="button">Show only my mistakes</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="lab"></div>
+  <nav class="toc" aria-label="Topics">
+    <h2>Topics, in learning order</h2>
+    <ol id="toc"></ol>
+  </nav>
+  <div id="topics"></div>
+  <p class="empty" id="empty" hidden>No mistakes yet. Turn the filter off to keep going.</p>
+  <footer>
+    <p>Your quiz answers stay saved in this browser only.</p>
+    <button class="reset" id="reset" type="button">Reset all answers</button>
+  </footer>
+</main>
+
+<script>
+function T(label, cols, rows, m) { return Object.assign({ t: "table", label, cols, rows }, m || {}); }
+function TREE(label, levels, hl, names) { return { t: "tree", label, levels, hl: hl || [], names }; }
+const PAGE_ID = "sec-v1";
+const TRY_LABEL = "Try it yourself";
+const LAB = {
+  title: "What you need",
+  text: [
+    "Security tasks use small ASP.NET Core apps (`dotnet new web`), C# console programs, and your `InterviewLab` database. DevOps tasks use Docker Desktop (with its built-in Kubernetes turned on for topic 9) and GitHub.",
+    "Only attack apps you own and run locally. Everything here runs on your machine."
+  ],
+  tips: [
+    "Turn on Kubernetes in Docker Desktop → Settings → Kubernetes, if you want to do topic 9's tasks.",
+    "Topics 1–6 are security, 7–9 are delivery, 10–13 are running things in production."
+  ]
+};
+
+const SECTIONS = [
+/* ───────── 1 ───────── */
+{
+  id: "authn", title: "Authentication, authorization and passwords",
+  problem: [
+    "\"Who are you?\" and \"what are you allowed to do?\" are different questions, and mixing them up causes real breaches.",
+    "And when you store passwords, you must assume the database will leak one day. Done right, a leak still doesn't reveal them."
+  ],
+  predict: {
+    q: "Your user table leaks. Passwords were stored as plain SHA-256 hashes. What can an attacker do?",
+    opts: ["Crack most of them quickly: SHA-256 is designed to be fast, so billions of guesses per second are possible", "Nothing, hashes can't be reversed", "Only read the usernames", "Only crack passwords longer than 20 characters"], a: 0,
+    why: "Hashes can't be reversed, but they can be guessed. Fast hashes make guessing cheap. Password hashing must be deliberately slow and salted."
+  },
+  model: [
+    "**Authentication (authN)**: proving who you are: password, passkey, one-time code, single sign-on. Result: an identity (user ID, claims).",
+    "**Authorization (authZ)**: deciding what that identity may do: roles (`Admin`), policies (\"can edit invoices of their own company\"), resource checks (\"owns order 42\"). Happens on **every** request, on the server.",
+    "In HTTP terms: **401** = not authenticated (who are you?), **403** = authenticated but not allowed.",
+    "**Sessions vs tokens**: a **session** stores login state on the server and gives the browser a random session ID in a cookie (easy to revoke, needs shared storage when scaled). A **token** (like a JWT, topic 2) carries signed claims itself (stateless, harder to revoke).",
+    "**Password storage**: never plain text, never fast hashes (MD5, SHA-256). Use a **slow, salted** password hashing function: **Argon2id**, **bcrypt**, or **PBKDF2** with many iterations. ASP.NET Core Identity uses PBKDF2 for you.",
+    "**Salt**: a random value per user, stored with the hash. The same password gives different hashes for different users, so precomputed tables are useless and each user must be attacked separately.",
+    "**Slow on purpose**: if one check takes ~100 ms, a user logging in won't notice, but an attacker trying billions of guesses can't.",
+    "**Also**: multi-factor authentication, rate-limiting login attempts, and never revealing whether it was the username or the password that was wrong."
+  ],
+  steps: {
+    title: "Storing and checking a password with salt and PBKDF2",
+    frames: [
+      { cap: "**Sign-up**: generate a random 16-byte salt for this user.",
+        blocks: [T("Sign-up", ["Step", "Value"], [["Password", "hunter2"], ["Random salt", "9f2c…a1 (16 bytes)"]])] },
+      { cap: "Run PBKDF2-SHA256 with, say, 600,000 iterations over (password, salt). Store the salt, iteration count and resulting hash. Never the password.",
+        blocks: [T("Stored in Users table", ["Column", "Value"], [["Email", "rahim@mail.com"], ["Salt", "9f2c…a1"], ["Iterations", "600,000"], ["Hash", "3b7e…"]], { ok: [1, 2, 3] })] },
+      { cap: "Another user also picks \"hunter2\". Different random salt → completely different hash. A leak doesn't even show that they share a password.",
+        blocks: [T("Two users, same password", ["User", "Salt", "Hash"], [["rahim", "9f2c…", "3b7e…"], ["nadia", "41d0…", "c90a…"]], { ok: [0, 1] })] },
+      { cap: "**Login**: read the user's salt and iterations, hash what they typed the same way, and compare with a **constant-time** comparison (so timing doesn't leak how many bytes matched).",
+        blocks: [T("Login", ["Step", "Result"], [["Hash typed password with stored salt", "3b7e…"], ["Equal to stored hash? (constant-time)", "yes → authenticated"]], { ok: [1] })] },
+      { cap: "**Attacker with the leaked table**: each guess costs 600,000 iterations, and each user needs separate guessing because of the salts. Compare with plain SHA-256.",
+        blocks: [T("Guessing cost (illustrative)", ["Storage", "Guesses per second on one GPU"], [["Plain SHA-256, no salt", "billions"], ["PBKDF2, 600k iterations, salted", "thousands per user"]], { no: [0], ok: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Write `HashPassword(string password)` and `Verify(string password, byte[] salt, byte[] hash)` in C# with `Rfc2898DeriveBytes.Pbkdf2` (SHA-256, 600,000 iterations, 32-byte output) and a random 16-byte salt from `RandomNumberGenerator`. Hash the same password twice and compare. Time one hash.",
+      ans: ["Same password, two different hashes, because of different salts. Verify returns true only with the correct password.",
+            "One hash takes tens to hundreds of milliseconds. That's the point: harmless for one login, crippling for billions of guesses."],
+      ansCode: `using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+
+static (byte[] salt, byte[] hash) HashPassword(string password)
+{
+    var salt = RandomNumberGenerator.GetBytes(16);
+    var hash = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), salt, 600_000, HashAlgorithmName.SHA256, 32);
+    return (salt, hash);
+}
+
+static bool Verify(string password, byte[] salt, byte[] hash)
+{
+    var test = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), salt, 600_000, HashAlgorithmName.SHA256, 32);
+    return CryptographicOperations.FixedTimeEquals(test, hash);
+}
+
+var sw = Stopwatch.StartNew();
+var (s1, h1) = HashPassword("hunter2");
+Console.WriteLine($"one hash: {sw.ElapsedMilliseconds} ms");
+var (s2, h2) = HashPassword("hunter2");
+Console.WriteLine(Convert.ToHexString(h1)[..16] + " vs " + Convert.ToHexString(h2)[..16]);
+Console.WriteLine(Verify("hunter2", s1, h1) + " " + Verify("wrong", s1, h1));` },
+    { do: "Classify each check as authentication or authorization: (a) the password is correct; (b) the user has role Admin; (c) the JWT signature is valid; (d) the invoice belongs to the user's company; (e) the one-time code from the app matches.",
+      ans: ["Authentication: (a), (c), (e). They establish who the caller is.",
+            "Authorization: (b), (d). They decide what that identity may do."] }
+  ],
+  say: "Authentication establishes who the caller is; authorization decides what they may do, checked on the server for every request, with 401 for unauthenticated and 403 for forbidden. Sessions keep state server-side behind a random cookie; tokens carry signed claims. Passwords are stored only as salted hashes from a deliberately slow function like Argon2id, bcrypt or PBKDF2, compared in constant time, with MFA and login rate limiting on top.",
+  qs: [
+    { q: "Why add a unique salt to each password before hashing?",
+      opts: ["So identical passwords get different hashes and precomputed tables don't work", "To make passwords longer for users", "To encrypt the password", "It isn't necessary with SHA-256"], a: 0,
+      why: "Attackers must then crack each user separately." },
+    { q: "Why are MD5 or SHA-256 alone bad for passwords?",
+      opts: ["They're designed to be fast, so attackers can test billions of guesses per second", "They can be reversed", "They produce collisions every time", "They're too slow"], a: 0,
+      why: "Password hashing needs to be slow and tunable." },
+    { q: "A logged-in user requests another user's invoice and gets refused. Which status code?",
+      opts: ["403 Forbidden (or 404 to avoid revealing it exists)", "401 Unauthorized", "500", "200 with empty data"], a: 0,
+      why: "They're authenticated; they're just not allowed." }
+  ]
+},
+/* ───────── 2 ───────── */
+{
+  id: "jwt", title: "JWTs",
+  problem: [
+    "APIs need to know who's calling without looking up a session on every request. JWTs carry the user's identity in a signed token the API can verify on its own.",
+    "They're everywhere, and commonly misunderstood: a JWT is **signed**, not **encrypted**."
+  ],
+  predict: {
+    q: "A JWT's payload includes `\"role\": \"user\"`. An attacker base64-decodes it, changes it to `\"admin\"`, and re-encodes it. What happens when the API validates it?",
+    opts: ["Rejected: the signature no longer matches the changed payload", "Accepted as admin", "Accepted as user", "The API can't tell"], a: 0,
+    why: "The signature covers the header and payload. Without the secret or private key, the attacker can't produce a valid signature for the changed content."
+  },
+  model: [
+    "**Structure**: three base64url parts separated by dots: `header.payload.signature`. Header: algorithm. Payload: **claims** (subject/user ID, roles, issuer, audience, expiry). Signature: computed over `header.payload`.",
+    "**Anyone can read the payload**. It's encoded, not encrypted. Never put secrets or sensitive personal data in it.",
+    "**Signing**: **HS256** uses one shared secret for signing and verifying (fine when the same system does both). **RS256/ES256** sign with a private key and verify with a public key (the identity provider signs; any API can verify without holding a secret).",
+    "**Validation, every request**: correct signature, allowed algorithm (never accept `alg: none`), `exp` not passed, `iss` (issuer) and `aud` (audience: this API) as expected. ASP.NET's JwtBearer middleware does all this when configured.",
+    "**Revocation problem**: a valid JWT works until it expires; the server keeps no record to delete. So **access tokens are short-lived** (minutes), paired with a **refresh token** (long-lived, stored and revocable on the server) used to get new access tokens.",
+    "**Where to keep tokens in a browser**: `localStorage` is readable by any script on the page (XSS steals it). An **HttpOnly, Secure, SameSite cookie** can't be read by scripts. Many apps use a backend-for-frontend that keeps tokens server-side.",
+    "**Claims are a snapshot**: if a user's role changes, existing tokens still show the old role until they expire."
+  ],
+  steps: {
+    title: "Taking a JWT apart",
+    frames: [
+      { cap: "A token is three base64url strings joined with dots.",
+        blocks: [{ t: "code", code: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
+.eyJzdWIiOiI0MiIsInJvbGUiOiJ1c2VyIiwiZXhwIjoxNzk0MTIwMDAwfQ
+.Wq7k3vQ…` }] },
+      { cap: "Decode the first two parts: plain JSON, readable by anyone.",
+        blocks: [T("Decoded", ["Part", "Content"], [["Header", "{\"alg\":\"HS256\",\"typ\":\"JWT\"}"], ["Payload", "{\"sub\":\"42\",\"role\":\"user\",\"exp\":1794120000}"]])] },
+      { cap: "The signature = HMAC-SHA256(secret, header + \".\" + payload). Only someone with the secret can compute it.",
+        blocks: [T("Signature", ["Input", "Output"], [["HMAC-SHA256(secret, \"eyJhbGci…J9.eyJzdWIi…fQ\")", "Wq7k3vQ…"]], { ok: [0] })] },
+      { cap: "An attacker edits the payload to `\"role\":\"admin\"`. The API recomputes the signature over the new content and gets a different value. Mismatch → 401.",
+        blocks: [T("Validation", ["Check", "Result"], [["Signature matches content?", "✗ no → reject"]], { no: [0] })] },
+      { cap: "A valid, unmodified token still goes through the other checks.",
+        blocks: [T("Validation", ["Check", "Result"], [["Signature valid", "✓"], ["Algorithm is the expected one", "✓"], ["exp in the future", "✓"], ["iss = our identity provider", "✓"], ["aud = this API", "✓"]], { ok: [0, 1, 2, 3, 4] })] }
+    ]
+  },
+  tryit: [
+    { do: "Build and break a JWT by hand in C#, with no libraries: base64url-encode a header and payload, sign `header.payload` with `HMACSHA256` and a secret, and assemble the token. Then write `Validate(token, secret)`. Change one character of the payload and validate again.",
+      ans: ["The original validates; the edited one fails, because the recomputed signature differs. Libraries add the expiry, issuer, audience and algorithm checks on top, but this is the core."],
+      ansCode: `using System.Security.Cryptography;
+using System.Text;
+
+static string B64Url(byte[] b) => Convert.ToBase64String(b).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+static string Sign(string data, string secret) =>
+    B64Url(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(data)));
+
+var secret = "a-long-random-secret-at-least-32-bytes!!";
+var header  = B64Url(Encoding.UTF8.GetBytes("{\\"alg\\":\\"HS256\\",\\"typ\\":\\"JWT\\"}"));
+var payload = B64Url(Encoding.UTF8.GetBytes("{\\"sub\\":\\"42\\",\\"role\\":\\"user\\"}"));
+var token = $"{header}.{payload}.{Sign(header + "." + payload, secret)}";
+Console.WriteLine(token);
+
+bool Validate(string t)
+{
+    var p = t.Split('.');
+    return CryptographicOperations.FixedTimeEquals(
+        Encoding.UTF8.GetBytes(Sign(p[0] + "." + p[1], secret)), Encoding.UTF8.GetBytes(p[2]));
+}
+
+var forgedPayload = B64Url(Encoding.UTF8.GetBytes("{\\"sub\\":\\"42\\",\\"role\\":\\"admin\\"}"));
+var forged = $"{header}.{forgedPayload}.{token.Split('.')[2]}";
+Console.WriteLine($"original valid: {Validate(token)}, forged valid: {Validate(forged)}");` },
+    { do: "Protect a real API. In a `dotnet new web` app, add the `Microsoft.AspNetCore.Authentication.JwtBearer` package, call `builder.Services.AddAuthentication().AddJwtBearer();` and `AddAuthorization()`, and protect an endpoint with `.RequireAuthorization()`. Create a development token with `dotnet user-jwts create`, then call the endpoint with and without it.",
+      code: `dotnet user-jwts create
+curl.exe -i http://localhost:5000/secret
+curl.exe -i -H "Authorization: Bearer <token>" http://localhost:5000/secret`,
+      ans: ["Without the token: **401**. With it: 200. `dotnet user-jwts` also wrote the matching issuer, audience and signing key into your development settings.",
+            "Paste the token into a JWT decoder (or your own decoder from the first task) and read its claims: `sub`, `aud`, `iss`, `exp`. Anyone holding the token can read them."] }
+  ],
+  say: "A JWT is a base64url header, payload of claims, and a signature over both, so it's tamper-evident but readable by anyone. HS256 uses a shared secret; RS256 or ES256 let an identity provider sign with a private key and APIs verify with the public key. APIs validate signature, algorithm, expiry, issuer and audience on every request. Because JWTs can't be revoked individually, access tokens are short-lived and paired with revocable refresh tokens, and in browsers I avoid localStorage in favor of HttpOnly cookies or a backend-for-frontend.",
+  qs: [
+    { q: "Is the JWT payload confidential?",
+      opts: ["No, it's only base64url-encoded; anyone with the token can read it", "Yes, it's encrypted", "Only the role is hidden", "Only on HTTPS"], a: 0,
+      why: "Encrypted tokens (JWE) exist but are a different format." },
+    { q: "Why keep access tokens short-lived?",
+      opts: ["A stolen or outdated token can't be revoked, so a short expiry limits the damage window", "To save bandwidth", "Because signatures expire", "It's required by HTTP"], a: 0,
+      why: "Refresh tokens, checked against the server, provide continuity and revocation." },
+    { q: "Why would an API use RS256 instead of HS256?",
+      opts: ["APIs can verify tokens with a public key without holding the secret that can create them", "RS256 is shorter", "RS256 doesn't need signatures", "HS256 is deprecated"], a: 0,
+      why: "With HS256, every verifier could also forge tokens." }
+  ]
+},
+/* ───────── 3 ───────── */
+{
+  id: "oauth", title: "OAuth 2.0 and OpenID Connect",
+  problem: [
+    "\"Sign in with Google\" and \"let this app read my calendar\" are the same family of problems: a user wants to grant an app limited access **without giving it their password**.",
+    "OAuth 2.0 handles **authorization** (access to APIs); OpenID Connect adds **authentication** (who the user is) on top."
+  ],
+  predict: {
+    q: "In the authorization code flow, why does the browser receive a short-lived **code** instead of the access token directly?",
+    opts: ["So the token is exchanged server-to-server (with PKCE or a client secret), not exposed in the browser URL and history", "Codes are shorter", "Browsers can't store tokens", "For backward compatibility only"], a: 0,
+    why: "URLs end up in browser history, logs and referrer headers. A one-time code, useless without the verifier, is safe to pass through them."
+  },
+  model: [
+    "**Roles**: **resource owner** (the user), **client** (your app), **authorization server** (Google, Entra ID, Auth0, Keycloak: handles login and consent, issues tokens), **resource server** (the API holding the data).",
+    "**Scopes**: what access is requested (`calendar.read`, `openid profile email`). The user consents to them.",
+    "**Access token**: presented to APIs (often a JWT). **Refresh token**: gets new access tokens. **ID token** (OpenID Connect only): a JWT about the user's **login**, meant for the client app, not for calling APIs.",
+    "**Authorization code flow + PKCE** (the standard for web, mobile and single-page apps): the client creates a random **code verifier** and sends its hash (**code challenge**) with the login redirect. Later it proves it started the flow by sending the original verifier with the code. A stolen code is useless without it.",
+    "**Client credentials flow**: service-to-service, no user. The service authenticates with its own ID and secret (or certificate) and gets a token.",
+    "**Implicit flow** and **password flow** are deprecated: they expose tokens or collect passwords.",
+    "**state** parameter: a random value checked on return, which prevents CSRF on the login callback.",
+    "Don't build your own identity provider. Use a proven one and a proven library (ASP.NET's OpenID Connect middleware)."
+  ],
+  steps: {
+    title: "\"Sign in with Google\" (authorization code + PKCE)",
+    frames: [
+      { cap: "Your app generates a random **code verifier** and computes **code challenge** = SHA-256(verifier), base64url-encoded. It keeps the verifier, plus a random `state`.",
+        blocks: [T("Client prepares", ["Value", "Kept where"], [["code_verifier (random)", "client only"], ["code_challenge = SHA256(verifier)", "sent in the redirect"], ["state (random)", "client, checked later"]])] },
+      { cap: "The browser is redirected to Google with `response_type=code`, `client_id`, `redirect_uri`, `scope=openid email`, `state` and `code_challenge`.",
+        blocks: [{ t: "code", code: `https://accounts.google.com/o/oauth2/v2/auth
+  ?response_type=code&client_id=…&redirect_uri=https://app/callback
+  &scope=openid%20email&state=x7Kp…&code_challenge=E9Mel…&code_challenge_method=S256` }] },
+      { cap: "The user logs in **at Google** (your app never sees the password) and consents. Google redirects back with a one-time `code` and the same `state`.",
+        blocks: [T("Redirect back", ["Parameter", "Value"], [["code", "4/0AX… (one-time, short-lived)"], ["state", "x7Kp… (matches? ✓)"]], { ok: [1] })] },
+      { cap: "The app's backend sends the code **and the original verifier** directly to Google's token endpoint. Google checks SHA-256(verifier) = the challenge it saw earlier.",
+        blocks: [T("Token exchange", ["Sent", "Checked"], [["code + code_verifier + client_id", "SHA256(verifier) == challenge ✓"]], { ok: [0] })] },
+      { cap: "Google returns tokens. The app reads the **ID token** to log the user in, and uses the **access token** (only if it needs to call Google APIs).",
+        blocks: [T("Tokens", ["Token", "Used for"], [["ID token (JWT)", "who logged in: sub, email, issuer"], ["Access token", "calling APIs within the granted scopes"], ["Refresh token (optional)", "getting new access tokens later"]], { ok: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Open DevTools → Network (tick **Preserve log**), then click \"Sign in with Google\" (or Microsoft) on any site that offers it. Find the request to the identity provider's authorize endpoint and read its query parameters.",
+      ans: ["You should see `response_type=code`, `client_id`, `redirect_uri`, `scope` (with `openid`), `state`, and usually `code_challenge` with `code_challenge_method=S256`. After login, the redirect back to the site carries `code` and `state`. The tokens themselves never appear in the browser's address bar."] },
+    { do: "Generate a PKCE pair in C#: a random 32-byte verifier (base64url), and its challenge = base64url(SHA-256(verifier)). Print both. Explain in one sentence why an attacker who steals the code from the redirect can't use it.",
+      ans: ["The attacker only saw the challenge (a hash) and the code. Exchanging the code requires the original verifier, which never left the client, and the hash can't be reversed."] },
+    { do: "Which flow fits each case? (a) A React single-page app where users log in. (b) A nightly job that calls your invoice API. (c) A mobile app. (d) A command-line tool on a device without a browser.",
+      ans: ["(a) Authorization code + PKCE (often via a backend-for-frontend). (b) Client credentials. (c) Authorization code + PKCE through the system browser. (d) Device authorization flow (show a code, user approves on another device)."] }
+  ],
+  say: "OAuth 2.0 lets a user grant a client limited, scoped access to an API without sharing their password; the authorization server handles login and consent and issues access and refresh tokens. OpenID Connect adds an ID token so the client knows who logged in. For apps with users I use the authorization code flow with PKCE, where a one-time code is exchanged server-to-server together with a verifier only the client knows, plus a state parameter against CSRF; for service-to-service calls, client credentials.",
+  qs: [
+    { q: "What's the difference between an ID token and an access token?",
+      opts: ["The ID token tells the client who logged in; the access token is presented to APIs to access resources", "They're the same", "The ID token calls APIs", "The access token contains the password"], a: 0,
+      why: "Don't send ID tokens to APIs as if they were access tokens." },
+    { q: "What does PKCE protect against?",
+      opts: ["An intercepted authorization code being exchanged by someone else", "Expired tokens", "Weak passwords", "SQL injection"], a: 0,
+      why: "Only the party holding the original verifier can redeem the code." },
+    { q: "Which flow fits a background service calling another service with no user involved?",
+      opts: ["Client credentials", "Authorization code + PKCE", "Implicit", "Resource owner password"], a: 0,
+      why: "The service authenticates as itself." }
+  ]
+},
+/* ───────── 4 ───────── */
+{
+  id: "injection", title: "Injection, XSS and CSRF",
+  problem: [
+    "Many of the worst vulnerabilities share one root cause: **untrusted data gets interpreted as code**: SQL, HTML/JavaScript, or a forged request the browser sends on the user's behalf.",
+    "The fixes are well known and mostly built into your frameworks, as long as you don't work around them."
+  ],
+  predict: {
+    q: "A login query is built as `\"... WHERE Email = '\" + email + \"'\"`. Someone types `' OR 1=1 --` as the email. What happens?",
+    opts: ["The condition becomes always true and the rest is commented out, so the query matches every user", "The login fails safely", "SQL Server escapes it automatically", "An error page only"], a: 0,
+    why: "The input closed the string and added SQL of its own. The database can't tell which part was meant to be data."
+  },
+  model: [
+    "**SQL injection**: user input concatenated into SQL becomes part of the query. Fix: **parameterized queries** always (EF Core LINQ, `SqlParameter`, Dapper parameters). Never build SQL with string concatenation, including in `FromSqlRaw`.",
+    "**XSS (cross-site scripting)**: user input placed into HTML without encoding, so `<script>` runs in other users' browsers. It can steal tokens from localStorage, act as the user, or alter the page. Types: stored (saved in the DB), reflected (in the URL), DOM-based (client-side JS).",
+    "**XSS fixes**: **encode output** for its context (Razor and Angular do it by default; avoid `Html.Raw` and `bypassSecurityTrustHtml` with user data), sanitize any user HTML you must allow, a **Content-Security-Policy** header limiting where scripts can come from, and HttpOnly cookies.",
+    "**CSRF (cross-site request forgery)**: you're logged in to bank.com (cookie). Evil.com makes your browser POST to bank.com/transfer, and the browser attaches your cookie automatically.",
+    "**CSRF fixes**: **SameSite** cookies (`Lax` or `Strict`) stop most cross-site sending; **anti-forgery tokens** (a secret value in the form that evil.com can't read; built into ASP.NET MVC/Razor Pages); require a custom header for APIs. APIs that use bearer tokens in a header (not cookies) aren't exposed to classic CSRF.",
+    "Related injections: command injection (passing input to a shell), LDAP, NoSQL injection, path traversal (`../../etc/passwd`). Same rule: never let input become code or paths without validation.",
+    "**OWASP Top 10** is the standard list interviewers reference: broken access control, cryptographic failures, injection, insecure design, misconfiguration, vulnerable components, auth failures, integrity failures, logging failures, SSRF."
+  ],
+  steps: {
+    title: "What the database actually receives",
+    frames: [
+      { cap: "Normal input `rahim@mail.com` with string concatenation. Works as intended.",
+        blocks: [{ t: "code", code: `SELECT Id FROM Users WHERE Email = 'rahim@mail.com'` }] },
+      { cap: "Malicious input `' OR 1=1 --`. The quote ends the string, `OR 1=1` is always true, `--` comments out the rest. Every user matches.",
+        blocks: [{ t: "code", code: `SELECT Id FROM Users WHERE Email = '' OR 1=1 --'` }, T("Result", ["Rows returned"], [["all users ✗"]], { no: [0] })] },
+      { cap: "**Parameterized**: the SQL text is fixed, and the input travels separately as a value. The database never parses it as SQL.",
+        blocks: [{ t: "code", code: `SELECT Id FROM Users WHERE Email = @email
+-- @email = "' OR 1=1 --"   (just a strange email address)` }, T("Result", ["Rows returned"], [["0 (no user has that email) ✓"]], { ok: [0] })] },
+      { cap: "**XSS, same idea in HTML**: a comment saved as `<script>…<\/script>` and printed raw runs as code in every visitor's browser. Encoded, it's displayed as harmless text.",
+        blocks: [T("Rendering a comment", ["Output", "Browser does"], [["<script>steal()<\/script>", "runs the script ✗"], ["&lt;script&gt;steal()&lt;/script&gt;", "shows the text ✓"]], { no: [0], ok: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "SQL injection against your own InterviewLab database. Write a C# console method that finds a customer by email using **string concatenation**, and call it with `user1@mail.com` and with `' OR 1=1 --`. Then rewrite it with a `SqlParameter` and try both again. (Needs `Microsoft.Data.SqlClient`.)",
+      ans: ["Concatenated: the second input returns all 10,000 customers. Parameterized: it returns nothing, because no customer has that odd email.",
+            "Also try `'; DROP TABLE Outbox; --` against the concatenated version only if you don't mind losing that table: it shows injection can modify data, not just read it."],
+      ansCode: `using Microsoft.Data.SqlClient;
+var cs = "Server=localhost;Database=InterviewLab;Trusted_Connection=True;TrustServerCertificate=True";
+
+int CountUnsafe(string email)
+{
+    using var c = new SqlConnection(cs); c.Open();
+    using var cmd = new SqlCommand("SELECT COUNT(*) FROM Customers WHERE Email = '" + email + "'", c);
+    return (int)cmd.ExecuteScalar();
+}
+
+int CountSafe(string email)
+{
+    using var c = new SqlConnection(cs); c.Open();
+    using var cmd = new SqlCommand("SELECT COUNT(*) FROM Customers WHERE Email = @e", c);
+    cmd.Parameters.AddWithValue("@e", email);
+    return (int)cmd.ExecuteScalar();
+}
+
+foreach (var input in new[] { "user1@mail.com", "' OR 1=1 --" })
+    Console.WriteLine($"{input,-16} unsafe: {CountUnsafe(input),5}  safe: {CountSafe(input)}");` },
+    { do: "Reflected XSS. In a `dotnet new web` app, add an endpoint that returns HTML with a query parameter inserted raw, then open it with a script in the parameter. Then fix it by encoding.",
+      code: `app.MapGet("/hello", (string name) =>
+    Results.Content($"<h1>Hello {name}</h1>", "text/html"));
+
+// open: http://localhost:5000/hello?name=<script>alert('xss')<\/script>`,
+      ans: ["The alert pops up: the browser ran code that came from the URL. A real attacker would send a victim such a link.",
+            "Fix: `System.Text.Encodings.Web.HtmlEncoder.Default.Encode(name)`. Now the page shows the text `<script>…` literally. Razor views encode by default, which is why this usually only happens when people build HTML strings by hand."] }
+  ],
+  say: "Injection happens when untrusted input is interpreted as code. For SQL I always use parameterized queries, so input travels as data and never changes the query. For XSS I rely on context-aware output encoding, which Razor and Angular do by default, avoid raw HTML with user data, and add a Content-Security-Policy and HttpOnly cookies. For CSRF, which abuses cookies the browser sends automatically, I use SameSite cookies and anti-forgery tokens; APIs using bearer tokens in headers aren't exposed in the same way.",
+  qs: [
+    { q: "Does EF Core LINQ protect against SQL injection?",
+      opts: ["Yes, it parameterizes values, but `FromSqlRaw` with string concatenation does not", "No, never", "Only with NOLOCK", "Only on SQL Server"], a: 0,
+      why: "Use `FromSql` / `FromSqlInterpolated`, which parameterize interpolated values." },
+    { q: "What makes a CSRF attack possible?",
+      opts: ["The browser automatically attaches the victim's cookies to requests triggered by another site", "Weak passwords", "Missing indexes", "Unencrypted databases"], a: 0,
+      why: "SameSite cookies and anti-forgery tokens break this." },
+    { q: "What's the main defense against XSS?",
+      opts: ["Encoding user data for the output context (HTML, attribute, JavaScript) before rendering it", "Hashing user input", "Using HTTPS", "Parameterized SQL"], a: 0,
+      why: "Plus CSP as a second layer." }
+  ]
+},
+/* ───────── 5 ───────── */
+{
+  id: "access", title: "Broken access control and SSRF",
+  problem: [
+    "The most common serious vulnerability in real web apps isn't clever: an endpoint simply **forgets to check** whether this user may access this record.",
+    "And features that fetch URLs on the server can be turned against your own internal network."
+  ],
+  predict: {
+    q: "`GET /api/invoices/1001` returns your invoice. You change the URL to `/api/invoices/1002`. The API returns another company's invoice. What is this?",
+    opts: ["An IDOR (insecure direct object reference): broken access control", "SQL injection", "XSS", "Normal behavior"], a: 0,
+    why: "The API checked that you're logged in, but not that invoice 1002 belongs to you."
+  },
+  model: [
+    "**Broken access control** is #1 on the OWASP Top 10. Being logged in (authentication) says nothing about which records you may touch.",
+    "**IDOR**: an endpoint takes an object ID from the request and returns or changes it without checking ownership. Sequential IDs make it trivial to enumerate everyone's data. Random IDs (GUIDs) hide it, but **don't fix it**.",
+    "**Fix**: check ownership on **every** endpoint, on the server: `WHERE Id = @id AND TenantId = @currentTenant`. For multi-tenant apps, apply the tenant filter centrally (EF Core global query filters, or resource-based authorization handlers) so nobody can forget it.",
+    "Also: **function-level** access (a normal user calling an admin endpoint), and **mass assignment** (binding a request body straight onto an entity, so a user can set `IsAdmin = true`). Use DTOs that only contain allowed fields.",
+    "Hiding a button in the UI is not access control. Attackers call the API directly.",
+    "**SSRF (server-side request forgery)**: a feature like \"import from URL\" or \"fetch a webhook\" makes **your server** request whatever URL the user gives. Attackers point it at internal targets: `http://localhost:…`, internal services, or the **cloud metadata endpoint** `169.254.169.254`, which can return cloud credentials.",
+    "**SSRF fixes**: allow-list destinations; resolve the hostname and block private, loopback and link-local ranges (and re-check after redirects); run fetchers in an isolated network; on AWS, require IMDSv2 tokens."
+  ],
+  steps: {
+    title: "An invoice endpoint, before and after",
+    frames: [
+      { cap: "**Vulnerable**: the endpoint loads by ID only. Any logged-in user can read any invoice.",
+        blocks: [{ t: "code", code: `app.MapGet("/api/invoices/{id}", async (int id, AppDb db) =>
+    await db.Invoices.FindAsync(id))
+   .RequireAuthorization();` }] },
+      { cap: "User from company A requests 1001 (theirs), then 1002 and 1003. All succeed.",
+        blocks: [T("Requests by a company-A user", ["Invoice", "Owner", "Returned?"], [["1001", "A", "yes"], ["1002", "B", "yes ✗"], ["1003", "C", "yes ✗"]], { ok: [0], no: [1, 2] })] },
+      { cap: "**Fixed**: filter by the caller's company, taken from their verified token, never from the request.",
+        blocks: [{ t: "code", code: `app.MapGet("/api/invoices/{id}", async (int id, ClaimsPrincipal user, AppDb db) =>
+{
+    var companyId = int.Parse(user.FindFirst("company_id")!.Value);
+    var inv = await db.Invoices.FirstOrDefaultAsync(i => i.Id == id && i.CompanyId == companyId);
+    return inv is null ? Results.NotFound() : Results.Ok(inv);
+}).RequireAuthorization();` }] },
+      { cap: "Now other companies' invoices return 404 (which also avoids confirming they exist).",
+        blocks: [T("Requests by a company-A user", ["Invoice", "Owner", "Returned?"], [["1001", "A", "yes"], ["1002", "B", "404"], ["1003", "C", "404"]], { ok: [0, 1, 2] })] },
+      { cap: "**SSRF**: an \"import from URL\" feature is given an internal address. The server fetches it from inside your network.",
+        blocks: [T("Import from URL", ["URL given", "Server fetches", "Risk"], [["https://example.com/data.csv", "public file", "fine"], ["http://localhost:5001/admin", "your internal admin API", "✗"], ["http://169.254.169.254/latest/meta-data/…", "cloud credentials", "✗"]], { ok: [0], no: [1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Reproduce an IDOR. In a web app, keep an in-memory list of orders with an `OwnerId`, and an endpoint `/orders/{id}` that reads `?userId=` from the query string as the \"logged-in user\" (a stand-in for a token). First return any order by ID; then fix it to return 404 unless the order belongs to that user. Try reading user 2's order as user 1 in both versions.",
+      ans: ["Version 1 returns it; version 2 returns 404. In real code the user ID comes from the validated token, never from a query parameter, but the ownership check is the same.",
+            "Bonus: write the same rule as an EF Core global query filter (`HasQueryFilter(o => o.CompanyId == _currentCompanyId)`) so every query on that entity is filtered automatically."] },
+    { do: "Design question: your app lets users enter a webhook URL that your server calls when events happen. List at least four protections against SSRF.",
+      ans: ["Allow only `https`; resolve the hostname and reject private (10/8, 172.16/12, 192.168/16), loopback (127/8), link-local (169.254/16) and IPv6 equivalents; repeat the check on every redirect (or disable redirects); short timeouts and size limits; send from an isolated network or proxy with no access to internal services; don't return the fetched content to the user; log and rate-limit.",
+            "Also beware DNS rebinding: a hostname that resolves to a public IP at check time and a private one at request time. Connect to the IP you validated."] }
+  ],
+  say: "Broken access control is the most common serious flaw: endpoints that check you're logged in but not that you may access this record, like IDOR. I enforce ownership on the server for every resource, filtering by the tenant or user from the validated token, ideally centrally with global query filters or resource-based authorization, use DTOs to prevent mass assignment, and never rely on hidden UI. For features that fetch URLs, I defend against SSRF with allow-lists, blocking private and metadata addresses, re-checking redirects, and isolating the fetcher's network.",
+  qs: [
+    { q: "Do random GUID IDs fix an IDOR?",
+      opts: ["No, they make guessing harder but a leaked ID still works; you need an ownership check", "Yes, completely", "Only with HTTPS", "Only for admins"], a: 0,
+      why: "IDs leak through logs, URLs, emails and shared links." },
+    { q: "What is mass assignment?",
+      opts: ["Binding request data straight onto an entity, letting users set fields they shouldn't (like IsAdmin)", "Assigning many roles at once", "Bulk inserting rows", "Sending many requests"], a: 0,
+      why: "Accept a DTO with only the allowed fields." },
+    { q: "Why is the address 169.254.169.254 important in SSRF?",
+      opts: ["Cloud metadata services live there and can hand out credentials to whatever is running on the machine", "It's Google's DNS", "It's a test address", "It's the database port"], a: 0,
+      why: "A classic SSRF target in cloud environments." }
+  ]
+},
+/* ───────── 6 ───────── */
+{
+  id: "secrets", title: "Secrets, configuration and security headers",
+  problem: [
+    "Connection strings, API keys and signing keys end up in source code and git history far too often, and bots scan public repositories for them within minutes.",
+    "Configuration and secrets need their own handling: separate from code, different per environment, and rotatable."
+  ],
+  predict: {
+    q: "You accidentally committed an API key, then deleted it in the next commit. Is it safe now?",
+    opts: ["No: it's still in the git history; revoke and rotate the key immediately", "Yes, the latest commit doesn't have it", "Only if the repo is private", "Yes, after a force push"], a: 0,
+    why: "Anyone who can see the history can see the key. Assume it's compromised: rotate first, clean history second."
+  },
+  model: [
+    "**Never in code or git**: passwords, connection strings with passwords, API keys, signing keys, certificates' private keys.",
+    "**Development**: .NET **User Secrets** (`dotnet user-secrets`) stores them in your user profile, outside the project folder.",
+    "**Production**: a secret store: **Azure Key Vault**, AWS Secrets Manager, HashiCorp Vault, or Kubernetes Secrets (ideally backed by one of those). Prefer **managed identities**, so the app proves who it is to the cloud with no stored password at all.",
+    "**.NET configuration layers** (later overrides earlier): `appsettings.json` → `appsettings.{Environment}.json` → user secrets (in Development) → environment variables (`Db__Password` maps to `Db:Password`) → command line. Bind to options classes with `IOptions<T>`.",
+    "**Rotation**: secrets should be replaceable without downtime (support two keys during a switch) and rotated regularly and immediately after any leak.",
+    "**Least privilege**: the app's database login can read and write its own tables, not drop databases. Separate credentials per environment and per service.",
+    "**Scanning**: secret scanners (GitHub secret scanning, gitleaks) in CI and pre-commit hooks.",
+    "**Security headers** worth knowing: **Strict-Transport-Security** (HSTS: always use HTTPS), **Content-Security-Policy** (where scripts and styles may load from), **X-Content-Type-Options: nosniff**, **X-Frame-Options / frame-ancestors** (prevent clickjacking), **Referrer-Policy**."
+  ],
+  steps: {
+    title: "Where the database password comes from in each environment",
+    frames: [
+      { cap: "`appsettings.json` (committed to git) holds only non-secret defaults.",
+        blocks: [{ t: "code", code: `{
+  "Db": { "Server": "localhost", "Name": "InterviewLab" },
+  "Logging": { "LogLevel": { "Default": "Information" } }
+}` }] },
+      { cap: "**Development**: the password lives in user secrets, on your machine only.",
+        blocks: [T("Development sources", ["Source", "Db:Password"], [["appsettings.json", "—"], ["User secrets (your profile folder)", "dev-password"]], { ok: [1] })] },
+      { cap: "**Production**: the app gets it from Key Vault (or an environment variable injected by the platform), using a managed identity, so no credential is stored in the app or its config files.",
+        blocks: [T("Production sources", ["Source", "Db:Password"], [["appsettings.json", "—"], ["Azure Key Vault via managed identity", "prod secret"]], { ok: [1] })] },
+      { cap: "The code is identical everywhere. Only configuration differs. That's what makes the same build promotable from test to production (topic 7).",
+        blocks: [{ t: "code", code: `var pwd = builder.Configuration["Db:Password"];` }] }
+    ]
+  },
+  tryit: [
+    { do: "In a .NET project, set a secret with user secrets, read it in code, then override it with an environment variable and run again.",
+      code: `dotnet user-secrets init
+dotnet user-secrets set "Db:Password" "from-user-secrets"
+dotnet user-secrets list
+
+# PowerShell, same terminal:
+$env:Db__Password = "from-env-var"
+dotnet run`,
+      ans: ["First run: the app prints \"from-user-secrets\". After setting the environment variable: \"from-env-var\", because environment variables come later in the configuration chain and override.",
+            "Find where user secrets live: `%APPDATA%\\Microsoft\\UserSecrets\\<id>\\secrets.json`. Outside the repo, so they can't be committed by accident."] },
+    { do: "Check a site's security headers: run `curl.exe -I https://github.com` and find HSTS, CSP, X-Content-Type-Options and X-Frame-Options. Then add HSTS and `X-Content-Type-Options: nosniff` to your own test app and confirm they appear.",
+      ans: ["GitHub sends all of them, including a long, detailed CSP. In ASP.NET Core, `app.UseHsts()` adds HSTS (outside Development); other headers can be added with a small middleware: `app.Use(async (ctx, next) => { ctx.Response.Headers[\"X-Content-Type-Options\"] = \"nosniff\"; await next(); });`."] }
+  ],
+  say: "Secrets never go in code or git: in development I use .NET User Secrets, and in production a secret store like Azure Key Vault accessed through a managed identity, so the app holds no credentials. Configuration is layered so environment-specific values override defaults, which keeps one build deployable everywhere. I apply least privilege, support rotation without downtime, scan for leaked secrets in CI, and treat any committed secret as compromised. I also set security headers like HSTS, CSP and nosniff.",
+  qs: [
+    { q: "What does an environment variable named `Db__Password` map to in .NET configuration?",
+      opts: ["The key `Db:Password`", "A variable called Db__Password only", "Nothing", "The connection string section"], a: 0,
+      why: "Double underscore stands for the `:` section separator." },
+    { q: "What's the advantage of a managed identity?",
+      opts: ["The app authenticates to cloud services without any stored password or key", "It's faster", "It encrypts the database", "It replaces HTTPS"], a: 0,
+      why: "No secret to leak or rotate." },
+    { q: "What does the HSTS header do?",
+      opts: ["Tells browsers to always use HTTPS for this site, even if a user types http://", "Blocks scripts", "Hides the server version", "Enables caching"], a: 0,
+      why: "Prevents downgrade attacks on later visits." }
+  ]
+},
+/* ───────── 7 ───────── */
+{
+  id: "cicd", title: "CI/CD and deployment strategies",
+  problem: [
+    "Manual builds and deployments are slow, inconsistent, and the most common cause of \"it worked on my machine\".",
+    "CI/CD makes every change go through the same automated path, and deployment strategies make releasing safe enough to do many times a day."
+  ],
+  predict: {
+    q: "A new version goes to 5% of users first. Error rates rise, and it's rolled back before most users notice. Which strategy is this?",
+    opts: ["Canary release", "Blue-green", "Big bang", "Recreate"], a: 0,
+    why: "A canary sends a small share of real traffic to the new version and watches it before going further."
+  },
+  model: [
+    "**CI (continuous integration)**: on every push or pull request, automatically restore, build, run tests, and run checks (formatting, analyzers, security scans). A red build blocks merging.",
+    "**CD (continuous delivery/deployment)**: after CI passes on the main branch, build an **artifact** (a container image or package) **once**, then deploy that same artifact to test → staging → production. Delivery = ready to deploy with a button; deployment = goes out automatically.",
+    "**Build once, configure per environment**: the same image everywhere; only configuration and secrets differ (topic 6).",
+    "**Rolling**: replace instances a few at a time. No extra infrastructure; old and new versions run side by side for a while.",
+    "**Blue-green**: run the new version (green) next to the old (blue), test it, then switch all traffic at once. Instant rollback (switch back). Costs double capacity during the switch.",
+    "**Canary**: send a small percentage of traffic to the new version, watch error rates and latency, then increase gradually. Catches problems with real traffic while limiting impact.",
+    "**Feature flags**: deploy code switched off, then turn it on for some users. Separates **deploy** from **release**, and allows instant turn-off.",
+    "**Database migrations**: with old and new code running at the same time, schema changes must be backward compatible. **Expand → migrate → contract**: add the new column, deploy code that writes both, backfill, switch reads, and remove the old column in a later release.",
+    "**Rollback plan**: every deployment needs one, tested."
+  ],
+  steps: {
+    title: "A canary deployment",
+    frames: [
+      { cap: "CI passed on main. Image `api:1.8.0` is built once and pushed to the registry.",
+        blocks: [T("Pipeline", ["Stage", "Result"], [["Build + unit tests", "✓"], ["Integration tests", "✓"], ["Image api:1.8.0 pushed", "✓"]], { ok: [0, 1, 2] })] },
+      { cap: "The same image is deployed to staging and smoke-tested.",
+        blocks: [T("Pipeline", ["Stage", "Result"], [["Deploy api:1.8.0 to staging", "✓"], ["Smoke tests", "✓"]], { ok: [0, 1] })] },
+      { cap: "Production canary: 5% of traffic goes to 1.8.0, 95% stays on 1.7.3. Compare error rate and p99 latency between the two.",
+        blocks: [T("Production", ["Version", "Traffic", "Error rate", "p99 latency"], [["1.7.3", "95%", "0.1%", "220 ms"], ["1.8.0 (canary)", "5%", "0.1%", "230 ms"]], { ok: [1] })] },
+      { cap: "Metrics look healthy, so traffic increases step by step: 25%, 50%, 100%.",
+        blocks: [T("Rollout", ["Step", "Canary share", "Healthy?"], [["1", "5%", "✓"], ["2", "25%", "✓"], ["3", "50%", "✓"], ["4", "100%", "✓"]], { ok: [0, 1, 2, 3] })] },
+      { cap: "If at 25% the error rate jumps to 3%, the rollout stops and traffic goes back to 1.7.3 automatically. Only a quarter of users were exposed, briefly.",
+        blocks: [T("Failed canary", ["Version", "Error rate", "Action"], [["1.8.0 at 25%", "3% ✗", "automatic rollback → 0%"]], { no: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "Add CI to one of your GitHub repos (CodeLens or the portfolio): create `.github/workflows/ci.yml` that restores, builds and tests on every push and pull request. Push it and watch the Actions tab. Then break a test on a branch, open a pull request, and see the check fail.",
+      code: `name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release`,
+      ans: ["A green check on main; a red X on the pull request with the failing test's output. In repository settings you can make that check **required**, so broken code can't be merged."] },
+    { do: "Plan a safe migration: you need to rename the column `Customers.Name` to `FullName` in a system using rolling deployments. List the releases and what each does.",
+      ans: ["Release 1 (expand): add `FullName`; code writes both columns and still reads `Name`. Backfill `FullName` from `Name`.",
+            "Release 2: code reads `FullName` (still writes both, in case of rollback).",
+            "Release 3 (contract): stop writing `Name`; later drop the column.",
+            "At every point, the previous and next code versions both work with the schema, so rolling deploys and rollbacks are safe."] }
+  ],
+  say: "CI builds and tests every change automatically and blocks merges on failure. CD builds one immutable artifact and promotes it through environments, with only configuration differing. For releases I use rolling or blue-green deployments, and canaries that shift a small share of traffic while watching error rates and latency, with automatic rollback. Feature flags separate deploying from releasing, and database changes follow expand–migrate–contract so old and new versions can run side by side.",
+  qs: [
+    { q: "Main advantage of blue-green deployment?",
+      opts: ["Instant switch and instant rollback between two full environments", "Uses no extra capacity", "Tests code before writing it", "Removes the need for CI"], a: 0,
+      why: "The cost is running two environments during the switch." },
+    { q: "Why build the artifact once and promote it, instead of rebuilding per environment?",
+      opts: ["So exactly what was tested is what reaches production", "It's required by Docker", "Builds are slow", "To skip tests"], a: 0,
+      why: "Rebuilding can pull different dependencies or settings." },
+    { q: "Why must schema changes be backward compatible with rolling deployments?",
+      opts: ["Old and new versions of the code run at the same time against the same database", "Databases require it", "Rolling deployments skip migrations", "They don't need to be"], a: 0,
+      why: "Expand–migrate–contract keeps every step compatible." }
+  ]
+},
+/* ───────── 8 ───────── */
+{
+  id: "docker", title: "Docker for .NET apps",
+  problem: [
+    "A container image packages your app with exactly the runtime and files it needs, so it runs the same on your laptop, in CI and in production.",
+    "Writing a good Dockerfile is a common interview and take-home task: small images, fast builds, and no secrets inside."
+  ],
+  predict: {
+    q: "Your Dockerfile copies the whole project, then runs `dotnet restore`. You change one line of C#. What happens on the next build?",
+    opts: ["The restore runs again, because the copy layer changed and every later layer is rebuilt", "Only the changed file is recompiled, nothing else", "Docker reuses everything", "The build fails"], a: 0,
+    why: "Docker caches layers in order. Copy the `.csproj` first and restore, then copy the rest, so code changes don't invalidate the restore layer."
+  },
+  model: [
+    "**Image** = read-only layers, one per instruction (`FROM`, `COPY`, `RUN`). **Container** = a running instance of an image plus a writable layer (see the OS workbook for namespaces and cgroups).",
+    "**Layer caching**: if an instruction and its inputs haven't changed, Docker reuses the cached layer, and once one layer changes, all later layers rebuild. So order instructions from least to most frequently changing.",
+    "**Multi-stage builds**: build in a large SDK image, then copy only the published output into a small runtime image. The SDK, source code and build tools never ship.",
+    "**Base images**: `mcr.microsoft.com/dotnet/sdk:9.0` to build; `mcr.microsoft.com/dotnet/aspnet:9.0` to run (or `-alpine` / chiseled variants for smaller images).",
+    "**Run as non-root**: .NET 8+ images include a non-root user (`USER $APP_UID`) and listen on port **8080** by default.",
+    "**Configuration via environment variables** (`-e ConnectionStrings__Db=…`), never baked into the image. Use a `.dockerignore` to keep `bin/`, `obj/`, `.git` and secrets out of the build context.",
+    "**docker compose**: run the app with its dependencies (SQL Server, Redis, RabbitMQ) together for local development.",
+    "**Tags**: tag images with the version or commit (`api:1.8.0`, `api:3f9a1c`), not just `latest`, so deployments are reproducible."
+  ],
+  steps: {
+    title: "A multi-stage Dockerfile, layer by layer",
+    frames: [
+      { cap: "**Stage 1 (build)**: start from the SDK image. Copy only the project file and restore. This layer is cached until your dependencies change.",
+        blocks: [{ t: "code", code: `FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY DiLab.csproj .
+RUN dotnet restore` }] },
+      { cap: "Then copy the source and publish. Only these layers rebuild when you change code.",
+        blocks: [{ t: "code", code: `COPY . .
+RUN dotnet publish -c Release -o /app --no-restore` }] },
+      { cap: "**Stage 2 (runtime)**: a fresh, small ASP.NET runtime image. Copy only the published output from stage 1. Run as the non-root user.",
+        blocks: [{ t: "code", code: `FROM mcr.microsoft.com/dotnet/aspnet:9.0
+WORKDIR /app
+COPY --from=build /app .
+USER $APP_UID
+ENTRYPOINT ["dotnet", "DiLab.dll"]` }] },
+      { cap: "Result: the final image contains the runtime and your DLLs, not the SDK or source code. Much smaller, with less to patch and attack.",
+        blocks: [T("Image sizes (approximate)", ["Image", "Size"], [["SDK (build stage, not shipped)", "≈ 800 MB"], ["Final aspnet image with your app", "≈ 220 MB"], ["Alpine or chiseled variant", "≈ 100 MB or less"]], { ok: [1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Containerize the `DiLab` web app from the C# workbook (or any `dotnet new web` app) with the multi-stage Dockerfile above. Add a `.dockerignore` with `bin/`, `obj/` and `.git`. Build, run, and open it.",
+      code: `docker build -t dilab:1.0 .
+docker run --rm -p 8080:8080 dilab:1.0
+docker images dilab`,
+      ans: ["The app answers on http://localhost:8080. `docker images` shows the final image size, a few hundred MB at most, far smaller than the SDK."] },
+    { do: "See layer caching. Rebuild without changes (note the time), then change one line of C# and rebuild. Then move `COPY . .` **above** `RUN dotnet restore` and repeat the experiment.",
+      ans: ["Good order: the no-change rebuild is almost instant (every layer cached); after a code change, restore is still cached and only the publish steps rerun.",
+            "Bad order: every code change re-runs `dotnet restore`, because the layer before it (copying everything) changed. On a real project that's minutes per build."] },
+    { do: "Run your app with SQL Server using docker compose: an `api` service built from your Dockerfile and a `db` service from `mcr.microsoft.com/mssql/server:2022-latest`, with the connection string passed as an environment variable.",
+      ans: ["`docker compose up` starts both; the app reaches the database by its service name (`Server=db;…`), because compose puts them on one network with DNS for service names.",
+            "SQL Server needs `ACCEPT_EULA=Y` and an `MSSQL_SA_PASSWORD` environment variable. For anything beyond local testing, those come from secrets, not the compose file."] }
+  ],
+  say: "I write multi-stage Dockerfiles: restore and publish in the SDK image, then copy only the published output into a small ASP.NET runtime image running as a non-root user. I order layers so the project file and restore come before the source, to keep the dependency layer cached. Configuration and secrets come from environment variables at runtime, a .dockerignore keeps the build context clean, images are tagged with versions, and docker compose runs the app with its dependencies locally.",
+  qs: [
+    { q: "Why use a multi-stage build?",
+      opts: ["To ship only the runtime and app, not the SDK, source code and build tools", "To build faster on every change", "To run several apps in one container", "Because Docker requires it"], a: 0,
+      why: "Smaller images, fewer vulnerabilities to patch." },
+    { q: "Why copy the .csproj and restore before copying the rest of the source?",
+      opts: ["So code changes don't invalidate the cached restore layer", "Restore must run before COPY", "It makes the image smaller", "To hide the source code"], a: 0,
+      why: "Dependencies change far less often than code." },
+    { q: "Where should a production connection string come from?",
+      opts: ["An environment variable or secret store at runtime", "A line in the Dockerfile", "appsettings.json inside the image", "The image tag"], a: 0,
+      why: "Anyone with the image could read anything baked into it." }
+  ]
+},
+/* ───────── 9 ───────── */
+{
+  id: "k8s", title: "Kubernetes basics",
+  problem: [
+    "With many containers across many machines, someone has to decide where each runs, restart them when they crash, route traffic to them, and roll out new versions.",
+    "Kubernetes does that from a **declared desired state**: \"I want 3 copies of api:1.8.0\". It keeps working to make reality match."
+  ],
+  predict: {
+    q: "A Deployment wants 3 replicas. You delete one of the pods by hand. What happens?",
+    opts: ["Kubernetes notices only 2 are running and starts a new one to get back to 3", "You now have 2 forever", "The whole deployment stops", "The other pods restart"], a: 0,
+    why: "Controllers constantly compare the desired state with the actual state and fix differences."
+  },
+  model: [
+    "**Pod**: the smallest unit: one (or a few tightly coupled) containers with a shared IP. Pods are disposable and get new IPs when replaced.",
+    "**Deployment**: declares which image and how many replicas, and manages **rolling updates** and rollbacks.",
+    "**Service**: a stable name and IP that load-balances across the matching pods, so other apps don't need pod IPs. **Ingress** (or the newer Gateway API): routes outside HTTP traffic to services by host and path.",
+    "**ConfigMap** and **Secret**: configuration and secrets injected as environment variables or files.",
+    "**Probes**: **liveness** (\"is it stuck? restart it\"), **readiness** (\"can it take traffic now? if not, remove it from the Service\"), **startup** (give slow starters time). Wrong probes cause restart loops or traffic to unready pods (topic 11).",
+    "**Resources**: **requests** (what the scheduler reserves for placing the pod) and **limits** (the maximum; exceeding the memory limit gets the container OOM-killed, exit code 137).",
+    "**Horizontal Pod Autoscaler**: adds or removes replicas based on CPU or custom metrics.",
+    "**Namespaces** separate teams or environments. Everything is defined in YAML and applied with `kubectl apply`, which fits GitOps (the cluster state lives in git)."
+  ],
+  steps: {
+    title: "A rolling update from api:1.0 to api:1.1 (3 replicas)",
+    frames: [
+      { cap: "Desired state: 3 replicas of `api:1.0`. All 3 are running and ready. The Service sends traffic to all of them.",
+        blocks: [T("Pods", ["Pod", "Image", "Ready", "Gets traffic"], [["api-a", "1.0", "yes", "yes"], ["api-b", "1.0", "yes", "yes"], ["api-c", "1.0", "yes", "yes"]], { ok: [0, 1, 2] })] },
+      { cap: "You change the image to `api:1.1`. Kubernetes starts one new pod. It isn't **ready** yet, so the Service doesn't send it traffic.",
+        blocks: [T("Pods", ["Pod", "Image", "Ready", "Gets traffic"], [["api-a", "1.0", "yes", "yes"], ["api-b", "1.0", "yes", "yes"], ["api-c", "1.0", "yes", "yes"], ["api-d", "1.1", "starting", "no"]], { wait: [3] })] },
+      { cap: "Its readiness probe passes. It joins the Service, and one old pod is shut down gracefully.",
+        blocks: [T("Pods", ["Pod", "Image", "Ready", "Gets traffic"], [["api-a", "1.0", "terminating", "no"], ["api-b", "1.0", "yes", "yes"], ["api-c", "1.0", "yes", "yes"], ["api-d", "1.1", "yes", "yes"]], { ok: [3], dim: [0] })] },
+      { cap: "Repeat until all pods run 1.1. At no point was capacity below what was configured. If the new pods never become ready, the rollout stalls and the old pods keep serving.",
+        blocks: [T("Pods", ["Pod", "Image", "Ready", "Gets traffic"], [["api-d", "1.1", "yes", "yes"], ["api-e", "1.1", "yes", "yes"], ["api-f", "1.1", "yes", "yes"]], { ok: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "With Kubernetes enabled in Docker Desktop, deploy your `dilab:1.0` image (from topic 8) with 3 replicas and a Service. Save this as `dilab.yaml` and apply it.",
+      code: `apiVersion: apps/v1
+kind: Deployment
+metadata: { name: dilab }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: dilab } }
+  template:
+    metadata: { labels: { app: dilab } }
+    spec:
+      containers:
+        - name: dilab
+          image: dilab:1.0
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /, port: 8080 } }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: dilab }
+spec:
+  type: LoadBalancer
+  selector: { app: dilab }
+  ports: [{ port: 8081, targetPort: 8080 }]`,
+      look: "Then: `kubectl apply -f dilab.yaml`, `kubectl get pods -w`, open http://localhost:8081, and delete one pod with `kubectl delete pod <name>` while watching.",
+      ans: ["Three pods start and become READY 1/1. After you delete one, a replacement appears within seconds: the Deployment restores the desired count.",
+            "Refreshing the page a few times may show different pods answering (the Service load-balances)."] },
+    { do: "Do a rolling update: build `dilab:1.1` with a visible change, then run `kubectl set image deployment/dilab dilab=dilab:1.1` and watch `kubectl get pods -w`. Then roll back with `kubectl rollout undo deployment/dilab`.",
+      ans: ["New pods appear and old ones terminate one at a time, matching the step-through. `rollout undo` reverses it the same way. Try a broken image tag (`dilab:nope`): the new pod fails to start, the rollout stalls, and the old pods keep serving."] }
+  ],
+  say: "Kubernetes reconciles declared desired state: Deployments keep a number of pod replicas of an image and roll out updates gradually, Services give a stable address that load-balances across ready pods, and Ingress routes external traffic. Config and secrets are injected via ConfigMaps and Secrets. I set readiness probes so pods only get traffic when ready, liveness probes only for real hangs, resource requests and limits, and an autoscaler where load varies.",
+  qs: [
+    { q: "What's the difference between a readiness and a liveness probe?",
+      opts: ["Readiness failing removes the pod from traffic; liveness failing restarts the container", "They're the same", "Liveness removes it from traffic; readiness restarts it", "Only liveness exists"], a: 0,
+      why: "A slow dependency should affect readiness, not liveness, or you'll restart healthy pods in a loop." },
+    { q: "Why do other apps talk to a Service instead of directly to pods?",
+      opts: ["Pods are replaced and get new IPs; the Service is a stable name that load-balances across current pods", "Pods have no network", "It's faster", "Services store data"], a: 0,
+      why: "Kubernetes DNS gives each Service a name like `dilab.default.svc`." },
+    { q: "A container keeps restarting with exit code 137. First thing to check?",
+      opts: ["Whether it exceeds its memory limit and is being OOM-killed", "The Service port", "The image tag", "The Ingress"], a: 0,
+      why: "`kubectl describe pod` shows `OOMKilled` as the last state." }
+  ]
+},
+/* ───────── 10 ───────── */
+{
+  id: "observability", title: "Observability: logs, metrics and traces",
+  problem: [
+    "In production you can't attach a debugger. When a user says \"checkout was slow at 3 pm\", you need to find out what happened across several services after the fact.",
+    "Logs, metrics and traces are three complementary views. Together they let you answer questions you didn't plan for."
+  ],
+  predict: {
+    q: "A request passes through the gateway, Orders, Payments and the database. How do you find all the log lines for that one request across services?",
+    opts: ["Propagate a trace ID with every call (W3C traceparent header) and include it in every log line", "Search by timestamp", "Ask the user for their IP", "It's not possible"], a: 0,
+    why: "A shared ID is the only reliable link between events in different services."
+  },
+  model: [
+    "**Logs**: discrete events with details. Use **structured logging**: `logger.LogInformation(\"Order {OrderId} placed for {Amount}\", id, amount)` produces searchable fields, not just text. Don't log secrets or unnecessary personal data. Use levels (Debug, Information, Warning, Error) sensibly.",
+    "**Metrics**: numbers over time, cheap to store and fast to query: counters (requests, errors), gauges (queue length, memory), **histograms** (request durations, giving percentiles). Use them for dashboards and alerts.",
+    "**RED** for services: **R**ate (requests per second), **E**rrors (failed per second), **D**uration (latency percentiles). **USE** for resources: utilization, saturation, errors (see the OS workbook).",
+    "**Traces**: one trace per request, made of **spans** (one per operation: the HTTP handler, a database query, a call to another service), each with timing. Shows where time went across services.",
+    "**Context propagation**: the trace ID travels in the `traceparent` header on every outgoing call and message, so each service adds its spans to the same trace.",
+    "**OpenTelemetry**: the vendor-neutral standard and SDK for all three. .NET has built-in instrumentation for ASP.NET Core, HttpClient, EF Core and SQL clients. Export to Jaeger, Grafana (Tempo, Loki, Prometheus), Azure Monitor/Application Insights, Datadog, etc.",
+    "**Correlate**: put the trace ID in every log line, so from a slow trace you can jump to its logs, and from an error log to its trace.",
+    "**Alert on symptoms users feel** (error rate, latency), not on every cause (CPU 80%). Topic 13 ties this to SLOs."
+  ],
+  steps: {
+    title: "One slow checkout, as a trace",
+    frames: [
+      { cap: "The trace for one `POST /checkout` request, 1,240 ms in total. Each row is a span.",
+        blocks: [T("Trace 4bf9…", ["Span", "Service", "Start", "Duration"], [["POST /checkout", "gateway", "0 ms", "1,240 ms"], ["POST /orders", "orders", "5 ms", "1,225 ms"], ["SELECT customer", "orders → SQL", "10 ms", "8 ms"], ["POST /payments/charge", "orders → payments", "25 ms", "1,180 ms"], ["call card provider", "payments → external", "30 ms", "1,160 ms"]])] },
+      { cap: "The time is almost all in one span: the external card provider call (1,160 ms). Your own code and the database are fast.",
+        blocks: [T("Trace 4bf9…", ["Span", "Duration"], [["POST /checkout", "1,240 ms"], ["SELECT customer", "8 ms"], ["call card provider", "1,160 ms"]], { no: [2], ok: [1] })] },
+      { cap: "Jump to the logs for trace 4bf9…: the payments service logged two retries before success.",
+        blocks: [T("Logs with traceId = 4bf9…", ["Time", "Service", "Level", "Message"], [["15:02:11.030", "payments", "Warning", "Provider timeout, retry 1 of 3"], ["15:02:11.640", "payments", "Warning", "Provider timeout, retry 2 of 3"], ["15:02:12.190", "payments", "Information", "Charge succeeded for order 9001"]], { wait: [0, 1], ok: [2] })] },
+      { cap: "Metrics confirm it's not just one user: the provider's p99 latency jumped at 15:00. Now you know where to look, and what to tell the provider.",
+        blocks: [T("Metric: payment_provider_duration (p99)", ["Time", "Value"], [["14:55", "180 ms"], ["15:00", "1,100 ms"], ["15:05", "1,150 ms"]], { no: [1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Add OpenTelemetry tracing to a `dotnet new web` app with the console exporter. Packages: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, `OpenTelemetry.Exporter.Console`. Add two endpoints, where `/a` calls `/b` with HttpClient. Call `/a` and read the console output.",
+      code: `builder.Services.AddHttpClient();
+builder.Services.AddOpenTelemetry()
+    .WithTracing(t => t
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddConsoleExporter());
+
+app.MapGet("/b", async () => { await Task.Delay(200); return "b"; });
+app.MapGet("/a", async (IHttpClientFactory f, HttpRequest req) =>
+    await f.CreateClient().GetStringAsync($"{req.Scheme}://{req.Host}/b"));`,
+      ans: ["You'll see three spans with the **same TraceId**: the incoming `/a` request, the outgoing HttpClient call, and the incoming `/b` request. `/b`'s span has the outgoing call as its parent: context propagated through the `traceparent` header.",
+            "The durations show `/b` took ~200 ms and `/a` slightly more. That's a distributed trace, just within one app."] },
+    { do: "Compare a plain text log with a structured one. Log the same event as `logger.LogInformation($\"Order {id} placed\")` and as `logger.LogInformation(\"Order {OrderId} placed\", id)`, using the JSON console formatter (`builder.Logging.AddJsonConsole();`). Look at the difference.",
+      ans: ["The interpolated version produces just a message string. The structured version also has a separate `OrderId` field in the JSON, which log systems can filter and aggregate on (\"all logs for OrderId 9001\"). Interpolating into log messages throws that away."] }
+  ],
+  say: "I use structured logs for detailed events, metrics like request rate, errors and latency histograms for dashboards and alerts, and distributed traces to see where time goes across services, all through OpenTelemetry with automatic instrumentation for ASP.NET Core, HttpClient and databases. The trace ID is propagated via the traceparent header and included in every log line, so I can move from a slow trace to its logs. I alert on user-facing symptoms like error rate and latency.",
+  qs: [
+    { q: "What's the advantage of structured logging over string interpolation?",
+      opts: ["Values become separate searchable fields instead of being buried in text", "It's shorter", "It encrypts logs", "It's required by .NET"], a: 0,
+      why: "It also lets the logger skip formatting when the level is disabled." },
+    { q: "Which signal best answers \"where did the time go in this one request across 4 services?\"",
+      opts: ["A distributed trace", "A CPU metric", "A daily log summary", "A health check"], a: 0,
+      why: "Spans show timing per operation and per service." },
+    { q: "Why use latency histograms rather than an average?",
+      opts: ["To see percentiles like p95/p99, where slow requests hide behind a fine-looking average", "They use less storage", "Averages can't be graphed", "They're required by OpenTelemetry"], a: 0,
+      why: "Users feel the tail." }
+  ]
+},
+/* ───────── 11 ───────── */
+{
+  id: "health", title: "Health checks, resilience and graceful shutdown",
+  problem: [
+    "In production, dependencies are slow sometimes, instances are replaced all the time, and deployments happen during traffic.",
+    "Services need to report their health honestly, protect themselves from slow dependencies, and shut down without dropping requests."
+  ],
+  predict: {
+    q: "A liveness probe checks the database. The database has a 2-minute blip. What happens to your pods?",
+    opts: ["Kubernetes restarts all of them repeatedly, although restarting can't fix the database", "Nothing", "They scale up", "They stop receiving traffic only"], a: 0,
+    why: "Liveness failures mean \"restart me\". A dependency outage should affect readiness (stop sending traffic), not liveness."
+  },
+  model: [
+    "**Liveness**: is the process itself healthy (not deadlocked)? Keep it simple: usually just \"the app responds\". Failing → restart.",
+    "**Readiness**: can this instance serve requests right now? It may check critical dependencies and warm-up. Failing → removed from the load balancer, but not restarted.",
+    "In ASP.NET Core: `AddHealthChecks()` with tagged checks, and separate endpoints such as `/health/live` and `/health/ready`.",
+    "**Timeouts** on every outgoing call. Without them, a hung dependency ties up your threads and connections until you fall over too.",
+    "**Retries with backoff and jitter** for transient errors; **circuit breakers** to stop calling a failing dependency for a while (see the Event-Driven workbook, topic 7).",
+    "**Bulkheads**: limit how many concurrent calls go to each dependency, so one slow dependency can't use up every thread or connection.",
+    "In .NET: `Microsoft.Extensions.Http.Resilience` (`AddStandardResilienceHandler()` on an HttpClient) bundles timeout, retry, circuit breaker and rate limiting with sensible defaults (built on Polly).",
+    "**Graceful shutdown**: on SIGTERM, stop taking new requests (readiness fails or the platform removes the pod), finish in-flight requests, stop consumers cleanly, then exit within the grace period. ASP.NET Core handles much of this; set `HostOptions.ShutdownTimeout`, and honor cancellation tokens in background work.",
+    "**Degrade gracefully**: fallbacks for non-critical features (System Design workbook, topic 13)."
+  ],
+  steps: {
+    title: "A pod shutting down during a deployment",
+    frames: [
+      { cap: "Kubernetes decides to replace pod api-a and sends it SIGTERM. It's in the middle of 12 requests.",
+        blocks: [T("Pod api-a", ["Time", "Event", "In-flight requests"], [["0 s", "SIGTERM received", "12"]], { hl: [0] })] },
+      { cap: "The pod is removed from the Service's endpoints, so no new requests arrive. ASP.NET Core stops accepting new connections.",
+        blocks: [T("Pod api-a", ["Time", "Event", "In-flight requests"], [["0 s", "SIGTERM received", "12"], ["0–1 s", "removed from load balancing", "12"]], { hl: [1] })] },
+      { cap: "In-flight requests finish normally. Background consumers see their cancellation token fire and stop after the current message.",
+        blocks: [T("Pod api-a", ["Time", "Event", "In-flight requests"], [["0 s", "SIGTERM received", "12"], ["0–1 s", "removed from load balancing", "12"], ["1–4 s", "requests complete, consumers stop", "0"]], { ok: [2] })] },
+      { cap: "The process exits cleanly well within the 30-second grace period. No user saw an error.",
+        blocks: [T("Pod api-a", ["Time", "Event"], [["4 s", "exit code 0"]], { ok: [0] })] },
+      { cap: "Without graceful shutdown: the process dies immediately, or is SIGKILLed at 30 s while still busy. 12 users get errors, and a half-processed message may be redelivered (so consumers must be idempotent anyway).",
+        blocks: [T("Ungraceful", ["Event", "Effect"], [["Killed with 12 requests in flight", "12 errors ✗"], ["Message mid-processing", "redelivered later"]], { no: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "Add health checks to a web app: a `self` check tagged `live`, and a check that opens a connection to your InterviewLab database tagged `ready`. Map `/health/live` and `/health/ready` with filters on those tags. Stop SQL Server (Services → SQL Server → Stop) and call both endpoints.",
+      code: `using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+
+builder.Services.AddHealthChecks()
+    .AddCheck("self", () => HealthCheckResult.Healthy(), tags: new[] { "live" })
+    .AddCheck("sql", () =>
+    {
+        try
+        {
+            using var c = new Microsoft.Data.SqlClient.SqlConnection(connectionString);
+            c.Open();
+            return HealthCheckResult.Healthy();
+        }
+        catch (Exception ex) { return HealthCheckResult.Unhealthy(ex.Message); }
+    }, tags: new[] { "ready" });
+
+app.MapHealthChecks("/health/live",  new HealthCheckOptions { Predicate = c => c.Tags.Contains("live") });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") });`,
+      ans: ["With SQL running: both return 200 Healthy. With SQL stopped: `/health/live` still 200, `/health/ready` returns **503 Unhealthy**.",
+            "So Kubernetes would stop sending traffic to this pod, but **not** restart it, which is exactly right: a restart can't fix the database."] },
+    { do: "Add resilience to an outgoing HttpClient: `dotnet add package Microsoft.Extensions.Http.Resilience`, then `builder.Services.AddHttpClient(\"flaky\").AddStandardResilienceHandler();`. Call an endpoint that fails randomly half the time (write one in the same app) and log how many calls succeed with and without the handler.",
+      ans: ["Without the handler, about half the calls fail. With it, most succeed, because transient failures are retried with backoff. Watch the logs: you'll see the retries. If the endpoint fails continuously, the circuit breaker opens and calls fail fast instead of piling up."] }
+  ],
+  say: "I separate liveness, which only checks the process and triggers restarts, from readiness, which checks critical dependencies and removes the instance from traffic. Every outgoing call has a timeout, with retries using backoff and jitter for transient errors, circuit breakers and bulkheads, in .NET via the standard resilience handler. On SIGTERM the service stops taking new work, finishes in-flight requests, stops consumers via cancellation tokens and exits within the grace period, and non-critical features degrade gracefully.",
+  qs: [
+    { q: "Should a liveness probe check the database?",
+      opts: ["Usually no: a database outage would make every pod restart pointlessly; put it in readiness", "Yes, always", "Only in production", "Only on Fridays"], a: 0,
+      why: "Liveness answers \"is this process broken?\"" },
+    { q: "What does a bulkhead protect against?",
+      opts: ["One slow dependency consuming all threads or connections and taking down unrelated features", "SQL injection", "Memory leaks", "Slow DNS"], a: 0,
+      why: "Named after ship compartments that contain flooding." },
+    { q: "What should a service do when it receives SIGTERM?",
+      opts: ["Stop accepting new work, finish in-flight requests, clean up, then exit", "Exit immediately", "Ignore it", "Restart itself"], a: 0,
+      why: "After the grace period, SIGKILL ends it regardless." }
+  ]
+},
+/* ───────── 12 ───────── */
+{
+  id: "testing", title: "Testing strategy",
+  problem: [
+    "Tests are how you change code without fear. But the wrong mix gives you slow, flaky suites that still miss real bugs.",
+    "Interviewers ask what you test, at which level, and how you test code that talks to databases and other services."
+  ],
+  predict: {
+    q: "Your unit tests mock the database. A query works in every test but fails in production because of a column name typo in raw SQL. What kind of test would have caught it?",
+    opts: ["An integration test against a real database (for example in a container)", "More unit tests with mocks", "A UI test", "None"], a: 0,
+    why: "A mock only checks that you called it, not that the real database accepts your query."
+  },
+  model: [
+    "**Unit tests**: one class or function in isolation, with fakes for its dependencies. Fast (milliseconds), precise failures. Best for business logic: calculations, rules, state machines.",
+    "**Integration tests**: several real pieces together: your API with a real database, real serialization, real middleware. Catch wiring, SQL and configuration bugs. Slower.",
+    "**End-to-end tests**: the whole system through the UI or public API, like a user. Most realistic, slowest and most fragile. Keep few, covering critical journeys (sign-up, checkout).",
+    "**Test pyramid**: many unit tests, fewer integration tests, very few end-to-end. (Many teams now favor a stronger middle: integration tests give the most confidence per test for typical web APIs.)",
+    "**ASP.NET Core integration tests**: `WebApplicationFactory<Program>` starts your real app in memory with a test `HttpClient`. **Testcontainers** starts a real SQL Server, Redis or RabbitMQ in Docker for the test run.",
+    "**Test doubles**: stubs (return canned data), fakes (simple working implementations, like an in-memory repository), mocks (verify calls happened). Overusing mocks tests implementation details and breaks on every refactor.",
+    "**Contract tests**: check that a provider's API still matches what consumers expect, without running both together (Pact).",
+    "**Flaky tests** (sometimes pass, sometimes fail) destroy trust. Usual causes: timing and `Thread.Sleep`, shared state between tests, depending on test order, real clocks and random values. Fix or quarantine them quickly.",
+    "Good tests check **behavior** (inputs → outputs, observable effects), have clear names, and follow Arrange–Act–Assert."
+  ],
+  steps: {
+    title: "Testing a tax calculation feature at three levels",
+    frames: [
+      { cap: "**Unit**: the calculation logic alone, with many cases including edge cases. Runs in milliseconds.",
+        blocks: [T("Unit tests (TaxCalculator)", ["Case", "Expected"], [["UK, 1,000", "200"], ["BD, 1,000", "150"], ["Amount 0", "0"], ["Negative amount", "throws ArgumentException"], ["Unknown country", "throws NotSupportedException"]], { ok: [0, 1, 2, 3, 4] })] },
+      { cap: "**Integration**: the real API endpoint, real EF Core, a real SQL Server in a container. Checks routing, validation, serialization, the query and the saved row.",
+        blocks: [T("Integration test", ["Step", "Check"], [["POST /tax-calculations with JSON", "201 Created"], ["Response body", "correct fields and values"], ["Database", "row saved with the right amounts"], ["Invalid input", "400 with problem details"]], { ok: [0, 1, 2, 3] })] },
+      { cap: "**End-to-end**: one critical journey through the real deployed system: log in, enter data, calculate, download the report.",
+        blocks: [T("E2E test", ["Step"], [["Log in as a test user"], ["Create a calculation in the UI"], ["Download the report and check its total"]], { hl: [0, 1, 2] })] },
+      { cap: "The mix: many fast unit tests for the logic, a solid set of integration tests for each endpoint, and a handful of end-to-end tests for the most important flows.",
+        blocks: [T("Suite", ["Level", "Count", "Total run time (approx.)"], [["Unit", "300", "5 s"], ["Integration", "60", "90 s"], ["End-to-end", "5", "5 min"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Write an integration test for a minimal API with xUnit and `WebApplicationFactory`. Create a test project (`dotnet new xunit`), reference the web project, add `Microsoft.AspNetCore.Mvc.Testing`, and add `public partial class Program { }` at the end of the web app's Program.cs. Test that `GET /` returns 200 and the expected text.",
+      ans: ["The test starts your whole app in memory, with the real middleware and routing, and calls it through an HttpClient. No ports, no deployment."],
+      ansCode: `using Microsoft.AspNetCore.Mvc.Testing;
+
+public class ApiTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
+{
+    [Fact]
+    public async Task Root_returns_ok()
+    {
+        var client = factory.CreateClient();
+        var res = await client.GetAsync("/");
+        res.EnsureSuccessStatusCode();
+        Assert.Contains("Hello", await res.Content.ReadAsStringAsync());
+    }
+}` },
+    { do: "Make a flaky test on purpose, then fix it. Write a test that starts a background task setting a flag after `Task.Delay(50)`, sleeps 50 ms, and asserts the flag is set. Run it 50 times (`dotnet test` in a loop, or `[Theory]` with 50 cases). Then fix it properly.",
+      ans: ["It fails some of the time: two timers of 50 ms race each other. That's the most common source of flakiness.",
+            "Fix: don't guess with sleeps. Await the task itself, or wait on a signal (`TaskCompletionSource`) with a generous timeout. The test then passes every time and is usually faster."] }
+  ],
+  say: "I unit-test business logic in isolation, use integration tests for each endpoint with WebApplicationFactory and real dependencies via Testcontainers, since that's where wiring, SQL and serialization bugs show up, and keep a few end-to-end tests for critical journeys. I prefer fakes over heavy mocking so tests check behavior rather than implementation, use contract tests between services, and fix flaky tests quickly by removing sleeps, shared state and real clocks.",
+  qs: [
+    { q: "What does `WebApplicationFactory` give you?",
+      opts: ["Your real app running in memory with an HttpClient to call it in tests", "A mock of every service", "A production deployment", "A database"], a: 0,
+      why: "You can still override services (like replacing an email sender) for the test." },
+    { q: "Most common cause of flaky tests?",
+      opts: ["Timing assumptions like fixed sleeps, and shared state between tests", "Too many assertions", "Using xUnit", "Long test names"], a: 0,
+      why: "Wait on signals, isolate state, control time." },
+    { q: "When are mocks a poor choice?",
+      opts: ["When they make tests check internal calls instead of behavior, so refactors break tests without breaking features", "Always", "Never", "Only for databases"], a: 0,
+      why: "Mock boundaries you don't own (external APIs), not your own internals." }
+  ]
+},
+/* ───────── 13 ───────── */
+{
+  id: "slo", title: "SLOs, alerts and incidents",
+  problem: [
+    "\"Is the service reliable enough?\" needs a measurable definition, or every outage turns into an argument, and teams either over-invest in reliability or ship recklessly.",
+    "SLOs and error budgets make it a number. And when things break anyway, a good incident process limits the damage and makes sure it doesn't happen again."
+  ],
+  predict: {
+    q: "Your SLO is 99.9% of requests succeed over 30 days. You serve 10 million requests a month. How many failed requests can you afford?",
+    opts: ["10,000", "1,000", "100,000", "100"], a: 0,
+    why: "Error budget = 100% − 99.9% = 0.1%. 0.1% × 10,000,000 = 10,000 failed requests."
+  },
+  model: [
+    "**SLI** (indicator): what you measure, from the user's point of view: the share of successful requests, the share of requests faster than 300 ms.",
+    "**SLO** (objective): the internal target for an SLI over a window: \"99.9% of checkout requests succeed over 30 days\".",
+    "**SLA** (agreement): a contract with customers, with penalties. Set looser than the SLO, so you're warned before you breach it.",
+    "**Error budget** = 100% − SLO. It's the amount of unreliability you're allowed. Budget left → ship features faster. Budget spent → focus on reliability work.",
+    "**100% is the wrong target**: users can't tell 99.99% from 100% through their own unreliable networks, and each extra nine costs far more.",
+    "**Alerting on burn rate**: alert when the budget is being used up much faster than normal (for example, \"at this rate the month's budget is gone in 2 days\"), not on every brief spike. Page a human only for things that need action now.",
+    "**Incident response**: detect → declare an incident and assign an **incident commander** → communicate status → **mitigate first** (roll back, fail over, turn off a feature flag), find the root cause later → resolve.",
+    "**Blameless postmortem**: what happened (timeline), impact, contributing causes (usually several), what went well, and **action items with owners**. Ask how the system allowed the mistake, not who made it; otherwise people hide problems."
+  ],
+  steps: {
+    title: "A month of error budget",
+    frames: [
+      { cap: "SLO: 99.9% of requests succeed over 30 days. Expected traffic: 10 million requests. Budget = 0.1% × 10,000,000 = 10,000 failures.",
+        blocks: [T("Budget", ["Item", "Calculation", "Value"], [["SLO", "", "99.9%"], ["Error budget", "100% − 99.9%", "0.1%"], ["Allowed failures", "0.1% × 10,000,000", "10,000"]])] },
+      { cap: "Day 10: a bad deploy causes 4,000 failures in 20 minutes before rollback. 40% of the budget gone.",
+        blocks: [T("Budget used", ["Day", "Event", "Failures", "Budget left"], [["1–9", "normal", "1,000", "9,000"], ["10", "bad deploy, rolled back", "4,000", "5,000"]], { no: [1] })] },
+      { cap: "Burn-rate alert: during the incident, failures were arriving at a rate that would use the whole month's budget in under an hour. That page was justified.",
+        blocks: [T("Burn rate during incident", ["Quantity", "Calculation", "Value"], [["Failures per minute", "4,000 ÷ 20", "200"], ["Minutes to burn whole budget", "10,000 ÷ 200", "50 minutes"]], { no: [1] })] },
+      { cap: "Day 20: budget left is 2,000. The team pauses risky launches and works on the postmortem actions: a canary stage (would have limited the bad deploy to 5% of users) and a missing integration test.",
+        blocks: [T("Decision", ["Budget left", "Policy"], [["> 50%", "ship normally"], ["10–50%", "extra caution, smaller releases"], ["< 10% or spent", "freeze risky changes, fix reliability"]], { hl: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Work it out: your API's availability SLO is 99.95% over 30 days. (a) How many minutes of full downtime is that? (b) At 2 million requests per day, how many failed requests per month? (c) A partial outage fails 10% of requests for 3 hours. How much of the budget did it use?",
+      ans: ["(a) 30 days × 24 h × 60 min = 43,200 minutes. 0.05% × 43,200 = **21.6 minutes**.",
+            "(b) Monthly requests = 2,000,000 × 30 = 60,000,000. Budget = 0.05% × 60,000,000 = **30,000** failed requests.",
+            "(c) Requests in 3 hours = 2,000,000 ÷ 24 × 3 = 250,000. Failed = 10% × 250,000 = 25,000. That's 25,000 ÷ 30,000 ≈ **83%** of the month's budget in one incident."] },
+    { do: "Write a short blameless postmortem for this incident: on Tuesday at 14:05, a config change set the database connection pool size to 5 (instead of 100) in production. Checkout errors rose to 30% until 14:40, when the change was reverted. Include: summary, impact, timeline, contributing causes, what went well, and three action items with owners.",
+      ans: ["Summary and impact: 35 minutes of elevated checkout errors (~30%), N orders affected.",
+            "Contributing causes (not \"Karim made a typo\"): config changes skip review; no validation of config values; no canary for config changes; the dashboard showed pool exhaustion but nothing alerted on it.",
+            "What went well: the error-rate alert fired in 3 minutes; the revert was quick.",
+            "Action items (each with an owner and date): add schema/range validation for config; route config changes through the same canary pipeline as code; alert on connection pool saturation."] }
+  ],
+  say: "I define SLIs from the user's perspective, like the share of successful or fast requests, set SLOs on them, and keep SLAs looser. The error budget, 100% minus the SLO, decides when to ship faster and when to focus on reliability. Alerts are based on budget burn rate so pages are rare and actionable. In an incident, someone coordinates, communication is regular, and mitigation like rollback or a feature flag comes before root-causing. Afterwards a blameless postmortem produces owned action items that fix the system, not the person.",
+  qs: [
+    { q: "Why shouldn't the SLO be 100%?",
+      opts: ["It's unachievable, extremely expensive to approach, and leaves no room to ship changes", "100% is easy", "SLOs can't be percentages", "Users want failures"], a: 0,
+      why: "Pick the reliability users actually need." },
+    { q: "During an incident, what comes first?",
+      opts: ["Mitigating the impact (rollback, failover, feature flag)", "Finding the root cause", "Writing the postmortem", "Assigning blame"], a: 0,
+      why: "Understand fully later; stop the bleeding now." },
+    { q: "What makes a postmortem \"blameless\"?",
+      opts: ["It focuses on how the system and process allowed the failure, not on punishing individuals", "Nobody is mentioned at all", "It's never written down", "It only lists what went well"], a: 0,
+      why: "People share what really happened only if it's safe to do so." }
+  ]
+}
+];
+
+(function () {
+  const KEY = "iv2-" + PAGE_ID;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const codeHtml = s => esc(s.replace(/^\n+|\s+$/g, "")).replace(/(\/\/ .*|-- .*)$/gm, '<span class="c">$1</span>');
+  const codeBox = s => `<div class="codebox"><pre>${codeHtml(s)}</pre><button type="button" class="copy">Copy</button></div>`;
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function order(id, n) { const r = rng(hash(id)); const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function blockHtml(b) {
+    if (b.t === "table") {
+      const cls = i => ["hl", "ok", "no", "dim", "wait"].find(k => (b[k] || []).includes(i)) || "";
+      return `<div class="blk">${b.label ? `<div class="blk-lbl">${esc(b.label)}</div>` : ""}<div class="tscroll"><table class="d"><thead><tr>${b.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${cls(i)}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    }
+    if (b.t === "tree") {
+      return `<div class="blk"><div class="blk-lbl">${esc(b.label || "")}</div><div class="tree">${b.levels.map((lev, li) => `<div class="tlev"><span class="lvl">${esc((b.names || ["root", "middle", "leaf"])[li] || "")}</span>${lev.map((n, ni) => `<span class="node${b.hl.includes(li + "-" + ni) ? " hl" : ""}">${esc(n)}</span>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (b.t === "code") return `<div class="blk" style="flex:1 1 100%"><pre>${codeHtml(b.code)}</pre></div>`;
+    return "";
+  }
+  function quizCard(id, label, q, mono) {
+    const ord = order(id, q.opts.length);
+    let h = `<div class="q" id="q-${id}" data-id="${id}" data-status="open"><div class="q-num">${esc(label)}</div><p class="q-text">${md(q.q)}</p>`;
+    if (q.code) h += `<pre>${codeHtml(q.code)}</pre>`;
+    h += `<div class="opts" role="group" aria-label="Answers">`;
+    ord.forEach((oi, k) => { h += `<button type="button" class="opt${q.mono ? " mono" : ""}" data-o="${oi}"><span class="k">${"ABCD"[k]}</span><span class="v">${q.mono ? esc(q.opts[oi]) : md(q.opts[oi])}</span></button>`; });
+    return h + `</div><div class="why" hidden></div></div>`;
+  }
+
+  if (typeof LAB !== "undefined") {
+    document.getElementById("lab").innerHTML = `<div class="lab"><div class="kick">Before you start</div><h2>${esc(LAB.title)}</h2>${LAB.text.map(p => `<p>${md(p)}</p>`).join("")}${LAB.tips ? `<ul>${LAB.tips.map(t => `<li>${md(t)}</li>`).join("")}</ul>` : ""}${LAB.code ? codeBox(LAB.code) : ""}</div>`;
+  }
+
+  const all = [], steppers = [];
+  let html = "", tocHtml = "";
+  SECTIONS.forEach((s, si) => {
+    const n = String(si + 1).padStart(2, "0");
+    tocHtml += `<li><a href="#${s.id}"><span class="n">${n}</span>${esc(s.title)} <span class="st" data-st="${s.id}"></span></a></li>`;
+    html += `<section class="topic" id="${s.id}"><div class="topic-head"><span class="n">${n}</span><h2 class="t">${esc(s.title)}</h2></div><div class="learn">`;
+    html += `<div class="part problem"><div class="kick">1 · The problem</div>${s.problem.map(p => `<p>${md(p)}</p>`).join("")}</div>`;
+    if (s.predict) {
+      const id = s.id + "-p";
+      all.push({ id, sid: s.id, q: s.predict });
+      html += `<div class="part"><div class="kick">2 · Guess first</div><p class="intro" style="font-size:15px">Pick what you think happens. Wrong guesses are fine. They make the next part stick.</p><div class="qs">${quizCard(id, "Your guess", s.predict)}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">3 · How it works</div><ul class="model">${s.model.map(p => `<li>${md(p)}</li>`).join("")}</ul>${s.code ? `<pre>${codeHtml(s.code)}</pre>` : ""}</div>`;
+    if (s.steps) {
+      steppers.push({ id: s.id, steps: s.steps });
+      html += `<div class="part"><div class="kick">4 · Step through it</div><div class="stepper" data-stepper="${s.id}"><div class="st-title">${esc(s.steps.title)}</div><p class="st-cap"></p><div class="st-blocks"></div><div class="st-nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button><span class="dots"></span><span class="st-count"></span></div></div></div>`;
+    }
+    if (s.tryit && s.tryit.length) {
+      html += `<div class="part"><div class="kick">5 · ${esc(TRY_LABEL)}</div><div class="tasks">${s.tryit.map((t, ti) => `<div class="task"><div class="task-n">Task ${ti + 1}</div><p class="do">${md(t.do)}</p>${t.code ? codeBox(t.code) : ""}${t.look ? `<p style="font-size:15px;color:var(--muted)">${md(t.look)}</p>` : ""}<button type="button" class="reveal" aria-expanded="false">Show what you should see</button><div class="ans" hidden><span class="lbl">What you should see</span>${t.ans.map(p => `<p>${md(p)}</p>`).join("")}${t.ansCode ? `<pre>${codeHtml(t.ansCode)}</pre>` : ""}</div></div>`).join("")}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">6 · In the interview, say</div><div class="say">${md(s.say)}</div></div></div>`;
+    html += `<div class="part"><div class="kick">7 · Check your understanding</div><div class="qs">`;
+    s.qs.forEach((q, qi) => { const id = s.id + "-" + qi; all.push({ id, sid: s.id, q }); html += quizCard(id, `Q ${si + 1}.${qi + 1}`, q); });
+    html += `</div></div></section>`;
+  });
+  const host = document.getElementById("topics");
+  host.innerHTML = html;
+  document.getElementById("toc").innerHTML = tocHtml;
+
+  steppers.forEach(({ id, steps }) => {
+    const el = document.querySelector(`[data-stepper="${id}"]`);
+    let i = 0;
+    const cap = el.querySelector(".st-cap"), blocks = el.querySelector(".st-blocks"), prev = el.querySelector(".prev"), next = el.querySelector(".next"), dots = el.querySelector(".dots"), count = el.querySelector(".st-count");
+    dots.innerHTML = steps.frames.map(() => "<i></i>").join("");
+    function show() {
+      const f = steps.frames[i];
+      cap.innerHTML = md(f.cap);
+      blocks.innerHTML = (f.blocks || []).map(blockHtml).join("");
+      prev.disabled = i === 0;
+      next.textContent = i === steps.frames.length - 1 ? "Start again" : "Next";
+      count.textContent = `Step ${i + 1} of ${steps.frames.length}`;
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    }
+    prev.addEventListener("click", () => { if (i > 0) { i--; show(); } });
+    next.addEventListener("click", () => { i = i === steps.frames.length - 1 ? 0 : i + 1; show(); });
+    show();
+  });
+
+  const byId = Object.fromEntries(all.map(x => [x.id, x]));
+  function paint(id) {
+    const el = document.getElementById("q-" + id), item = byId[id], chosen = state[id], why = el.querySelector(".why");
+    el.querySelectorAll(".opt").forEach(b => {
+      b.classList.remove("is-right", "is-wrong", "dim");
+      b.disabled = chosen !== undefined;
+      if (chosen === undefined) return;
+      const o = +b.dataset.o;
+      if (o === item.q.a) b.classList.add("is-right"); else if (o === chosen) b.classList.add("is-wrong"); else b.classList.add("dim");
+    });
+    if (chosen === undefined) { el.dataset.status = "open"; why.hidden = true; return; }
+    const ok = chosen === item.q.a;
+    el.dataset.status = ok ? "right" : "wrong";
+    why.innerHTML = `<span class="verdict ${ok ? "good" : "bad"}">${ok ? "Correct." : "Not quite."}</span> ${md(item.q.why)}`;
+    why.hidden = false;
+  }
+  let missedOnly = false;
+  function refresh() {
+    let answered = 0, right = 0; const per = {};
+    all.forEach(x => {
+      per[x.sid] = per[x.sid] || { t: 0, a: 0 }; per[x.sid].t++;
+      if (state[x.id] !== undefined) { answered++; per[x.sid].a++; if (state[x.id] === x.q.a) right++; }
+    });
+    document.getElementById("score").innerHTML = `<b>${answered}</b> of ${all.length} answered · <span class="ok">${right} correct</span>` + (answered ? ` · ${Math.round(right / answered * 100)}%` : "");
+    document.getElementById("fill").style.width = (answered / all.length * 100) + "%";
+    document.querySelectorAll("[data-st]").forEach(e => { const p = per[e.dataset.st]; e.textContent = p.a ? `${p.a}/${p.t}` : ""; });
+    let anyShown = false;
+    document.querySelectorAll("section.topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".q").forEach(q => { const hide = missedOnly && q.dataset.status !== "wrong"; q.hidden = hide; if (!hide) shown++; });
+      sec.querySelector(".learn").querySelectorAll(".part").forEach(p => { if (!p.querySelector(".q")) p.hidden = missedOnly; });
+      sec.querySelectorAll(".part").forEach(p => { if (p.querySelector(".q")) p.hidden = missedOnly && !p.querySelector('.q[data-status="wrong"]'); });
+      sec.hidden = missedOnly && shown === 0;
+      if (!sec.hidden) anyShown = true;
+    });
+    document.getElementById("empty").hidden = !(missedOnly && !anyShown);
+    document.querySelector(".toc").hidden = missedOnly;
+    document.getElementById("lab").hidden = missedOnly;
+  }
+  all.forEach(x => paint(x.id)); refresh();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !b.disabled) { const id = b.closest(".q").dataset.id; state[id] = +b.dataset.o; save(); paint(id); refresh(); return; }
+    const r = e.target.closest(".reveal");
+    if (r) { const a = r.nextElementSibling; a.hidden = !a.hidden; r.setAttribute("aria-expanded", String(!a.hidden)); r.textContent = a.hidden ? "Show what you should see" : "Hide answer"; return; }
+    const c = e.target.closest(".copy");
+    if (c) {
+      const pre = c.previousElementSibling, txt = pre.innerText;
+      const done = () => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy", 1500); };
+      const fallback = () => { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); s.removeAllRanges(); s.addRange(rg); c.textContent = "Selected"; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
+    }
+  });
+  const mBtn = document.getElementById("missed");
+  mBtn.addEventListener("click", () => { missedOnly = !missedOnly; mBtn.setAttribute("aria-pressed", String(missedOnly)); refresh(); });
+  const rBtn = document.getElementById("reset"); let armed = false, timer;
+  rBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; rBtn.classList.add("arm"); rBtn.textContent = "Tap again to clear everything"; timer = setTimeout(() => { armed = false; rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; }, 4000); return; }
+    clearTimeout(timer); armed = false; state = {}; save(); rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; all.forEach(x => paint(x.id)); refresh();
+  });
+})();
+</script>
+
+</body></html>

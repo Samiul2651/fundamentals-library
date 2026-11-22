@@ -1,0 +1,1314 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Networking Interview Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column. Each topic follows a fixed learning path:
+   problem → guess → how it works → step-through → run it → say it → check */
+:root {
+  --bg: #F4F5F9;
+  --surface: #FFFFFF;
+  --sunk: #EBEDF3;
+  --ink: #181B26;
+  --muted: #5A6075;
+  --line: #D9DCE6;
+  --accent: #2D6A2E;
+  --accent-soft: #E4F1E2;
+  --good: #187A4E;
+  --good-soft: #E1F3EA;
+  --bad: #B93A33;
+  --bad-soft: #FBE7E5;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+    --accent: #7FCF7C; --accent-soft: #18281A;
+    --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+  --accent: #7FCF7C; --accent-soft: #18281A;
+  --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; max-width: 66ch; }
+
+.hero { padding-block: 28px 8px; }
+.eyebrow, .kick { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+.intro { color: var(--muted); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.path li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.path li b { font-family: var(--f-mono); color: var(--accent); margin-right: 4px; font-size: 11px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 10px; }
+.score { font-variant-numeric: tabular-nums; font-size: 15px; flex: 1 1 auto; min-width: 0; }
+.score b { font-family: var(--f-display); font-size: 18px; }
+.score .ok { color: var(--good); font-weight: 700; }
+.track { flex-basis: 100%; height: 5px; background: var(--sunk); border-radius: 3px; overflow: hidden; order: 3; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+button { font: inherit; }
+.tbtn { font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toc { padding-block: 18px 6px; }
+.toc h2 { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.toc a .n { font-family: var(--f-mono); color: var(--accent); font-size: 12px; }
+.toc a .st { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+
+/* lab */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; }
+.lab h2 { font-family: var(--f-display); font-size: 22px; margin: 4px 0 8px; }
+.lab ul { margin: 0 0 10px; padding-left: 1.15em; max-width: 66ch; }
+
+/* topics */
+section.topic { padding-block: 34px 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+.topic-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.topic-head .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+h2.t { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.part { margin-top: 26px; }
+.part > .kick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.part > .kick::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.problem p { font-size: 18px; }
+.model { padding-left: 1.15em; margin: 0; max-width: 66ch; }
+.model li { margin: 0 0 10px; }
+.model li::marker { color: var(--accent); }
+
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre .c { color: var(--muted); }
+.codebox { position: relative; }
+.copy { position: absolute; top: 6px; right: 6px; font-size: 12px; font-family: var(--f-mono); background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.st-title { font-family: var(--f-mono); font-size: 13px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.st-cap { min-height: 3.2em; margin: 0 0 12px; max-width: 66ch; }
+.st-blocks { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.blk { min-width: 0; max-width: 100%; }
+.blk-lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+table.d { border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.d th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; white-space: nowrap; }
+table.d td { padding: 4px 10px 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.d td:first-child { padding-left: 6px; }
+tr.hl td { background: var(--accent-soft); }
+tr.ok td { background: var(--good-soft); color: var(--good); font-weight: 600; }
+tr.no td { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.wait td { background: var(--sunk); font-style: italic; }
+tr.dim td { opacity: .35; }
+.tree { display: grid; gap: 10px; }
+.tlev { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlev .lvl { font-family: var(--f-mono); font-size: 10px; color: var(--muted); width: 46px; flex: none; padding-top: 5px; text-transform: uppercase; }
+.node { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.node.hl { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+.st-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.st-nav button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.st-nav button.next { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.st-nav button:disabled { opacity: .4; cursor: default; }
+.st-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+
+/* try it */
+.tasks { display: grid; gap: 12px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.task-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.task .do { margin: 4px 0 6px; }
+.reveal { font-size: 14px; border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+.ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ans .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* quiz */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.q[data-status="right"] { border-color: var(--good); }
+.q[data-status="wrong"] { border-color: var(--bad); }
+.q-num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.q-text { margin: 4px 0 10px; font-weight: 700; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 600; flex: none; padding-top: 1px; }
+.opt .v { min-width: 0; overflow-wrap: anywhere; }
+.opt.mono .v { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; }
+.opt:disabled { cursor: default; }
+.opt.is-right { background: var(--good-soft); border-color: var(--good); }
+.opt.is-right .k { color: var(--good); }
+.opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.is-wrong .k { color: var(--bad); }
+.opt.dim { opacity: .6; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); max-width: 66ch; }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
+.reset { font-size: 14px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.reset.arm { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); padding-block: 30px; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">Interview prep · Computer networking</div>
+  <h1>Networking Interview Workbook</h1>
+  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem the network is solving, shows what happens on the wire, lets you step through it, and gives you things to try on your own computer. The goal is to understand, so you can reason through questions you've never seen.</p>
+  <ol class="path">
+    <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Try it on your computer</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
+  </ol>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score" id="score">0 answered</div>
+    <button class="tbtn" id="missed" aria-pressed="false" type="button">Show only my mistakes</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="lab"></div>
+  <nav class="toc" aria-label="Topics">
+    <h2>Topics, in learning order</h2>
+    <ol id="toc"></ol>
+  </nav>
+  <div id="topics"></div>
+  <p class="empty" id="empty" hidden>No mistakes yet. Turn the filter off to keep going.</p>
+  <footer>
+    <p>Your quiz answers stay saved in this browser only.</p>
+    <button class="reset" id="reset" type="button">Reset all answers</button>
+  </footer>
+</main>
+
+<script>
+function T(label, cols, rows, m) { return Object.assign({ t: "table", label, cols, rows }, m || {}); }
+function TREE(label, levels, hl, names) { return { t: "tree", label, levels, hl: hl || [], names }; }
+const PAGE_ID = "net-v1";
+const TRY_LABEL = "Try it on your computer";
+const LAB = {
+  title: "What you need",
+  text: [
+    "No setup. The tasks use tools already on Windows: **PowerShell** or **Command Prompt**, your browser's **DevTools** (press F12, then the **Network** tab), and the `InterviewLab` C# console project.",
+    "Some tasks build a tiny web app with `dotnet new web`. Those say so."
+  ],
+  tips: [
+    "On Windows, type `curl.exe` (not `curl`) in PowerShell. Plain `curl` in Windows PowerShell is an alias for a different command.",
+    "In DevTools → Network, right-click any column header to add columns like **Protocol** and **Remote Address**."
+  ]
+};
+
+const SECTIONS = [
+/* ───────── 1 ───────── */
+{
+  id: "layers", title: "Layers and encapsulation",
+  problem: [
+    "Sending a web page across the world involves cables, Wi-Fi, routers and apps that know nothing about each other.",
+    "**Layers** let each part do one job and trust the layer below. Interviewers use the layer model to check that you can place any problem (DNS? TCP? TLS? a router?) in the right spot."
+  ],
+  predict: {
+    q: "Your laptop sends an HTTP request through 5 routers to a server. Which routers read the HTTP headers?",
+    opts: ["None. Routers only look at the IP header; HTTP is read only by the two ends (or by proxies)", "All of them", "Only the first one", "Only the last one"], a: 0,
+    why: "Routers work at the IP layer. To them, everything inside the IP packet is just payload."
+  },
+  model: [
+    "The **TCP/IP model** (what the internet actually uses) has four layers. **Link**: get a frame to the next device on the same network (Ethernet, Wi-Fi, MAC addresses). **Internet**: get a packet across networks to the right machine (IP addresses, routing). **Transport**: get data to the right **program** on that machine (ports), reliably for TCP. **Application**: what the data means (HTTP, DNS, SMTP).",
+    "The **OSI model** (often taught) has 7 layers: Physical, Data link, Network, Transport, Session, Presentation, Application. The numbers matter in conversation: **L2** = MAC/switches, **L3** = IP/routers, **L4** = TCP/UDP/ports, **L7** = HTTP. \"An L4 vs L7 load balancer\" uses these numbers.",
+    "**Encapsulation**: each layer wraps the data from the layer above with its own header. HTTP text → inside a TCP segment (ports, sequence numbers) → inside an IP packet (source and destination IP) → inside an Ethernet frame (MAC addresses). The receiver unwraps in reverse.",
+    "**Hop by hop vs end to end**: MAC addresses change at **every hop**, because each link is a separate local network. IP addresses stay the same **end to end** (except where NAT rewrites them, topic 2). TCP and HTTP are only interpreted at the two ends.",
+    "**MTU**: an Ethernet frame carries about **1,500 bytes**. A 100 KB response is split into roughly 70 packets."
+  ],
+  steps: {
+    title: "Wrapping \"GET /\" for the trip",
+    frames: [
+      { cap: "**Application**: the browser produces HTTP text.",
+        blocks: [T("Packet so far", ["Layer", "Header"], [["HTTP", "GET / HTTP/1.1, Host: example.com"]], { hl: [0] })] },
+      { cap: "**Transport**: TCP adds ports (which program) and a sequence number (for ordering and reliability).",
+        blocks: [T("Packet so far", ["Layer", "Header"], [["TCP", "src port 52814 → dst port 443, seq 1001"], ["HTTP", "GET / HTTP/1.1, Host: example.com"]], { hl: [0] })] },
+      { cap: "**Internet**: IP adds source and destination addresses (which machine).",
+        blocks: [T("Packet so far", ["Layer", "Header"], [["IP", "192.168.1.10 → 93.184.215.14"], ["TCP", "52814 → 443, seq 1001"], ["HTTP", "GET / …"]], { hl: [0] })] },
+      { cap: "**Link**: Ethernet/Wi-Fi adds MAC addresses for just the **next hop**: from your laptop to your home router.",
+        blocks: [T("Packet so far", ["Layer", "Header"], [["Ethernet", "laptop MAC → home router MAC"], ["IP", "192.168.1.10 → 93.184.215.14"], ["TCP", "52814 → 443"], ["HTTP", "GET / …"]], { hl: [0] })] },
+      { cap: "At each **router**: remove the Ethernet header, read only the destination IP, pick the next hop, add a **new** Ethernet header. TCP and HTTP are never opened.",
+        blocks: [T("At a router", ["Layer", "What happens"], [["Ethernet", "replaced (new MACs for the next link)"], ["IP", "read to choose the route; TTL − 1"], ["TCP", "not looked at"], ["HTTP", "not looked at"]], { hl: [0, 1], dim: [2, 3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Run `ipconfig /all` and find: your IPv4 address, your MAC address (\"Physical Address\"), your **default gateway**, and your **DNS servers**.",
+      ans: ["IPv4 is your L3 address on this network. The MAC is your network card's L2 address. The default gateway is the router that gets every packet not meant for your local network. DNS servers are where name lookups go (topic 3)."] },
+    { do: "Run `arp -a`. Find your gateway's IP in the list.",
+      ans: ["This is your machine's table of IP → MAC for **neighbors on your local network**. To send any internet packet, your laptop puts the gateway's MAC in the Ethernet header, even though the IP header says the far-away server."] },
+    { do: "Run `tracert example.com`. Count the hops.",
+      ans: ["Each line is a router on the path. tracert finds them by sending packets with TTL 1, 2, 3…: each router lowers TTL by 1 and reports back when it hits 0.",
+            "Lines with `*` are routers that don't answer these probes. That's normal and doesn't mean the path is broken."] }
+  ],
+  say: "Networking is layered: link for the next hop using MAC addresses, IP for machine-to-machine routing, TCP or UDP for process-to-process delivery via ports, and the application protocol on top. Each layer wraps the one above in its own header. Routers only look at the IP layer and rewrite the link header at every hop, while TCP and HTTP are handled only at the ends.",
+  qs: [
+    { q: "Which layer adds port numbers?",
+      opts: ["Transport (TCP/UDP), L4", "Internet (IP), L3", "Link (Ethernet), L2", "Application, L7"], a: 0,
+      why: "IP gets the packet to the machine; the port picks the program on that machine." },
+    { q: "As a packet travels from your laptop to a server, what changes at every hop?",
+      opts: ["The MAC addresses in the link-layer header", "The destination IP address", "The HTTP path", "The TCP port"], a: 0,
+      why: "Each hop is a different local link with different devices on it." },
+    { q: "An \"L7 load balancer\" can route by URL path. An \"L4\" one can't. Why?",
+      opts: ["L4 only sees IP and ports; L7 reads the HTTP request itself", "L4 is older", "L4 doesn't support TCP", "L7 is a type of router"], a: 0,
+      why: "More on this in topic 11." }
+  ]
+},
+/* ───────── 2 ───────── */
+{
+  id: "ip", title: "IP addresses, subnets and NAT",
+  problem: [
+    "Every device needs an address so packets can find it. But there aren't enough IPv4 addresses for every device, and networks need to be split into groups.",
+    "CIDR, private address ranges and NAT are how that works. They also explain why nobody on the internet can directly connect to your laptop."
+  ],
+  predict: {
+    q: "Your laptop's IP is 192.168.1.10. A website sees your request coming from which IP?",
+    opts: ["Your home router's public IP, because NAT rewrote the source address", "192.168.1.10", "The website's own IP", "A random IP for each request"], a: 0,
+    why: "192.168.x.x is a private address that can't travel on the internet. The router swaps in its public address."
+  },
+  model: [
+    "**IPv4** is 32 bits, written as 4 numbers from 0 to 255. That's about 4.3 billion addresses, which isn't enough for every device.",
+    "**CIDR**: `/24` means the first 24 bits are the network part, and the rest identify hosts. So `192.168.1.0/24` covers 192.168.1.0 to 192.168.1.255: 2^(32 − 24) = 2^8 = **256** addresses (254 usable; the first is the network address and the last is broadcast). The subnet mask `255.255.255.0` means the same as /24.",
+    "**Same subnet** → deliver directly on the local network (using MAC addresses). **Different subnet** → send to the **default gateway** (router).",
+    "**Private ranges**, never routed on the internet: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. Plus `127.0.0.1`, which is always \"this machine\".",
+    "**NAT**: the router replaces your private source IP and port with its **public** IP and a port of its choosing, remembers the pair, and reverses it for replies. Many devices share one public IP.",
+    "Because the router only has mappings for connections that started **inside**, an unsolicited packet from outside has nowhere to go. That's why servers need public IPs, port forwarding, or a load balancer in front.",
+    "**IPv6**: 128 bits, so every device can have a public address. NAT isn't needed, but firewalls still are.",
+    "**DHCP** gives you your IP, mask, gateway and DNS servers automatically when you join a network. **Cloud**: a VPC is split into subnets; public subnets have a route to the internet, private subnets (for databases) don't."
+  ],
+  steps: {
+    title: "NAT at your home router",
+    frames: [
+      { cap: "Your laptop sends a packet from its private address.",
+        blocks: [T("Packet", ["Step", "Source", "Destination"], [["1", "192.168.1.10:52814", "93.184.215.14:443"]], { hl: [0] }), T("Router NAT table", ["Public port", "Private address"], [["(empty)", ""]])] },
+      { cap: "The router rewrites the **source** to its public IP and a free port, 40001, and writes down the mapping.",
+        blocks: [T("Packet", ["Step", "Source", "Destination"], [["1", "192.168.1.10:52814", "93.184.215.14:443"], ["2", "203.0.113.5:40001", "93.184.215.14:443"]], { hl: [1] }), T("Router NAT table", ["Public port", "Private address"], [["40001", "192.168.1.10:52814"]], { hl: [0] })] },
+      { cap: "The server sees only 203.0.113.5:40001 and replies there.",
+        blocks: [T("Packet", ["Step", "Source", "Destination"], [["3", "93.184.215.14:443", "203.0.113.5:40001"]], { hl: [0] })] },
+      { cap: "The router looks up port 40001, rewrites the destination back to your laptop, and forwards the reply.",
+        blocks: [T("Packet", ["Step", "Source", "Destination"], [["3", "93.184.215.14:443", "203.0.113.5:40001"], ["4", "93.184.215.14:443", "192.168.1.10:52814"]], { ok: [1] }), T("Router NAT table", ["Public port", "Private address"], [["40001", "192.168.1.10:52814"]], { ok: [0] })] },
+      { cap: "Someone on the internet sends a packet to 203.0.113.5:40002. There's no mapping for 40002, so the router drops it. Your laptop is unreachable unless it started the conversation.",
+        blocks: [T("Packet", ["Step", "Source", "Destination"], [["5", "198.51.100.9:1234", "203.0.113.5:40002"]], { no: [0] }), T("Router NAT table", ["Public port", "Private address"], [["40001", "192.168.1.10:52814"]])] }
+    ]
+  },
+  tryit: [
+    { do: "From `ipconfig`, read your IPv4 address and subnet mask. Write the network in CIDR form and work out how many addresses it has.",
+      ans: ["A home network is usually mask `255.255.255.0` = /24. Number of addresses = 2^(32 − 24) = 2^8 = 256, of which 254 are usable for devices.",
+            "So with IP 192.168.1.10 and mask 255.255.255.0, the network is 192.168.1.0/24."] },
+    { do: "Find your **public** IP and compare it with your laptop's IP.",
+      code: `curl.exe ifconfig.me`,
+      ans: ["A completely different address. That's your router's (or your ISP's) public IP. Everyone in your house shows up on the internet as this one address. That's NAT."] },
+    { do: "Work it out on paper: how many addresses are in `10.0.0.0/20`, and what's the last one?",
+      ans: ["Host bits = 32 − 20 = 12. Addresses = 2^12 = **4,096**.",
+            "4,096 addresses ÷ 256 per third-octet step = 16 steps, so the range is 10.0.0.0 to **10.0.15.255**."] }
+  ],
+  say: "An IPv4 address is 32 bits; CIDR like /24 says how many bits are the network part, so a /24 has 256 addresses. Traffic within a subnet goes directly; everything else goes to the default gateway. Private ranges like 10/8 and 192.168/16 aren't routable, so NAT rewrites the source to a public IP and port and maps replies back. That's also why inbound connections to a NATed device fail without port forwarding or a load balancer.",
+  qs: [
+    { q: "How many addresses are in a /26?",
+      opts: ["64", "26", "256", "32"], a: 0,
+      why: "Host bits = 32 − 26 = 6. Addresses = 2^6 = 64." },
+    { q: "Which of these is a private address?",
+      opts: ["172.20.5.4", "8.8.8.8", "93.184.215.14", "1.1.1.1"], a: 0,
+      why: "172.16.0.0/12 covers 172.16.0.0 to 172.31.255.255." },
+    { q: "Why can't a friend on the internet open a connection to a web server running on your laptop at home?",
+      opts: ["Your router's NAT has no mapping for unsolicited inbound traffic, so it drops it", "Laptops can't run web servers", "HTTP needs a domain name", "Your MAC address is private"], a: 0,
+      why: "Port forwarding creates a permanent mapping. Tunnels (like ngrok) work by having your laptop start an outbound connection." }
+  ]
+},
+/* ───────── 3 ───────── */
+{
+  id: "dns", title: "DNS",
+  problem: [
+    "People use names (github.com). Networks use IP addresses. **DNS** is the distributed phone book that translates them.",
+    "It's on the path of almost every request, so when DNS is slow or wrong, everything looks broken."
+  ],
+  predict: {
+    q: "You point your domain's A record to a new server IP. Some users still reach the **old** server for hours. Why?",
+    opts: ["Resolvers and clients cached the old answer until its TTL runs out", "By law, DNS changes take exactly 48 hours", "Browsers never update DNS", "The old server is copying traffic"], a: 0,
+    why: "Every DNS answer comes with a TTL saying how long it may be cached. Until it expires, caches keep giving out the old IP."
+  },
+  model: [
+    "Record types: **A** (name → IPv4), **AAAA** (name → IPv6), **CNAME** (this name is an alias of another name), **MX** (mail servers for the domain), **TXT** (text, used for verification and email security), **NS** (which servers are in charge of this domain).",
+    "Lookup path: browser cache → OS cache (and the **hosts** file) → **recursive resolver** (your ISP's, or 8.8.8.8, 1.1.1.1). If the resolver doesn't have it cached: **root** servers → **TLD** servers (`.com`) → the domain's **authoritative** servers → answer.",
+    "The **recursive resolver** does the legwork. Root and TLD servers don't know the answer; they only say \"ask them next\".",
+    "**TTL**: how many seconds an answer may be cached. Low TTL = changes spread fast, but more lookups. Before a migration, lower the TTL a day ahead so the switch is quick.",
+    "DNS mostly uses **UDP port 53**: one small question, one small answer, no handshake. It uses TCP for large answers. DNS over HTTPS (DoH) hides lookups from the local network.",
+    "**DNS load balancing**: return different IPs to different users (round-robin, nearest data center). CDNs work this way.",
+    "Failure modes: **NXDOMAIN** (the name doesn't exist), SERVFAIL, a slow resolver adding latency to every first request. In .NET, long-lived pooled connections won't notice DNS changes; set `PooledConnectionLifetime` on the HTTP handler."
+  ],
+  steps: {
+    title: "Looking up www.example.com with an empty cache",
+    frames: [
+      { cap: "The browser cache, OS cache and hosts file don't have it. The OS asks its configured resolver, 1.1.1.1.",
+        blocks: [T("Lookup", ["Asked", "Answer"], [["Browser / OS cache", "miss"], ["Resolver 1.1.1.1", "not cached, I'll find out"]], { no: [0], hl: [1] })] },
+      { cap: "The resolver asks a **root** server. The root doesn't know example.com, but it knows who runs `.com`.",
+        blocks: [T("Lookup", ["Asked", "Answer"], [["Browser / OS cache", "miss"], ["Resolver 1.1.1.1", "not cached, I'll find out"], ["Root server", "ask the .com servers"]], { hl: [2] })] },
+      { cap: "The resolver asks a **.com TLD** server. It knows which servers are authoritative for example.com.",
+        blocks: [T("Lookup", ["Asked", "Answer"], [["Browser / OS cache", "miss"], ["Resolver 1.1.1.1", "not cached, I'll find out"], ["Root server", "ask the .com servers"], [".com TLD server", "ask ns1.example-dns.com"]], { hl: [3] })] },
+      { cap: "The resolver asks the **authoritative** server. This one actually has the record: `www.example.com A 93.184.215.14`, TTL 300 seconds.",
+        blocks: [T("Lookup", ["Asked", "Answer"], [["Browser / OS cache", "miss"], ["Resolver 1.1.1.1", "not cached, I'll find out"], ["Root server", "ask the .com servers"], [".com TLD server", "ask ns1.example-dns.com"], ["Authoritative", "93.184.215.14, TTL 300"]], { ok: [4] })] },
+      { cap: "The resolver caches the answer for 300 s and returns it. The OS and browser cache it too. The next lookup for 5 minutes skips all of this.",
+        blocks: [T("Next lookup (within 300 s)", ["Asked", "Answer"], [["Browser / OS cache", "hit: 93.184.215.14"]], { ok: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "Look up a few names and record types.",
+      code: `nslookup example.com
+nslookup -type=mx gmail.com
+Resolve-DnsName www.github.com`,
+      ans: ["`nslookup` shows which resolver answered (\"Server:\") and the address.",
+            "The MX lookup lists Gmail's mail servers with priorities.",
+            "`Resolve-DnsName www.github.com` shows a **CNAME** first (www.github.com is an alias of github.com), then the A record of the real name."] },
+    { do: "Look at your OS's DNS cache, then clear it.",
+      code: `ipconfig /displaydns | more
+ipconfig /flushdns`,
+      ans: ["You'll see names you visited recently, each with a \"Time To Live\" counting down. After flushing, the next visit to each name needs a fresh lookup."] },
+    { do: "The hosts file beats DNS. Open Notepad **as Administrator**, edit `C:\\Windows\\System32\\drivers\\etc\\hosts`, add the line below, then run `ping mytest.local`. Remove the line when done.",
+      code: `127.0.0.1   mytest.local`,
+      ans: ["`ping` resolves mytest.local to 127.0.0.1 without asking any DNS server. The OS checks the hosts file first. (This is also how some malware redirects sites, and how developers fake domains locally.)"] }
+  ],
+  say: "DNS resolves names through caches first: browser, OS, then a recursive resolver, which, on a miss, walks from the root to the TLD to the domain's authoritative servers. Every answer has a TTL, so changes spread only as caches expire, which is why I lower TTLs before a migration. DNS mostly runs over UDP 53, and it's also used for load balancing and CDN routing.",
+  qs: [
+    { q: "What is a CNAME record?",
+      opts: ["An alias: this name points to another name, which is then looked up", "A mail server record", "A reverse lookup", "An IPv6 address"], a: 0,
+      why: "Common for pointing www.yoursite.com at a hosting provider's name." },
+    { q: "You'll move your site to a new IP tomorrow. What should you do today?",
+      opts: ["Lower the record's TTL, so caches expire quickly after the switch", "Raise the TTL", "Delete the record", "Nothing"], a: 0,
+      why: "Caches keep the old TTL until it expires, so lower it at least one old-TTL period before the move." },
+    { q: "Why does DNS mostly use UDP?",
+      opts: ["A lookup is one small question and one small answer; a TCP handshake would add a full round trip", "TCP can't carry text", "UDP is encrypted", "Routers block TCP"], a: 0,
+      why: "It falls back to TCP when an answer is too large." }
+  ]
+},
+/* ───────── 4 ───────── */
+{
+  id: "tcp", title: "TCP connections",
+  problem: [
+    "IP delivers packets on a best-effort basis: they can be lost, duplicated, or arrive out of order.",
+    "**TCP** builds a reliable, ordered stream of bytes on top of that. Its handshake, acknowledgements and teardown explain connection delay, retransmits, and TIME_WAIT."
+  ],
+  predict: {
+    q: "Client in Dhaka, server in Frankfurt, round trip time (RTT) 150 ms. On a **new** TCP connection, how long until the first byte of the request can be sent?",
+    opts: ["About 150 ms: one round trip for the handshake", "0 ms", "About 450 ms", "About 1 second"], a: 0,
+    why: "SYN goes out (75 ms), SYN-ACK comes back (75 ms), and the client can send its data along with the final ACK. HTTPS adds TLS on top (topic 9)."
+  },
+  model: [
+    "**Three-way handshake**: **SYN** (client picks a starting sequence number) → **SYN-ACK** (server picks its own and acknowledges the client's) → **ACK**. Costs **one round trip** before data can flow.",
+    "**Sequence numbers** count every byte sent. The receiver sends **ACKs** meaning \"I have everything up to byte N\". If data goes missing, the sender notices (no ACK in time, or repeated ACKs for the same byte) and **retransmits**.",
+    "**Ordering**: the receiver holds out-of-order data and gives bytes to the app only in order. So one lost packet delays everything behind it: **head-of-line blocking**.",
+    "**Flow control**: the receiver advertises a **window** (how much buffer space it has), so a fast sender can't overwhelm a slow receiver.",
+    "**Congestion control**: a new connection starts sending slowly (**slow start**) and speeds up until packet loss signals congestion, then backs off. So new connections are slow at first: another reason to **reuse connections**.",
+    "**Teardown**: each side sends **FIN** and gets an ACK (4 messages in total). The side that closes **first** waits in **TIME_WAIT** for a while (often 1–4 minutes), so stray late packets can't be mistaken for part of a new connection on the same ports.",
+    "**RST** (reset): an abrupt end, for example connecting to a closed port, or the other side crashing. You see it as \"connection reset by peer\" or \"connection refused\"."
+  ],
+  steps: {
+    title: "Open, send, lose a packet, close",
+    frames: [
+      { cap: "**SYN**: the client says hello with its starting sequence number, 100.",
+        blocks: [T("Conversation", ["#", "Client", "", "Server"], [["1", "SYN seq=100", "→", ""]], { hl: [0] })] },
+      { cap: "**SYN-ACK**: the server answers with its own number, 300, and \"I expect your byte 101 next\".",
+        blocks: [T("Conversation", ["#", "Client", "", "Server"], [["1", "SYN seq=100", "→", ""], ["2", "", "←", "SYN-ACK seq=300 ack=101"]], { hl: [1] })] },
+      { cap: "**ACK + data**: the client confirms and sends the first 500 bytes of its request (bytes 101–600). The connection cost one round trip.",
+        blocks: [T("Conversation", ["#", "Client", "", "Server"], [["1", "SYN seq=100", "→", ""], ["2", "", "←", "SYN-ACK seq=300 ack=101"], ["3", "ACK + bytes 101–600", "→", ""], ["4", "", "←", "ack=601"]], { ok: [2, 3] })] },
+      { cap: "The client sends bytes 601–1100 and 1101–1600. The first of those packets is **lost**. The server gets 1101–1600 but can't pass it to the app yet, so it keeps saying \"ack=601, I'm still missing 601\".",
+        blocks: [T("Conversation", ["#", "Client", "", "Server"], [["5", "bytes 601–1100", "→ lost", ""], ["6", "bytes 1101–1600", "→", "buffered, can't deliver"], ["7", "", "←", "ack=601 (again)"]], { no: [0], wait: [1] })] },
+      { cap: "The client sees the repeated ACK and **retransmits** 601–1100. Now the server has everything up to 1600, delivers it all to the app in order, and acks 1601.",
+        blocks: [T("Conversation", ["#", "Client", "", "Server"], [["8", "bytes 601–1100 (retransmit)", "→", ""], ["9", "", "←", "ack=1601"]], { ok: [0, 1] })] },
+      { cap: "**Close**: client FIN → server ACK; server FIN → client ACK. The client closed first, so it waits in **TIME_WAIT** before that port pair can be reused.",
+        blocks: [T("Conversation", ["#", "Client", "", "Server"], [["10", "FIN", "→", ""], ["11", "", "←", "ACK"], ["12", "", "←", "FIN"], ["13", "ACK, then TIME_WAIT", "→", "closed"]], { hl: [3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Test a TCP connection to an open port, then to a closed one.",
+      code: `Test-NetConnection example.com -Port 443
+Test-NetConnection example.com -Port 81`,
+      ans: ["Port 443: `TcpTestSucceeded : True`. The three-way handshake completed.",
+            "Port 81: `False`, after a delay. No SYN-ACK came back (a firewall silently dropped the SYN). A **closed** port on a reachable machine would answer with RST, which fails immediately instead."] },
+    { do: "Measure how long a TCP connect takes to a distant server, and compare with ping.",
+      code: `using System.Diagnostics;
+using System.Net.Sockets;
+
+for (int i = 0; i < 5; i++)
+{
+    using var c = new TcpClient();
+    var sw = Stopwatch.StartNew();
+    await c.ConnectAsync("example.com", 443);
+    Console.WriteLine($"connect: {sw.ElapsedMilliseconds} ms");
+}`,
+      look: "Then run `ping example.com` and compare.",
+      ans: ["The first connect may be a bit longer (it includes a DNS lookup). After that, connect time ≈ the ping round-trip time. The handshake costs exactly one RTT."] },
+    { do: "Browse a few sites, then list connections in TIME_WAIT.",
+      code: `Get-NetTCPConnection -State TimeWait | Select-Object -First 15 LocalPort, RemoteAddress, RemotePort`,
+      ans: ["Connections your machine closed first are parked in TIME_WAIT for a while. Each holds a local port. Topic 6 shows how this can run you out of ports."] }
+  ],
+  say: "TCP starts with a three-way handshake that costs one round trip, then numbers every byte; the receiver acknowledges what it has and the sender retransmits what's missing, so data arrives complete and in order, though one loss can stall later data. Flow control protects the receiver and congestion control the network, starting slow. Closing uses FIN in both directions, and the side that closes first sits in TIME_WAIT. That's why reusing connections matters.",
+  qs: [
+    { q: "Why does reusing an existing TCP connection make requests faster?",
+      opts: ["You skip the handshake round trip, and the connection has already ramped up past slow start", "Old connections use a faster cable", "It disables TCP checks", "It doesn't"], a: 0,
+      why: "On a 150 ms RTT link, every new connection costs at least 150 ms before data moves, more with TLS." },
+    { q: "A connection attempt fails **instantly** with \"connection refused\". What happened?",
+      opts: ["The machine is reachable, but nothing listens on that port, so it replied with RST", "The server is overloaded", "DNS failed", "A firewall dropped the packet"], a: 0,
+      why: "A dropped SYN usually means a timeout after a delay, not an instant refusal." },
+    { q: "Which side ends up in TIME_WAIT?",
+      opts: ["The side that closes the connection first", "Always the server", "Always the client", "Neither"], a: 0,
+      why: "That's why servers that close lots of connections can pile up TIME_WAIT entries." }
+  ]
+},
+/* ───────── 5 ───────── */
+{
+  id: "udp", title: "TCP vs UDP",
+  problem: [
+    "TCP's reliability isn't free: a handshake, waiting for retransmits, and head-of-line blocking.",
+    "Some apps would rather **lose** a packet than **wait** for it. Choosing the transport is a trade-off between reliability and delay."
+  ],
+  predict: {
+    q: "A video call sent over TCP loses one audio packet. What does the user experience?",
+    opts: ["A freeze: everything after the lost packet waits until it's retransmitted", "A tiny skip, then normal audio", "The call drops", "Nothing noticeable"], a: 0,
+    why: "TCP must deliver bytes in order, so later audio sits in a buffer until the missing piece arrives. By then it's too late to be useful."
+  },
+  model: [
+    "**UDP** is just ports and a checksum on top of IP. No connection, no handshake, no ordering, no retransmits, no congestion control. Each datagram stands alone and may be lost.",
+    "Use UDP when **late data is useless** (voice, video, game positions), when requests are tiny (DNS), or when you build your own reliability on top (QUIC).",
+    "Use TCP when **every byte must arrive in order**: web pages, APIs, file transfers, database connections.",
+    "**Head-of-line blocking**: in TCP, one lost packet holds back all data behind it, even unrelated requests sharing that connection.",
+    "**QUIC** (used by HTTP/3) runs over UDP and adds reliability **per stream**, so a loss only blocks its own stream. It also combines the transport and TLS handshakes to save round trips.",
+    "UDP has no built-in congestion control, so apps must be careful not to flood the network. UDP services (DNS, NTP) have been abused for amplification attacks: a small spoofed request triggers a big reply to a victim."
+  ],
+  steps: {
+    title: "Five packets sent, packet 3 lost",
+    frames: [
+      { cap: "The sender sends packets 1 to 5. Packet 3 is lost on the way.",
+        blocks: [T("On the wire", ["Packet", "Arrived?"], [["1", "yes"], ["2", "yes"], ["3", "lost"], ["4", "yes"], ["5", "yes"]], { no: [2] })] },
+      { cap: "**TCP**: the app gets 1 and 2. Packets 4 and 5 are here, but held back. The app waits.",
+        blocks: [T("TCP receiver", ["Packet", "Given to the app?"], [["1", "yes"], ["2", "yes"], ["3", "missing"], ["4", "held back"], ["5", "held back"]], { ok: [0, 1], no: [2], wait: [3, 4] })] },
+      { cap: "**TCP**: packet 3 is retransmitted and arrives one round trip later. Now 3, 4 and 5 are delivered together. Correct, but late.",
+        blocks: [T("TCP receiver", ["Packet", "Given to the app?"], [["1", "yes"], ["2", "yes"], ["3", "yes (late)"], ["4", "yes (late)"], ["5", "yes (late)"]], { ok: [0, 1], hl: [2, 3, 4] })] },
+      { cap: "**UDP**: the app gets 1, 2, 4 and 5 immediately. Packet 3 never comes. A video app hides the gap; a game uses the next position update.",
+        blocks: [T("UDP receiver", ["Packet", "Given to the app?"], [["1", "yes"], ["2", "yes"], ["3", "never"], ["4", "yes, immediately"], ["5", "yes, immediately"]], { ok: [0, 1, 3, 4], dim: [2] })] },
+      { cap: "**QUIC** (HTTP/3): two streams share one connection. A loss on stream A only delays stream A. Stream B keeps flowing. With HTTP/2 over TCP, both would wait.",
+        blocks: [T("QUIC streams", ["Stream", "Effect of a loss in stream A"], [["A: image.png", "waits for the retransmit"], ["B: app.js", "keeps flowing"]], { wait: [0], ok: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Send UDP datagrams on your own machine. Notice there's no connect step and no handshake.",
+      code: `using System.Net;
+using System.Net.Sockets;
+using System.Text;
+
+using var receiver = new UdpClient(6000);
+var listen = Task.Run(async () =>
+{
+    for (int i = 0; i < 5; i++)
+    {
+        var r = await receiver.ReceiveAsync();
+        Console.WriteLine($"got '{Encoding.UTF8.GetString(r.Buffer)}' from {r.RemoteEndPoint}");
+    }
+});
+
+using var sender = new UdpClient();
+for (int i = 1; i <= 5; i++)
+    await sender.SendAsync(Encoding.UTF8.GetBytes($"msg {i}"), new IPEndPoint(IPAddress.Loopback, 6000));
+await listen;`,
+      ans: ["Five separate messages arrive. Each `SendAsync` is one datagram. Nothing confirmed delivery. On localhost nothing gets lost, but over a real network some could vanish and the sender would never know."] },
+    { do: "In DevTools → Network, add the **Protocol** column. Load google.com or youtube.com.",
+      ans: ["Many requests show **h3**: HTTP/3 over QUIC, which means UDP. Others show h2 (HTTP/2 over TCP). Your browser is already choosing transports per site."] },
+    { do: "DNS normally uses UDP. Force TCP and compare.",
+      code: `Resolve-DnsName example.com
+Resolve-DnsName example.com -TcpOnly`,
+      ans: ["Same answer either way. The UDP lookup is one packet each way; the TCP one first needs a handshake. That's exactly why DNS prefers UDP."] }
+  ],
+  say: "TCP gives a reliable, ordered byte stream at the cost of a handshake, retransmission delays and head-of-line blocking. UDP is fire-and-forget datagrams with no ordering or retransmits, which suits real-time media, games and DNS where late data is useless. QUIC, the base of HTTP/3, builds per-stream reliability on UDP so one loss doesn't stall unrelated streams.",
+  qs: [
+    { q: "A multiplayer game sends each player's position 30 times a second. Which transport fits?",
+      opts: ["UDP: a lost update is replaced by the next one, so waiting for it is pointless", "TCP, because every update must arrive", "Email", "FTP"], a: 0,
+      why: "Retransmitting an old position would only add lag." },
+    { q: "Why does HTTP/3 run over UDP instead of TCP?",
+      opts: ["To avoid TCP's head-of-line blocking and handshake overhead, by building its own per-stream reliability", "Because UDP is encrypted", "Because TCP is being retired", "Because UDP is always more reliable"], a: 0,
+      why: "QUIC also lets connections survive a network change, such as switching from Wi-Fi to mobile data." },
+    { q: "What does UDP guarantee?",
+      opts: ["Only that a datagram that does arrive wasn't corrupted (checksum)", "Delivery", "Ordering", "No duplicates"], a: 0,
+      why: "Everything else is the app's job." }
+  ]
+},
+/* ───────── 6 ───────── */
+{
+  id: "ports", title: "Ports, sockets and connections",
+  problem: [
+    "One server IP handles thousands of connections at once, and your laptop talks to dozens of servers at once.",
+    "Ports and the **4-tuple** are how the OS tells all these conversations apart. Running out of ports is a real production outage."
+  ],
+  predict: {
+    q: "A server listens on port 443. How many clients can be connected to that one port at the same time?",
+    opts: ["Many thousands: each connection is identified by client IP, client port, server IP and server port together", "Only one", "65,535 in total", "One per client IP"], a: 0,
+    why: "The server port is shared. Each connection differs in its client side, so the full combination is unique."
+  },
+  model: [
+    "A **port** is a 16-bit number (0–65535) that identifies a socket on a machine. Well-known ones: 80 HTTP, 443 HTTPS, 53 DNS, 22 SSH, 1433 SQL Server, 5432 Postgres, 6379 Redis.",
+    "A **listening socket** is bound to an IP and port, and waits. Each time a client connects, `accept()` creates a **new** connected socket for that client. The listening socket keeps listening.",
+    "A connection is identified by its **4-tuple**: (source IP, source port, destination IP, destination port). If any one of the four differs, it's a different connection.",
+    "Your side of an outgoing connection gets an **ephemeral port** picked by the OS. On Windows the default range is 49152–65535: about 16,000 ports.",
+    "**Port exhaustion**: a client that opens many short-lived connections to the **same** server IP and port runs out of ephemeral ports, because each closed one sits in TIME_WAIT for minutes. The classic cause: `new HttpClient()` per request. Fix: reuse connections (keep-alive, pooling, `IHttpClientFactory`).",
+    "\"**Address already in use**\": another process already listens on that port.",
+    "Bind to **127.0.0.1** = only this machine can connect. Bind to **0.0.0.0** = any network interface. Inside a container you need 0.0.0.0, or nothing outside the container can reach you.",
+    "**Firewalls** allow or block traffic by IP, port and protocol."
+  ],
+  steps: {
+    title: "Many connections on one server port",
+    frames: [
+      { cap: "The server listens on 0.0.0.0:443. No connections yet.",
+        blocks: [T("Server connections", ["Client IP", "Client port", "Server IP", "Server port"], [["(listening)", "", "0.0.0.0", "443"]], { hl: [0] })] },
+      { cap: "Client A connects from its ephemeral port 50001. A new socket is created for this exact tuple.",
+        blocks: [T("Server connections", ["Client IP", "Client port", "Server IP", "Server port"], [["(listening)", "", "0.0.0.0", "443"], ["203.0.113.5", "50001", "198.51.100.1", "443"]], { ok: [1] })] },
+      { cap: "Client A opens a **second** connection, from port 50002. Only the client port differs, but that's enough: a separate connection.",
+        blocks: [T("Server connections", ["Client IP", "Client port", "Server IP", "Server port"], [["(listening)", "", "0.0.0.0", "443"], ["203.0.113.5", "50001", "198.51.100.1", "443"], ["203.0.113.5", "50002", "198.51.100.1", "443"]], { ok: [2] })] },
+      { cap: "Client B also happens to use port 50001. Its IP is different, so the tuple is unique. No conflict.",
+        blocks: [T("Server connections", ["Client IP", "Client port", "Server IP", "Server port"], [["(listening)", "", "0.0.0.0", "443"], ["203.0.113.5", "50001", "198.51.100.1", "443"], ["203.0.113.5", "50002", "198.51.100.1", "443"], ["192.0.2.77", "50001", "198.51.100.1", "443"]], { ok: [3] })] },
+      { cap: "Now client A makes a new connection for **every** request and closes it. Each closed one keeps its port in TIME_WAIT. After about 16,000 of them, there's no free port left for that server, and new connections fail.",
+        blocks: [T("Client A's ports to 198.51.100.1:443", ["Ports", "State"], [["50001 – 65534", "TIME_WAIT (still reserved)"], ["65535", "last one"], ["next connect", "fails: no free port"]], { wait: [0], no: [2] })] }
+    ]
+  },
+  tryit: [
+    { do: "List listening ports with their process IDs. Find the PID for port 1433 (SQL Server) and look it up in Task Manager → Details.",
+      code: `netstat -ano | findstr LISTENING`,
+      ans: ["Each line: local address:port, state, and PID. The PID on :1433 matches `sqlservr.exe`. This is how you answer \"what's using port 5000?\"."] },
+    { do: "See your established connections, grouped by remote address.",
+      code: `Get-NetTCPConnection -State Established |
+  Select-Object LocalPort, RemoteAddress, RemotePort, OwningProcess |
+  Sort-Object RemoteAddress`,
+      ans: ["Many connections to the same remote address and port (like 443), each with a **different local port**. Same idea as the step-through, seen from the client side."] },
+    { do: "Try to listen on the same port twice.",
+      code: `using System.Net;
+using System.Net.Sockets;
+
+var a = new TcpListener(IPAddress.Loopback, 5000);
+a.Start();
+var b = new TcpListener(IPAddress.Loopback, 5000);
+b.Start();`,
+      ans: ["`SocketException`: only one usage of each socket address is normally permitted. Two programs can't both own the same IP and port for listening."] },
+    { do: "The HttpClient anti-pattern. Make 100 requests with a new HttpClient each time and count TIME_WAIT connections. Then change it to one shared client and compare.",
+      code: `for (int i = 0; i < 100; i++)
+{
+    using var http = new HttpClient();
+    await http.GetAsync("https://example.com");
+}
+Console.WriteLine("done. Now run: Get-NetTCPConnection -State TimeWait | Measure-Object");`,
+      ans: ["New client each time: around 100 extra TIME_WAIT entries. Each request opened, and then closed, its own connection.",
+            "One shared client: just one connection reused for all 100 requests (keep-alive), and no pile of TIME_WAIT.",
+            "At thousands of requests per minute, the first version runs out of ephemeral ports."] }
+  ],
+  say: "A port identifies a socket on a machine; a connection is identified by the 4-tuple of client IP and port and server IP and port, so one listening port can serve thousands of clients. Clients use ephemeral ports, and short-lived connections leave ports in TIME_WAIT, which can exhaust them; that's why I reuse connections with IHttpClientFactory. In containers I bind to 0.0.0.0.",
+  qs: [
+    { q: "What is the classic fix for ephemeral port exhaustion in a .NET service calling an API?",
+      opts: ["Reuse connections with a shared HttpClient or IHttpClientFactory", "Create a new HttpClient per request", "Increase the timeout", "Use UDP"], a: 0,
+      why: "Pooled keep-alive connections mean far fewer opens and closes." },
+    { q: "Your API in a Docker container listens on 127.0.0.1:8080. Requests from outside the container fail. Why?",
+      opts: ["127.0.0.1 is only reachable from inside the container; bind to 0.0.0.0", "Port 8080 is reserved", "Docker blocks HTTP", "It needs HTTPS"], a: 0,
+      why: "Inside a container, \"localhost\" is the container itself, not the host." },
+    { q: "What uniquely identifies a TCP connection?",
+      opts: ["Source IP, source port, destination IP and destination port together", "The server port alone", "The client IP alone", "The MAC address"], a: 0,
+      why: "This is the 4-tuple (plus the protocol)." }
+  ]
+},
+/* ───────── 7 ───────── */
+{
+  id: "http", title: "HTTP requests, status codes and CORS",
+  problem: [
+    "HTTP is the language almost every API speaks.",
+    "Its methods and status codes carry meaning that caches, proxies, browsers and retry logic rely on. Getting them right matters beyond style: it decides what can safely be retried, cached, or read by a browser."
+  ],
+  predict: {
+    q: "A client times out waiting for `POST /payments` and automatically retries. What can go wrong?",
+    opts: ["The customer may be charged twice: POST isn't idempotent, so you need an idempotency key", "Nothing; HTTP prevents duplicates", "The server rejects every retry", "The retry turns into a GET"], a: 0,
+    why: "The first request may have succeeded on the server; only the response was lost. Retrying a non-idempotent request repeats its effect."
+  },
+  model: [
+    "A **request** has a method, path and version; **headers** (Host, Authorization, Content-Type, Accept, Cookie); and an optional body. A **response** has a status code, headers (Content-Type, Cache-Control, Set-Cookie, Location), and a body.",
+    "**Stateless**: each request carries everything needed (a token or cookie). Session data lives in a database or cache, not in server memory, so any server instance can handle any request. That's what makes load balancing easy.",
+    "Methods: **GET** (read), **POST** (create or trigger an action), **PUT** (replace the whole resource), **PATCH** (change part of it), **DELETE**.",
+    "**Safe** = no side effects (GET, HEAD). **Idempotent** = doing it twice has the same effect as doing it once (GET, PUT, DELETE; **not** POST). Clients and proxies may retry idempotent requests safely. For POST, send an `Idempotency-Key` header that the server remembers.",
+    "Status classes: **2xx** success (200, 201 Created with a Location header, 204 No Content). **3xx** redirect (301 permanent, 302/307 temporary, 304 Not Modified). **4xx** the client's fault (400, 401 not authenticated, 403 not allowed, 404, 409 conflict, 422 validation, 429 too many requests). **5xx** the server's fault (500, 502 bad gateway, 503 unavailable, 504 gateway timeout).",
+    "**502 vs 504**: both come from a proxy or load balancer. 502 = the backend gave a bad or no response (crashed, refused). 504 = the backend took too long.",
+    "**Cookies**: `HttpOnly` (JavaScript can't read it), `Secure` (only sent over HTTPS), `SameSite` (whether it's sent on cross-site requests).",
+    "**CORS**: by default, a browser blocks JavaScript on site A from **reading** responses from site B. Site B must allow it with an `Access-Control-Allow-Origin` header. For non-simple requests, the browser first sends an **OPTIONS** \"preflight\" to ask. CORS is enforced **only by browsers**: curl and Postman ignore it, so it is not server-side security."
+  ],
+  steps: {
+    title: "A payment retry, with and without an idempotency key",
+    frames: [
+      { cap: "The client sends the payment request.",
+        blocks: [{ t: "code", code: `POST /payments HTTP/1.1
+Host: api.shop.com
+Content-Type: application/json
+Authorization: Bearer eyJ...
+
+{"orderId": 42, "amount": 1500}` }] },
+      { cap: "The server charges the card and sends `201 Created`. The response is lost on the way back. The client only sees a timeout.",
+        blocks: [T("Timeline", ["Step", "Client", "Server"], [["1", "POST /payments", "charges 1,500 ✓"], ["2", "timeout…", "201 Created (lost)"]], { no: [1] })] },
+      { cap: "The client retries. The server has no way to know this is the same payment. It charges **again**.",
+        blocks: [T("Timeline", ["Step", "Client", "Server"], [["1", "POST /payments", "charges 1,500 ✓"], ["2", "timeout…", "201 Created (lost)"], ["3", "POST /payments (retry)", "charges 1,500 again ✗"]], { no: [2] })] },
+      { cap: "With `Idempotency-Key: 7f3a…` on both attempts: the server stores the key with the result of the first attempt. On the retry it finds the key and returns the **stored** result without charging again.",
+        blocks: [T("Timeline", ["Step", "Client", "Server"], [["1", "POST + key 7f3a", "charges, saves key 7f3a → result"], ["2", "timeout…", "(lost)"], ["3", "POST + key 7f3a (retry)", "key seen: returns saved 201, no charge"]], { ok: [2] })] },
+      { cap: "**CORS preflight**: JavaScript on shop.com calls api.other.com with a JSON body. The browser first asks with OPTIONS. Only if the API allows shop.com does the real request go out and the script get to read the response.",
+        blocks: [T("Browser", ["Step", "Request", "Response"], [["1", "OPTIONS /data, Origin: https://shop.com", "Access-Control-Allow-Origin: https://shop.com"], ["2", "POST /data", "200, readable by the script"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "See a raw request and response. Lines starting with `>` are what you sent; `<` is what came back.",
+      code: `curl.exe -v https://example.com -o NUL`,
+      ans: ["`> GET / HTTP/1.1` or similar, `> Host: example.com`, `> User-Agent: curl/…`, then `< HTTP/1.1 200 OK` and response headers like `Content-Type` and `Cache-Control`. (`-o NUL` throws away the body so the headers are easy to read.)"] },
+    { do: "Ask for specific status codes and a redirect. `-I` shows only the headers.",
+      code: `curl.exe -I https://httpbin.org/status/404
+curl.exe -I https://httpbin.org/status/503
+curl.exe -I http://github.com`,
+      ans: ["404 and 503 as asked.",
+            "`http://github.com` returns **301 Moved Permanently** with `Location: https://github.com/`. The site redirects every plain-HTTP request to HTTPS."] },
+    { do: "See CORS in action. Open https://example.com, press F12 → **Console**, and run these two lines one at a time.",
+      code: `fetch('https://httpbin.org/get').then(r => r.json()).then(console.log)
+fetch('https://www.google.com').then(r => r.text()).then(console.log)`,
+      ans: ["The first works: httpbin sends `Access-Control-Allow-Origin: *`, so the browser lets the script read it.",
+            "The second fails with a CORS error. The request may have even reached Google, but the browser refuses to give the response to a script from example.com. Run the same URL with curl and it works fine: only browsers enforce CORS."] }
+  ],
+  say: "HTTP is stateless request/response; each request carries its own auth, so any instance can serve it. GET, PUT and DELETE are idempotent and safe to retry; POST isn't, so for payments I use an idempotency key. I use status codes precisely, for example 401 vs 403, and 502 vs 504 from proxies. CORS is a browser rule that controls which origins' scripts may read a response; it isn't server-side protection.",
+  qs: [
+    { q: "Which method is idempotent?",
+      opts: ["PUT", "POST", "Both", "Neither"], a: 0,
+      why: "Putting the same full resource twice leaves the same final state. Posting twice usually creates two things." },
+    { q: "Your load balancer returns 504. What does that tell you?",
+      opts: ["The backend took too long to respond", "The client sent bad data", "The backend refused the connection", "The URL doesn't exist"], a: 0,
+      why: "502 would mean the backend sent an invalid response or none (crashed, refused)." },
+    { q: "Your API works in Postman but fails from your React app with a CORS error. Where's the fix?",
+      opts: ["On the API: return Access-Control-Allow-Origin for the React app's origin", "In Postman", "Switch to HTTP", "In the user's browser settings"], a: 0,
+      why: "In ASP.NET Core: `AddCors` with a policy listing the allowed origin, plus `UseCors`." }
+  ]
+},
+/* ───────── 8 ───────── */
+{
+  id: "httpver", title: "HTTP/1.1, HTTP/2 and HTTP/3",
+  problem: [
+    "HTTP has changed how it uses connections three times. Each version fixes the main bottleneck of the one before.",
+    "Knowing why explains old tricks (bundling files, sprite sheets) and why HTTP/3 moved to UDP."
+  ],
+  predict: {
+    q: "A page needs 60 small files. With HTTP/1.1 and the browser's limit of 6 connections per host, how do they load?",
+    opts: ["In batches: each connection carries one request at a time, so about 10 rounds", "All 60 at once on one connection", "Strictly one by one, 60 rounds", "Combined into one file automatically"], a: 0,
+    why: "60 files ÷ 6 connections = 10 rounds, each costing at least one round trip."
+  },
+  model: [
+    "**HTTP/1.0**: a new TCP connection for every request, so a handshake every time.",
+    "**HTTP/1.1**: **keep-alive** reuses connections. But each connection carries **one request at a time**: the next request waits for the previous response. Browsers work around it by opening about 6 connections per host. Developers worked around it with bundling, sprite sheets, and spreading files across several domains.",
+    "**HTTP/2**: **one** TCP connection carries many **streams** at once, split into binary frames and interleaved. Headers are compressed (HPACK). This fixes waiting at the HTTP level.",
+    "But HTTP/2 still sits on TCP: one lost packet stalls **every** stream on the connection (TCP head-of-line blocking, topic 5).",
+    "**HTTP/3**: runs on **QUIC** over UDP. Streams are independent at the transport level, so a loss only stalls its own stream. TLS 1.3 is built in, so a new connection needs about 1 round trip, and 0 when resuming. A connection can survive switching from Wi-Fi to mobile data.",
+    "**gRPC** requires HTTP/2. In practice: ASP.NET Core's Kestrel supports all three, and browsers only use HTTP/2 and HTTP/3 over HTTPS."
+  ],
+  steps: {
+    title: "Loading four files: A, B, C, D",
+    frames: [
+      { cap: "**HTTP/1.1, one connection**: send A, wait for A. Send B, wait for B. Four requests = four round trips.",
+        blocks: [T("HTTP/1.1, one connection", ["Round trip", "Request", "Response"], [["1", "A", "A"], ["2", "B", "B"], ["3", "C", "C"], ["4", "D", "D"]], { hl: [0, 1, 2, 3] })] },
+      { cap: "**HTTP/1.1, several connections**: the browser opens more connections (up to 6) to run requests side by side. That costs extra handshakes, and it's capped.",
+        blocks: [T("HTTP/1.1, 4 connections", ["Connection", "Round trip 1"], [["conn 1", "A"], ["conn 2", "B"], ["conn 3", "C"], ["conn 4", "D"]], { ok: [0, 1, 2, 3] })] },
+      { cap: "**HTTP/2**: one connection. All four requests go out at once as streams 1, 3, 5, 7. Responses come back interleaved, in small frames.",
+        blocks: [T("HTTP/2, one connection", ["Frames on the wire, in order"], [["A part 1 · B part 1 · C part 1 · D part 1"], ["A part 2 · C part 2 · B part 2 · D part 2"]], { ok: [0, 1] })] },
+      { cap: "**HTTP/2 with packet loss**: one TCP packet carrying part of A is lost. TCP holds back **everything** after it, including B, C and D, until it's retransmitted.",
+        blocks: [T("HTTP/2 after a loss", ["Stream", "State"], [["A", "waiting for retransmit"], ["B", "waiting (stuck behind A)"], ["C", "waiting (stuck behind A)"], ["D", "waiting (stuck behind A)"]], { no: [0], wait: [1, 2, 3] })] },
+      { cap: "**HTTP/3 with the same loss**: QUIC knows the lost packet belonged to stream A. Only A waits. B, C and D keep arriving.",
+        blocks: [T("HTTP/3 after a loss", ["Stream", "State"], [["A", "waiting for retransmit"], ["B", "delivered"], ["C", "delivered"], ["D", "delivered"]], { no: [0], ok: [1, 2, 3] })] }
+    ]
+  },
+  tryit: [
+    { do: "In DevTools → Network, show the **Protocol** column. Visit google.com, github.com and a small or old website.",
+      ans: ["You'll see `h3` (HTTP/3), `h2` (HTTP/2) and sometimes `http/1.1`. One page can mix them: different hosts support different versions."] },
+    { do: "Ask for HTTP/2 from C# and print which version you actually got.",
+      code: `using System.Net;
+
+using var http = new HttpClient();
+foreach (var url in new[] { "https://www.google.com", "https://example.com" })
+{
+    var req = new HttpRequestMessage(HttpMethod.Get, url)
+    {
+        Version = HttpVersion.Version20,
+        VersionPolicy = HttpVersionPolicy.RequestVersionOrLower
+    };
+    var res = await http.SendAsync(req);
+    Console.WriteLine($"{url}: HTTP/{res.Version}");
+}`,
+      ans: ["Each site answers with the highest version both sides support, usually 2.0. Servers and clients negotiate the version during the TLS handshake (a feature called ALPN)."] },
+    { do: "In DevTools → Network, hover over the **Waterfall** bar of one request on a busy page.",
+      ans: ["You'll see phases like **Queueing/Stalled** (waiting for a free connection), DNS lookup, Initial connection, SSL, **Waiting (TTFB)** and Content download. On HTTP/1.1 sites, many requests spend time Stalled, waiting for one of the 6 connections. That's exactly what HTTP/2 removed."] }
+  ],
+  say: "HTTP/1.1 added keep-alive but runs one request at a time per connection, so browsers open about six. HTTP/2 multiplexes many streams over one TCP connection with header compression, but a single lost packet still stalls all streams. HTTP/3 runs on QUIC over UDP, so streams are independent, TLS is built in, and setup takes fewer round trips.",
+  qs: [
+    { q: "What main problem did HTTP/2 fix?",
+      opts: ["Requests waiting in line on a connection; it multiplexes many requests over one connection", "Encryption", "DNS lookups", "Packet loss"], a: 0,
+      why: "It fixed waiting at the HTTP level. TCP-level head-of-line blocking remained." },
+    { q: "With HTTP/2, is bundling all JavaScript into one big file still essential?",
+      opts: ["Much less: many small requests are cheap on one multiplexed connection", "Yes, more than ever", "It's not allowed", "Only for images"], a: 0,
+      why: "Bundling still helps compression and build tooling, but it's no longer needed to work around connection limits." },
+    { q: "Which HTTP version runs over UDP?",
+      opts: ["HTTP/3", "HTTP/2", "HTTP/1.1", "All of them"], a: 0,
+      why: "Through QUIC." }
+  ]
+},
+/* ───────── 9 ───────── */
+{
+  id: "tls", title: "TLS and HTTPS",
+  problem: [
+    "On the internet, your packets pass through routers, Wi-Fi hotspots and ISPs you don't control.",
+    "TLS gives you three things: **nobody can read** the data (encryption), **nobody can change** it unnoticed (integrity), and you're **really talking to the right server** (authentication)."
+  ],
+  predict: {
+    q: "You visit https://bank.com on café Wi-Fi. What can someone on that Wi-Fi still see?",
+    opts: ["Which domain you're connecting to and roughly how much data moves, but not the URLs, headers or content", "Everything", "Nothing at all", "Only your passwords"], a: 0,
+    why: "The domain leaks through DNS and the TLS hello (SNI), and packet sizes are visible. Everything inside the HTTP request is encrypted."
+  },
+  model: [
+    "**Asymmetric** cryptography (a public and a private key) is slow. TLS uses it to **prove identity** and to **agree on keys**. **Symmetric** cryptography (AES, ChaCha20) is fast. TLS uses it for the actual data.",
+    "**TLS 1.3 handshake** (1 round trip): the client sends **ClientHello** (supported ciphers, its half of a key exchange, and **SNI**, the hostname). The server replies with **ServerHello** (its half), its **certificate**, a **signature** proving it owns the matching private key, and Finished. Both sides now compute the same session keys (ECDHE).",
+    "A **certificate** contains the server's public key, the domain names it's valid for, and an expiry date, all **signed by a Certificate Authority (CA)**.",
+    "The client checks: the signature chain leads to a **root CA** it already trusts, the domain matches, the certificate hasn't expired or been revoked, and the server's signature proves it has the private key.",
+    "**Man-in-the-middle** fails because the attacker can't produce a valid certificate for bank.com signed by a trusted CA.",
+    "**Forward secrecy**: session keys come from temporary (ephemeral) keys. Stealing the server's private key later can't decrypt traffic recorded earlier.",
+    "Total cost of a new HTTPS connection: TCP (1 RTT) + TLS 1.3 (1 RTT) = 2 round trips before the request. TLS 1.2 needs 2 RTTs for its handshake alone. Session resumption cuts it down.",
+    "**TLS termination**: often the load balancer decrypts and forwards plain HTTP (or re-encrypts) to the app. **HSTS** tells browsers \"always use HTTPS for this site\". **mTLS**: the client presents a certificate too, common between internal services."
+  ],
+  steps: {
+    title: "A TLS 1.3 handshake with bank.com",
+    frames: [
+      { cap: "The TCP connection is open. Now the TLS handshake starts.",
+        blocks: [T("Handshake", ["#", "Client", "", "Server"], [["0", "TCP connected", "", ""]])] },
+      { cap: "**ClientHello**: \"I support these TLS versions and ciphers. Here's my half of the key exchange. I want **bank.com**.\" Not encrypted yet, which is why the domain is visible.",
+        blocks: [T("Handshake", ["#", "Client", "", "Server"], [["0", "TCP connected", "", ""], ["1", "ClientHello: ciphers, key share, SNI=bank.com", "→", ""]], { hl: [1] })] },
+      { cap: "**ServerHello**: the server picks a cipher and sends its half of the key exchange. Both sides can now compute the same secret keys. Everything after this point is encrypted.",
+        blocks: [T("Handshake", ["#", "Client", "", "Server"], [["0", "TCP connected", "", ""], ["1", "ClientHello: ciphers, key share, SNI=bank.com", "→", ""], ["2", "", "←", "ServerHello: cipher, key share"]], { hl: [2] })] },
+      { cap: "Still in the same reply, encrypted: the **certificate** for bank.com, a **signature** made with bank.com's private key, and Finished.",
+        blocks: [T("Handshake", ["#", "Client", "", "Server"], [["2", "", "←", "ServerHello: cipher, key share"], ["3", "", "←", "Certificate, signature, Finished (encrypted)"]], { hl: [1] })] },
+      { cap: "The client verifies: the chain leads to a trusted root CA, the name matches bank.com, it isn't expired, and the signature checks out. Then it sends Finished **together with** the first HTTP request. The handshake took **one round trip**.",
+        blocks: [T("Client checks", ["Check", "Result"], [["Chain to a trusted root CA", "✓"], ["bank.com in the certificate's names", "✓"], ["Not expired or revoked", "✓"], ["Server proved it has the private key", "✓"]], { ok: [0, 1, 2, 3] })] },
+      { cap: "**Attacker in the middle**: it can intercept the connection, but it can't present a certificate for bank.com signed by a trusted CA, or sign with bank.com's private key. The browser shows a warning and stops.",
+        blocks: [T("Attacker's attempt", ["Check", "Result"], [["Chain to a trusted root CA", "✗ (self-made certificate)"], ["Signature with bank.com's key", "✗ (doesn't have it)"]], { no: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Click the padlock (or site info icon) next to the address bar on github.com and open the certificate. Find: who it's issued to, the list of names it covers, who issued it, and when it expires.",
+      ans: ["Issued to github.com, valid for a short list of names (in \"Subject Alternative Names\"), issued by an intermediate CA, which chains up to a root CA built into your OS or browser. Expiry is months away, not years: modern certificates are short-lived on purpose."] },
+    { do: "Visit these test sites and read the browser's error for each.",
+      code: `https://expired.badssl.com
+https://wrong.host.badssl.com
+https://self-signed.badssl.com`,
+      ans: ["Expired: the date check failed. Wrong host: the certificate is valid, but for a different name. Self-signed: the chain doesn't lead to a trusted root CA.",
+            "Each one fails a different step of the checks from the step-through."] },
+    { do: "Print a server's certificate details from C#.",
+      code: `using System.Security.Cryptography.X509Certificates;
+
+var handler = new HttpClientHandler
+{
+    ServerCertificateCustomValidationCallback = (msg, cert, chain, errors) =>
+    {
+        Console.WriteLine($"Subject: {cert!.Subject}");
+        Console.WriteLine($"Issuer:  {cert.Issuer}");
+        Console.WriteLine($"Expires: {cert.NotAfter}");
+        Console.WriteLine($"Errors:  {errors}");
+        return errors == System.Net.Security.SslPolicyErrors.None;   // never just "return true" in real code
+    }
+};
+using var http = new HttpClient(handler);
+await http.GetAsync("https://github.com");`,
+      ans: ["Subject `CN=github.com`, an issuer name, an expiry date, and `Errors: None`.",
+            "If you ever see code that returns `true` here unconditionally, it has turned off certificate checking and is open to man-in-the-middle attacks."] }
+  ],
+  say: "TLS uses asymmetric cryptography to authenticate the server and agree on keys, then fast symmetric encryption for data. In TLS 1.3 the client sends its key share and the hostname, the server answers with its key share, certificate and a signature, and it all takes one round trip. The client trusts the server because the certificate chains to a trusted CA, matches the domain, is valid, and the server proved it holds the private key. Ephemeral keys give forward secrecy.",
+  qs: [
+    { q: "Why does TLS use both asymmetric and symmetric cryptography?",
+      opts: ["Asymmetric is used to prove identity and agree on keys; symmetric is much faster for the bulk data", "Symmetric is more secure", "For backward compatibility only", "It doesn't"], a: 0,
+      why: "Encrypting every byte with public-key crypto would be far too slow." },
+    { q: "What does a Certificate Authority sign?",
+      opts: ["That a public key belongs to a specific domain name", "Every HTTP request", "The website's HTML", "The user's password"], a: 0,
+      why: "The CA vouches for \"this key is bank.com's\", after checking the requester controls the domain." },
+    { q: "What does forward secrecy protect against?",
+      opts: ["Someone who later steals the server's private key decrypting traffic they recorded earlier", "Expired certificates", "DNS spoofing", "Slow handshakes"], a: 0,
+      why: "Each session's keys come from temporary keys that are thrown away afterwards." }
+  ]
+},
+/* ───────── 10 ───────── */
+{
+  id: "url", title: "What happens when you type a URL",
+  problem: [
+    "The most famous networking interview question.",
+    "It's really a test of whether you can connect all the earlier topics into one story, in the right order, and go deeper wherever the interviewer asks."
+  ],
+  predict: {
+    q: "You press Enter on `https://shop.com/cart` (not visited before). What happens first on the network?",
+    opts: ["A DNS lookup for shop.com", "The TLS handshake", "The TCP handshake", "The server renders HTML"], a: 0,
+    why: "You can't open a TCP connection without knowing the IP address. TCP comes next, then TLS, then the HTTP request."
+  },
+  model: [
+    "**1. Parse the URL**: scheme `https` → port 443, host `shop.com`, path `/cart`. The browser checks its **HSTS** list (forces HTTPS) and its own **cache** (it might not need the network at all).",
+    "**2. DNS**: browser cache → OS cache → resolver → (root → TLD → authoritative) → IP address. (Topic 3.)",
+    "**3. TCP**: three-way handshake to IP:443, one round trip. Skipped if a connection is already open. With HTTP/3 it's QUIC instead. (Topics 4, 8.)",
+    "**4. TLS**: handshake and certificate check for shop.com, one round trip with TLS 1.3. (Topic 9.)",
+    "**5. HTTP request**: `GET /cart` with Host, cookies (your session), Accept-Encoding and so on. (Topic 7.)",
+    "**6. On the way to the app**: routers, maybe a **CDN** edge (may answer from cache), a **load balancer** (often ends TLS here and picks a server), a reverse proxy. (Topics 11, 13.)",
+    "**7. On the server**: middleware, authentication from the cookie, the controller, database or cache queries, building HTML or JSON.",
+    "**8. Response**: status, headers (Cache-Control, Set-Cookie), a compressed body.",
+    "**9. In the browser**: parse HTML, find CSS, JS and images, fetch them (reusing the connection, multiplexed with HTTP/2), build the page structure, lay it out, paint it. JavaScript runs and may call more APIs.",
+    "Rule of thumb: on a fresh connection, DNS + TCP + TLS cost about **3 round trips** before the server even sees the request."
+  ],
+  steps: {
+    title: "Where the time goes (example numbers, RTT = 50 ms)",
+    frames: [
+      { cap: "**DNS**: the resolver had it cached, so one quick lookup.",
+        blocks: [T("Timeline", ["Step", "Takes", "Total so far"], [["DNS lookup", "20 ms", "20 ms"]], { hl: [0] })] },
+      { cap: "**TCP handshake**: one round trip.",
+        blocks: [T("Timeline", ["Step", "Takes", "Total so far"], [["DNS lookup", "20 ms", "20 ms"], ["TCP handshake (1 RTT)", "50 ms", "70 ms"]], { hl: [1] })] },
+      { cap: "**TLS 1.3 handshake**: one more round trip.",
+        blocks: [T("Timeline", ["Step", "Takes", "Total so far"], [["DNS lookup", "20 ms", "20 ms"], ["TCP handshake (1 RTT)", "50 ms", "70 ms"], ["TLS handshake (1 RTT)", "50 ms", "120 ms"]], { hl: [2] })] },
+      { cap: "**Request travels + server works + first byte comes back**: half an RTT there, 100 ms of server work (database and so on), half an RTT back. This total is **TTFB** (time to first byte), measured from when the request is sent.",
+        blocks: [T("Timeline", ["Step", "Takes", "Total so far"], [["DNS lookup", "20 ms", "20 ms"], ["TCP handshake (1 RTT)", "50 ms", "70 ms"], ["TLS handshake (1 RTT)", "50 ms", "120 ms"], ["Request + server + first byte back (25 + 100 + 25)", "150 ms", "270 ms"]], { hl: [3] })] },
+      { cap: "**Download the rest of the HTML**: 30 ms. Total 300 ms for the HTML. Then the browser fetches CSS, JS and images, reusing the open connection, so no more DNS, TCP or TLS costs.",
+        blocks: [T("Timeline", ["Step", "Takes", "Total so far"], [["DNS lookup", "20 ms", "20 ms"], ["TCP handshake (1 RTT)", "50 ms", "70 ms"], ["TLS handshake (1 RTT)", "50 ms", "120 ms"], ["Request + server + first byte back", "150 ms", "270 ms"], ["Content download", "30 ms", "300 ms"]], { ok: [4] })] },
+      { cap: "**Second visit a minute later**: DNS cached, connection still open (or resumed). Only request + server + download remain: 180 ms instead of 300 ms, before counting the browser cache.",
+        blocks: [T("Second visit", ["Step", "Takes"], [["DNS", "0 ms (cached)"], ["TCP + TLS", "0 ms (reused)"], ["Request + server + download", "180 ms"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "In DevTools → Network, reload a site and click the **first** request (the HTML document). Open the **Timing** tab. Then reload again and compare.",
+      ans: ["First load: you'll see DNS Lookup, Initial connection, SSL, **Waiting for server response** (TTFB) and Content Download.",
+            "Second load: DNS, connection and SSL usually show 0 or disappear: the browser reused the cache and the open connection."] },
+    { do: "Get the same breakdown from the command line. (In Command Prompt or PowerShell.)",
+      code: `curl.exe -o NUL -s -w "dns %{time_namelookup}  tcp %{time_connect}  tls %{time_appconnect}  first byte %{time_starttransfer}  total %{time_total}\\n" https://example.com`,
+      ans: ["Each value is **cumulative seconds since the start**, not the duration of that step. Example: dns 0.02, tcp 0.07, tls 0.12, first byte 0.27, total 0.30.",
+            "So TCP took 0.07 − 0.02 = 0.05 s (one RTT), and TLS took 0.12 − 0.07 = 0.05 s (one more RTT)."] },
+    { do: "Practice the interview answer: say the whole story out loud in about 2 minutes, then tap below to compare.",
+      ans: ["URL parsed and caches/HSTS checked → DNS resolves the name → TCP handshake → TLS handshake and certificate check → HTTP request with cookies → through CDN / load balancer → server runs middleware, auth, app code and database → response with status, headers and body → browser parses HTML, fetches the other resources over the same connection, builds and paints the page, runs JavaScript.",
+            "Then offer to go deeper on any step. That's when the interviewer picks one (often DNS, TLS or the load balancer)."] }
+  ],
+  say: "The browser parses the URL and checks HSTS and its cache, resolves the name with DNS, opens a TCP connection, does the TLS handshake and verifies the certificate, then sends the HTTP request with cookies. It may pass through a CDN and a load balancer before the app server runs its middleware, auth, business logic and database calls. The response comes back, and the browser parses the HTML, fetches subresources over the same connection, renders, and runs scripts. On a cold connection, DNS, TCP and TLS cost about three round trips before the server sees anything.",
+  qs: [
+    { q: "What does TTFB (time to first byte) mostly measure?",
+      opts: ["Network delay to the server and back, plus how long the server took to start responding", "Only DNS time", "Only the download size", "How fast the browser renders"], a: 0,
+      why: "A high TTFB with a small RTT usually points at slow server-side work." },
+    { q: "Why is the second visit to a site usually faster even with the browser cache disabled?",
+      opts: ["DNS is cached and the TCP/TLS connection is reused, so those round trips disappear", "The server remembers you", "The internet is faster the second time", "It isn't"], a: 0,
+      why: "That's up to 3 round trips saved." },
+    { q: "Where is TLS commonly terminated in a production web setup?",
+      opts: ["At the load balancer or reverse proxy (or CDN edge)", "In the user's router", "At the DNS server", "At the database"], a: 0,
+      why: "It centralizes certificates and offloads crypto work from the app servers." }
+  ]
+},
+/* ───────── 11 ───────── */
+{
+  id: "lb", title: "Load balancers and reverse proxies",
+  problem: [
+    "One server can't handle all the traffic, and if it dies, the site dies with it.",
+    "A **load balancer** spreads requests across many servers and stops sending to dead ones. **Where** it works (L4 or L7) decides what it can see and do."
+  ],
+  predict: {
+    q: "After adding a second server behind a load balancer, users get logged out at random. Sessions are stored in each server's memory. Why?",
+    opts: ["Requests alternate between servers, and the second server doesn't have the session", "The load balancer deletes cookies", "HTTPS breaks sessions", "Two servers can't share one database"], a: 0,
+    why: "Whichever server the next request lands on must be able to find the session. Memory isn't shared between servers."
+  },
+  model: [
+    "A **forward proxy** acts for **clients** (a company proxy that all employees go through). A **reverse proxy** sits in front of **servers** and acts for them (nginx, YARP, Azure Front Door): it can end TLS, compress, cache and route.",
+    "**L4 load balancer**: sees only IP addresses and TCP/UDP ports. It forwards whole connections. Very fast, but it can't route by URL, and every request on one connection goes to the same backend.",
+    "**L7 load balancer**: understands HTTP. It sees URLs, headers and cookies, so it can send `/api/*` to one group of servers and `/images/*` to another, add headers, retry, and rate-limit.",
+    "Algorithms: **round robin** (take turns), **least connections**, **weighted** (bigger servers get more), **hash-based** (the same key always goes to the same server).",
+    "**Health checks**: the balancer calls something like `/health` regularly and stops sending to servers that fail. Good setups **drain** a server (let current requests finish) before removing it.",
+    "**Stateless servers**: keep sessions in a shared store (Redis) or a signed token (JWT, auth cookie), so any server can handle any request. **Sticky sessions** (always send a user to the same server) are a workaround: load gets uneven, and sessions are lost when that server dies.",
+    "**Client IP**: behind a proxy, the app sees the **proxy's** IP. The real one is in `X-Forwarded-For`. In ASP.NET Core, use the Forwarded Headers middleware and trust only your known proxies (anyone can fake that header).",
+    "The load balancer itself must not be a single point of failure: run it in pairs or use a managed cloud one."
+  ],
+  steps: {
+    title: "A load balancer in front of three servers",
+    frames: [
+      { cap: "Round robin: requests 1, 2, 3 go to A, B, C.",
+        blocks: [T("Routing", ["Request", "Sent to"], [["1", "A"], ["2", "B"], ["3", "C"]], { ok: [0, 1, 2] }), T("Health", ["Server", "Status"], [["A", "healthy"], ["B", "healthy"], ["C", "healthy"]])] },
+      { cap: "Server B fails its health check. The balancer takes it out of rotation. Requests 4 and 5 go to A and C. Users never notice.",
+        blocks: [T("Routing", ["Request", "Sent to"], [["4", "A"], ["5", "C"]], { ok: [0, 1] }), T("Health", ["Server", "Status"], [["A", "healthy"], ["B", "failing → removed"], ["C", "healthy"]], { no: [1] })] },
+      { cap: "Sessions in memory: the user logs in on A (session saved in A's memory). Their next request goes to C. C has never heard of them, so they're logged out.",
+        blocks: [T("Requests", ["Step", "Server", "Session found?"], [["Log in", "A", "created in A's memory"], ["Next page", "C", "no → logged out"]], { no: [1] })] },
+      { cap: "Fix: store sessions in Redis (or use a signed token). Any server can read them, so the user can land anywhere.",
+        blocks: [T("Requests", ["Step", "Server", "Session found?"], [["Log in", "A", "saved in Redis"], ["Next page", "C", "yes, read from Redis"]], { ok: [1] })] },
+      { cap: "An **L7** balancer can also route by path. An L4 one couldn't, because it never reads the URL.",
+        blocks: [T("L7 routing rules", ["Path", "Goes to"], [["/api/*", "API servers"], ["/images/*", "image storage / CDN"], ["everything else", "web servers"]], { hl: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Build a tiny backend. Create `dotnet new web -n Backend`, replace Program.cs with this, then start **two** copies in two terminals on different ports.",
+      code: `var app = WebApplication.Create(args);
+int hits = 0;
+app.MapGet("/", (HttpContext ctx) =>
+    $"Server {ctx.Request.Host} | hit {++hits} | X-Forwarded-For: {ctx.Request.Headers["X-Forwarded-For"]}");
+app.Run();
+
+// terminal 1:  dotnet run --urls http://localhost:5001
+// terminal 2:  dotnet run --urls http://localhost:5002`,
+      ans: ["Opening http://localhost:5001 and :5002 directly shows two independent servers, each with its own `hits` counter. That counter is \"in-memory state\", just like an in-memory session."] },
+    { do: "Now build a load balancer in front of them with YARP. Create `dotnet new web -n Lb`, run `dotnet add package Yarp.ReverseProxy`, and use this Program.cs. Open http://localhost:5000 and refresh several times.",
+      code: `using Yarp.ReverseProxy.Configuration;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddReverseProxy().LoadFromMemory(
+    new[] { new RouteConfig { RouteId = "all", ClusterId = "app",
+                              Match = new RouteMatch { Path = "{**catch-all}" } } },
+    new[] { new ClusterConfig {
+        ClusterId = "app",
+        LoadBalancingPolicy = "RoundRobin",
+        Destinations = new Dictionary<string, DestinationConfig>
+        {
+            ["a"] = new() { Address = "http://localhost:5001" },
+            ["b"] = new() { Address = "http://localhost:5002" }
+        } } });
+var app = builder.Build();
+app.MapReverseProxy();
+app.Run("http://localhost:5000");`,
+      ans: ["Responses alternate between port 5001 and 5002, and each server's `hits` counter only counts its own share. Imagine that counter was your login session.",
+            "`X-Forwarded-For` shows your real IP, added by the proxy. The backend's own view of the client IP is the proxy's address."] },
+    { do: "Stop one backend (Ctrl+C on port 5002) and keep refreshing http://localhost:5000. What happens? What's missing?",
+      ans: ["Every other request fails (502 Bad Gateway), because the balancer keeps sending to the dead server. Nothing told it the server was down.",
+            "Real balancers fix this with **health checks**. YARP supports active checks (call a URL every few seconds) and passive ones (notice failed requests) in the cluster's HealthCheck config."] }
+  ],
+  say: "A load balancer spreads traffic across instances and uses health checks to stop sending to unhealthy ones. L4 balancers forward connections based on IP and port; L7 balancers understand HTTP, so they can route by path, terminate TLS and add headers. I keep servers stateless with sessions in Redis or tokens instead of sticky sessions, and read the real client IP from X-Forwarded-For only from trusted proxies.",
+  qs: [
+    { q: "You need to send `/api/*` to one group of servers and `/static/*` to another. Which load balancer do you need?",
+      opts: ["L7, because it reads the HTTP path", "L4", "Either one", "A DNS server"], a: 0,
+      why: "An L4 balancer never sees the URL; it only sees IPs and ports." },
+    { q: "What's a downside of sticky sessions?",
+      opts: ["Uneven load, and users lose their session when their server goes down", "They're slower than DNS", "They need UDP", "They break HTTPS"], a: 0,
+      why: "Shared session storage or tokens avoid both problems." },
+    { q: "Behind a reverse proxy, `HttpContext.Connection.RemoteIpAddress` shows the proxy's IP. How do you get the user's real IP?",
+      opts: ["From X-Forwarded-For, using the Forwarded Headers middleware with known proxies configured", "From the User-Agent header", "Ask DNS", "It's impossible"], a: 0,
+      why: "Only trust it from proxies you control, because clients can send a fake one." }
+  ]
+},
+/* ───────── 12 ───────── */
+{
+  id: "realtime", title: "Real-time: polling, SSE, WebSockets and gRPC",
+  problem: [
+    "HTTP is request and response: the server can only **answer**, never start a conversation.",
+    "Chat, live dashboards and notifications need the server to **push**. There are several ways to do it, each with different costs."
+  ],
+  predict: {
+    q: "A stock ticker page needs price updates from the server about once a second. The browser never needs to send anything back. Simplest good fit?",
+    opts: ["Server-Sent Events: one long-lived HTTP response that streams events", "Polling every 10 ms", "A new WebSocket for every update", "Email"], a: 0,
+    why: "SSE is one-way, server to browser, over plain HTTP, with automatic reconnect built into browsers."
+  },
+  model: [
+    "**Short polling**: ask every N seconds. Simple, but wasteful (most answers are \"nothing new\") and delayed by up to N seconds.",
+    "**Long polling**: the request stays open until the server has something (or a timeout), then the client immediately asks again. Near real-time over plain HTTP.",
+    "**SSE (Server-Sent Events)**: one HTTP response that never ends; the server keeps writing `data: …` lines. One-way, server to client. Browsers reconnect automatically (the `EventSource` API).",
+    "**WebSocket**: starts as an HTTP GET with `Upgrade: websocket`, the server answers **101 Switching Protocols**, and from then on the same TCP connection is a two-way message channel. Either side can send any time.",
+    "WebSockets are **stateful**: each user is attached to one server. To scale, you need a **backplane** (like Redis pub/sub) so a message produced on server B reaches a user connected to server A.",
+    "**SignalR** (.NET) uses WebSockets when possible and falls back to SSE or long polling. It adds groups, reconnects and backplanes.",
+    "**gRPC**: HTTP/2 with compact binary messages (Protobuf) and a strict contract. Great for service-to-service calls, and supports streaming both ways. Browsers need gRPC-Web.",
+    "**REST + JSON** stays the default for public APIs: simple, cacheable, easy to debug.",
+    "Long-lived connections pass through proxies with idle timeouts (often around 60 s), so they send periodic **keep-alive pings**."
+  ],
+  steps: {
+    title: "An event happens on the server at second 1",
+    frames: [
+      { cap: "**Short polling** every 5 s: the client asks at 0 s (nothing), the event happens at 1 s, the client only finds out at 5 s. Most requests are wasted.",
+        blocks: [T("Short polling", ["Time", "Client", "Server"], [["0 s", "anything new?", "no"], ["1 s", "", "event happens"], ["5 s", "anything new?", "yes, the event (4 s late)"]], { no: [2] })] },
+      { cap: "**Long polling**: the request waits on the server. The event at 1 s is answered immediately. The client sends a new request right away.",
+        blocks: [T("Long polling", ["Time", "Client", "Server"], [["0 s", "anything new? (request held open)", "waiting…"], ["1 s", "", "event → respond now"], ["1 s", "new request (held open)", "waiting…"]], { ok: [1] })] },
+      { cap: "**SSE**: one response that stays open. The server writes each event into it as it happens.",
+        blocks: [{ t: "code", code: `HTTP/1.1 200 OK
+Content-Type: text/event-stream
+
+data: {"symbol":"MSFT","price":431.20}
+
+data: {"symbol":"MSFT","price":431.35}
+
+...` }] },
+      { cap: "**WebSocket**: the client asks to upgrade, the server agrees with 101, and the connection becomes a two-way message channel.",
+        blocks: [T("WebSocket", ["Step", "Client", "Server"], [["1", "GET /chat, Upgrade: websocket", ""], ["2", "", "101 Switching Protocols"], ["3", "\"hi\"", ""], ["4", "", "\"hello\" (sent any time)"]], { hl: [1], ok: [2, 3] })] },
+      { cap: "**Scaling WebSockets**: Alice is connected to server A, Bob to server B. Bob sends Alice a message. Server B publishes it to the backplane, and server A delivers it to Alice.",
+        blocks: [T("Backplane", ["Step", "Where"], [["Bob sends \"hi Alice\"", "server B"], ["Publish to channel user:alice", "Redis"], ["Server A is subscribed, receives it", "server A"], ["Push to Alice's socket", "Alice"]], { ok: [3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Build an SSE endpoint. In a web project (`dotnet new web`), use this Program.cs, run it, and open `/time` in the browser.",
+      code: `var app = WebApplication.Create(args);
+
+app.MapGet("/time", async (HttpContext ctx, CancellationToken ct) =>
+{
+    ctx.Response.ContentType = "text/event-stream";
+    while (!ct.IsCancellationRequested)
+    {
+        await ctx.Response.WriteAsync($"data: {DateTime.Now:HH:mm:ss}\\n\\n", ct);
+        await ctx.Response.Body.FlushAsync(ct);
+        await Task.Delay(1000, ct);
+    }
+});
+
+app.Run();`,
+      ans: ["The page keeps growing with a new time each second. It's **one** request whose response never finishes. In DevTools → Network, that request stays \"pending\" and its EventStream tab lists each event.",
+            "When you close the tab, the cancellation token fires and the loop ends. Always honor it, or the server keeps writing to a dead connection."] },
+    { do: "Build a WebSocket echo. Use this Program.cs, open the root page, then run the snippet in the DevTools Console.",
+      code: `var app = WebApplication.Create(args);
+app.UseWebSockets();
+app.Map("/ws", async ctx =>
+{
+    using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+    var buf = new byte[1024];
+    while (true)
+    {
+        var r = await ws.ReceiveAsync(buf, default);
+        if (r.MessageType == System.Net.WebSockets.WebSocketMessageType.Close) break;
+        await ws.SendAsync(buf.AsMemory(0, r.Count), r.MessageType, true, default);
+    }
+});
+app.MapGet("/", () => "Open DevTools → Console");
+app.Run();
+
+// In the browser console:
+// const s = new WebSocket(location.origin.replace('http', 'ws') + '/ws');
+// s.onmessage = e => console.log('got', e.data);
+// s.onopen = () => s.send('hi');`,
+      ans: ["The console prints `got hi`. In DevTools → Network → filter **WS**: the `/ws` request has status **101**, and its **Messages** tab shows both directions over one connection.",
+            "Try `s.send('again')` a few more times: no new HTTP requests appear, only messages."] }
+  ],
+  say: "Plain HTTP can't push, so the options are polling, long polling, Server-Sent Events for one-way server-to-client streams, and WebSockets for two-way messaging after an HTTP upgrade. WebSockets are stateful, so scaling needs a backplane like Redis; SignalR handles fallbacks and that for .NET. For service-to-service calls I'd consider gRPC over HTTP/2, and REST for public APIs.",
+  qs: [
+    { q: "A chat app runs on 5 servers. A message from a user on server 2 must reach a user on server 4. What's needed?",
+      opts: ["A backplane (for example Redis pub/sub) that forwards messages between servers", "Sticky sessions alone", "Shorter polling intervals", "A bigger single server"], a: 0,
+      why: "Each server only holds its own connections." },
+    { q: "How does a WebSocket connection start?",
+      opts: ["As an HTTP GET with an Upgrade header, answered with 101 Switching Protocols", "With a UDP packet", "With a DNS query", "With an OPTIONS preflight"], a: 0,
+      why: "That's why WebSockets pass through most HTTP infrastructure on ports 80 and 443." },
+    { q: "Why can't a browser call a normal gRPC service directly?",
+      opts: ["Browser APIs don't expose the low-level HTTP/2 features gRPC needs, so it uses gRPC-Web through a proxy", "Browsers don't support HTTPS", "gRPC only runs on Linux", "It can"], a: 0,
+      why: "Between backend services, gRPC works directly." }
+  ]
+},
+/* ───────── 13 ───────── */
+{
+  id: "caching", title: "HTTP caching and CDNs",
+  problem: [
+    "The fastest request is the one never made.",
+    "Caching in the browser, in proxies and at a CDN can cut load and latency dramatically, if the headers are right. If they're wrong, users see stale data, or nothing gets cached at all."
+  ],
+  predict: {
+    q: "A response has `Cache-Control: no-cache`. What does the browser do with it?",
+    opts: ["It may store it, but must check with the server (revalidate) before each use", "It never stores it", "It caches it forever", "It ignores the header"], a: 0,
+    why: "\"Don't store at all\" is `no-store`. The names are confusing, which is why interviewers ask."
+  },
+  model: [
+    "`Cache-Control` values: **max-age=N** (fresh for N seconds; use it with no request at all). **no-cache** (store it, but revalidate every time). **no-store** (never store; for sensitive data). **private** (only the user's browser may cache it, not shared caches or CDNs). **public**. **s-maxage** (max-age just for shared caches like CDNs). **immutable** (will never change).",
+    "**Validation**: the server sends an **ETag** (a version tag) or **Last-Modified**. Later the client asks `If-None-Match: \"v1\"`. If nothing changed, the server answers **304 Not Modified** with no body. That saves bandwidth, but still costs a round trip.",
+    "**Cache busting**: put a content hash in file names (`app.3f9a1c.js`) and cache them for a year. A changed file gets a new name, so it's a new URL and nothing stale is served.",
+    "**CDN**: many edge servers around the world. DNS or anycast sends each user to the nearest edge. The edge serves cached copies and only goes to your origin server on a miss. Shorter distance = lower latency, and much less load on your origin. CDNs also end TLS and absorb DDoS attacks.",
+    "**Cache key**: usually the URL, plus any headers listed in `Vary` (like `Vary: Accept-Encoding`). Personalized responses must be `private` or `no-store`, or one user's page could be served to another.",
+    "**Invalidation**: wait for the TTL to run out, or call the CDN's purge API.",
+    "Server-side caching (Redis, ASP.NET output caching) is the same idea, applied behind your API."
+  ],
+  steps: {
+    title: "Fetching /logo.png over time",
+    frames: [
+      { cap: "First request: the server returns 200 with `Cache-Control: max-age=60` and `ETag: \"v1\"`. The browser stores it.",
+        blocks: [T("Requests", ["Time", "Browser does", "Network?", "Result"], [["0 s", "GET /logo.png", "yes", "200, stored (fresh 60 s, ETag v1)"]], { hl: [0] })] },
+      { cap: "At 30 s it's still fresh. The browser uses its copy with **no network request at all**.",
+        blocks: [T("Requests", ["Time", "Browser does", "Network?", "Result"], [["0 s", "GET /logo.png", "yes", "200, stored"], ["30 s", "use cached copy", "no", "instant"]], { ok: [1] })] },
+      { cap: "At 90 s it's stale. The browser asks \"has it changed since v1?\" The server says **304 Not Modified**: no body sent, and the copy is fresh for another 60 s.",
+        blocks: [T("Requests", ["Time", "Browser does", "Network?", "Result"], [["0 s", "GET /logo.png", "yes", "200, stored"], ["30 s", "use cached copy", "no", "instant"], ["90 s", "GET, If-None-Match: \"v1\"", "yes, tiny", "304, keep using copy"]], { ok: [2] })] },
+      { cap: "The logo is updated on the server, so its ETag is now \"v2\". The next revalidation gets a full **200** with the new image.",
+        blocks: [T("Requests", ["Time", "Browser does", "Network?", "Result"], [["200 s", "GET, If-None-Match: \"v1\"", "yes", "200, new image, ETag v2"]], { hl: [0] })] },
+      { cap: "**CDN**: the first user in Dhaka hits the Singapore edge. It's a miss, so the edge fetches from the origin in Frankfurt and caches it. The next Dhaka user gets it straight from Singapore.",
+        blocks: [T("CDN", ["User", "Edge", "Result", "Approx. trip"], [["Dhaka user 1", "Singapore", "miss → fetch from Frankfurt origin", "long"], ["Dhaka user 2", "Singapore", "hit", "short"]], { wait: [0], ok: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Look at the caching headers on a file served from a CDN.",
+      code: `curl.exe -I https://code.jquery.com/jquery-3.7.1.min.js`,
+      ans: ["A long `Cache-Control: max-age=…` (the file at this URL will never change), an `ETag`, and often an `Age` header (how long the CDN has held its copy) plus a cache HIT/MISS header from the CDN."] },
+    { do: "Get a 304. Copy the ETag value from the previous output, then send it back. Use **Command Prompt** (cmd) for this one, because PowerShell mangles the quotes.",
+      code: `curl -I -H "If-None-Match: \\"PASTE-ETAG-HERE\\"" https://code.jquery.com/jquery-3.7.1.min.js`,
+      ans: ["`HTTP/1.1 304 Not Modified` (or HTTP/2 304) with no body. The server confirmed your copy is still valid. (If the ETag already starts with `W/`, paste it exactly as shown.)"] },
+    { do: "In DevTools → Network, reload a site normally and look at the **Size** column. Then tick **Disable cache** and reload again. Compare the total load time at the bottom.",
+      ans: ["Normal reload: many entries say **(memory cache)** or **(disk cache)**: those never touched the network.",
+            "With cache disabled: everything is downloaded again, and the page is noticeably slower."] }
+  ],
+  say: "Cache-Control decides who may cache and for how long: max-age for freshness, no-cache to always revalidate, no-store for sensitive data, private for per-user responses. ETags let caches revalidate with a cheap 304. For static assets I use fingerprinted file names with a long max-age. A CDN caches at edge servers near users, cutting latency and origin load, and I make sure personalized responses are never cached by shared caches.",
+  qs: [
+    { q: "Which header value should a page with a user's bank balance use?",
+      opts: ["Cache-Control: no-store", "Cache-Control: public, max-age=3600", "Cache-Control: s-maxage=600", "No header at all"], a: 0,
+      why: "Nothing should keep a copy of it, not the browser and certainly not a shared cache." },
+    { q: "What does a 304 Not Modified response save?",
+      opts: ["The response body (bandwidth), but not the round trip", "The round trip", "The DNS lookup", "Nothing"], a: 0,
+      why: "Only a still-fresh `max-age` avoids the request completely." },
+    { q: "Why put a content hash in static file names like `app.3f9a1c.js`?",
+      opts: ["You can cache them for a very long time; any change creates a new URL, so users never get a stale file", "It makes files smaller", "It's required by HTTP/2", "It hides the source code"], a: 0,
+      why: "The HTML page itself stays short-lived and points to the current file names." }
+  ]
+}
+];
+
+(function () {
+  const KEY = "iv2-" + PAGE_ID;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const codeHtml = s => esc(s.replace(/^\n+|\s+$/g, "")).replace(/(\/\/ .*|-- .*)$/gm, '<span class="c">$1</span>');
+  const codeBox = s => `<div class="codebox"><pre>${codeHtml(s)}</pre><button type="button" class="copy">Copy</button></div>`;
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function order(id, n) { const r = rng(hash(id)); const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function blockHtml(b) {
+    if (b.t === "table") {
+      const cls = i => ["hl", "ok", "no", "dim", "wait"].find(k => (b[k] || []).includes(i)) || "";
+      return `<div class="blk">${b.label ? `<div class="blk-lbl">${esc(b.label)}</div>` : ""}<div class="tscroll"><table class="d"><thead><tr>${b.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${cls(i)}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    }
+    if (b.t === "tree") {
+      return `<div class="blk"><div class="blk-lbl">${esc(b.label || "")}</div><div class="tree">${b.levels.map((lev, li) => `<div class="tlev"><span class="lvl">${esc((b.names || ["root", "middle", "leaf"])[li] || "")}</span>${lev.map((n, ni) => `<span class="node${b.hl.includes(li + "-" + ni) ? " hl" : ""}">${esc(n)}</span>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (b.t === "code") return `<div class="blk" style="flex:1 1 100%"><pre>${codeHtml(b.code)}</pre></div>`;
+    return "";
+  }
+  function quizCard(id, label, q, mono) {
+    const ord = order(id, q.opts.length);
+    let h = `<div class="q" id="q-${id}" data-id="${id}" data-status="open"><div class="q-num">${esc(label)}</div><p class="q-text">${md(q.q)}</p>`;
+    if (q.code) h += `<pre>${codeHtml(q.code)}</pre>`;
+    h += `<div class="opts" role="group" aria-label="Answers">`;
+    ord.forEach((oi, k) => { h += `<button type="button" class="opt${q.mono ? " mono" : ""}" data-o="${oi}"><span class="k">${"ABCD"[k]}</span><span class="v">${q.mono ? esc(q.opts[oi]) : md(q.opts[oi])}</span></button>`; });
+    return h + `</div><div class="why" hidden></div></div>`;
+  }
+
+  if (typeof LAB !== "undefined") {
+    document.getElementById("lab").innerHTML = `<div class="lab"><div class="kick">Before you start</div><h2>${esc(LAB.title)}</h2>${LAB.text.map(p => `<p>${md(p)}</p>`).join("")}${LAB.tips ? `<ul>${LAB.tips.map(t => `<li>${md(t)}</li>`).join("")}</ul>` : ""}${LAB.code ? codeBox(LAB.code) : ""}</div>`;
+  }
+
+  const all = [], steppers = [];
+  let html = "", tocHtml = "";
+  SECTIONS.forEach((s, si) => {
+    const n = String(si + 1).padStart(2, "0");
+    tocHtml += `<li><a href="#${s.id}"><span class="n">${n}</span>${esc(s.title)} <span class="st" data-st="${s.id}"></span></a></li>`;
+    html += `<section class="topic" id="${s.id}"><div class="topic-head"><span class="n">${n}</span><h2 class="t">${esc(s.title)}</h2></div><div class="learn">`;
+    html += `<div class="part problem"><div class="kick">1 · The problem</div>${s.problem.map(p => `<p>${md(p)}</p>`).join("")}</div>`;
+    if (s.predict) {
+      const id = s.id + "-p";
+      all.push({ id, sid: s.id, q: s.predict });
+      html += `<div class="part"><div class="kick">2 · Guess first</div><p class="intro" style="font-size:15px">Pick what you think happens. Wrong guesses are fine. They make the next part stick.</p><div class="qs">${quizCard(id, "Your guess", s.predict)}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">3 · How it works</div><ul class="model">${s.model.map(p => `<li>${md(p)}</li>`).join("")}</ul>${s.code ? `<pre>${codeHtml(s.code)}</pre>` : ""}</div>`;
+    if (s.steps) {
+      steppers.push({ id: s.id, steps: s.steps });
+      html += `<div class="part"><div class="kick">4 · Step through it</div><div class="stepper" data-stepper="${s.id}"><div class="st-title">${esc(s.steps.title)}</div><p class="st-cap"></p><div class="st-blocks"></div><div class="st-nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button><span class="dots"></span><span class="st-count"></span></div></div></div>`;
+    }
+    if (s.tryit && s.tryit.length) {
+      html += `<div class="part"><div class="kick">5 · ${esc(TRY_LABEL)}</div><div class="tasks">${s.tryit.map((t, ti) => `<div class="task"><div class="task-n">Task ${ti + 1}</div><p class="do">${md(t.do)}</p>${t.code ? codeBox(t.code) : ""}${t.look ? `<p style="font-size:15px;color:var(--muted)">${md(t.look)}</p>` : ""}<button type="button" class="reveal" aria-expanded="false">Show what you should see</button><div class="ans" hidden><span class="lbl">What you should see</span>${t.ans.map(p => `<p>${md(p)}</p>`).join("")}${t.ansCode ? `<pre>${codeHtml(t.ansCode)}</pre>` : ""}</div></div>`).join("")}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">6 · In the interview, say</div><div class="say">${md(s.say)}</div></div></div>`;
+    html += `<div class="part"><div class="kick">7 · Check your understanding</div><div class="qs">`;
+    s.qs.forEach((q, qi) => { const id = s.id + "-" + qi; all.push({ id, sid: s.id, q }); html += quizCard(id, `Q ${si + 1}.${qi + 1}`, q); });
+    html += `</div></div></section>`;
+  });
+  const host = document.getElementById("topics");
+  host.innerHTML = html;
+  document.getElementById("toc").innerHTML = tocHtml;
+
+  steppers.forEach(({ id, steps }) => {
+    const el = document.querySelector(`[data-stepper="${id}"]`);
+    let i = 0;
+    const cap = el.querySelector(".st-cap"), blocks = el.querySelector(".st-blocks"), prev = el.querySelector(".prev"), next = el.querySelector(".next"), dots = el.querySelector(".dots"), count = el.querySelector(".st-count");
+    dots.innerHTML = steps.frames.map(() => "<i></i>").join("");
+    function show() {
+      const f = steps.frames[i];
+      cap.innerHTML = md(f.cap);
+      blocks.innerHTML = (f.blocks || []).map(blockHtml).join("");
+      prev.disabled = i === 0;
+      next.textContent = i === steps.frames.length - 1 ? "Start again" : "Next";
+      count.textContent = `Step ${i + 1} of ${steps.frames.length}`;
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    }
+    prev.addEventListener("click", () => { if (i > 0) { i--; show(); } });
+    next.addEventListener("click", () => { i = i === steps.frames.length - 1 ? 0 : i + 1; show(); });
+    show();
+  });
+
+  const byId = Object.fromEntries(all.map(x => [x.id, x]));
+  function paint(id) {
+    const el = document.getElementById("q-" + id), item = byId[id], chosen = state[id], why = el.querySelector(".why");
+    el.querySelectorAll(".opt").forEach(b => {
+      b.classList.remove("is-right", "is-wrong", "dim");
+      b.disabled = chosen !== undefined;
+      if (chosen === undefined) return;
+      const o = +b.dataset.o;
+      if (o === item.q.a) b.classList.add("is-right"); else if (o === chosen) b.classList.add("is-wrong"); else b.classList.add("dim");
+    });
+    if (chosen === undefined) { el.dataset.status = "open"; why.hidden = true; return; }
+    const ok = chosen === item.q.a;
+    el.dataset.status = ok ? "right" : "wrong";
+    why.innerHTML = `<span class="verdict ${ok ? "good" : "bad"}">${ok ? "Correct." : "Not quite."}</span> ${md(item.q.why)}`;
+    why.hidden = false;
+  }
+  let missedOnly = false;
+  function refresh() {
+    let answered = 0, right = 0; const per = {};
+    all.forEach(x => {
+      per[x.sid] = per[x.sid] || { t: 0, a: 0 }; per[x.sid].t++;
+      if (state[x.id] !== undefined) { answered++; per[x.sid].a++; if (state[x.id] === x.q.a) right++; }
+    });
+    document.getElementById("score").innerHTML = `<b>${answered}</b> of ${all.length} answered · <span class="ok">${right} correct</span>` + (answered ? ` · ${Math.round(right / answered * 100)}%` : "");
+    document.getElementById("fill").style.width = (answered / all.length * 100) + "%";
+    document.querySelectorAll("[data-st]").forEach(e => { const p = per[e.dataset.st]; e.textContent = p.a ? `${p.a}/${p.t}` : ""; });
+    let anyShown = false;
+    document.querySelectorAll("section.topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".q").forEach(q => { const hide = missedOnly && q.dataset.status !== "wrong"; q.hidden = hide; if (!hide) shown++; });
+      sec.querySelector(".learn").querySelectorAll(".part").forEach(p => { if (!p.querySelector(".q")) p.hidden = missedOnly; });
+      sec.querySelectorAll(".part").forEach(p => { if (p.querySelector(".q")) p.hidden = missedOnly && !p.querySelector('.q[data-status="wrong"]'); });
+      sec.hidden = missedOnly && shown === 0;
+      if (!sec.hidden) anyShown = true;
+    });
+    document.getElementById("empty").hidden = !(missedOnly && !anyShown);
+    document.querySelector(".toc").hidden = missedOnly;
+    document.getElementById("lab").hidden = missedOnly;
+  }
+  all.forEach(x => paint(x.id)); refresh();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !b.disabled) { const id = b.closest(".q").dataset.id; state[id] = +b.dataset.o; save(); paint(id); refresh(); return; }
+    const r = e.target.closest(".reveal");
+    if (r) { const a = r.nextElementSibling; a.hidden = !a.hidden; r.setAttribute("aria-expanded", String(!a.hidden)); r.textContent = a.hidden ? "Show what you should see" : "Hide answer"; return; }
+    const c = e.target.closest(".copy");
+    if (c) {
+      const pre = c.previousElementSibling, txt = pre.innerText;
+      const done = () => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy", 1500); };
+      const fallback = () => { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); s.removeAllRanges(); s.addRange(rg); c.textContent = "Selected"; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
+    }
+  });
+  const mBtn = document.getElementById("missed");
+  mBtn.addEventListener("click", () => { missedOnly = !missedOnly; mBtn.setAttribute("aria-pressed", String(missedOnly)); refresh(); });
+  const rBtn = document.getElementById("reset"); let armed = false, timer;
+  rBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; rBtn.classList.add("arm"); rBtn.textContent = "Tap again to clear everything"; timer = setTimeout(() => { armed = false; rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; }, 4000); return; }
+    clearTimeout(timer); armed = false; state = {}; save(); rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; all.forEach(x => paint(x.id)); refresh();
+  });
+})();
+</script>
+
+</body></html>

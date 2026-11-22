@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundamentals Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, exact, a reading room
+   IDEA a library shelf: each workbook is a spine you pull down to read
+   PICTURE the shelf of 9 spines in three bays, each spine filling with your quiz progress
+   COLOUR stone ground, black ink, brick accent, white panels; warm night
+   TYPE Schibsted Grotesk throughout
+   LAYOUT title + search across the top, shelf full width beneath, contents grid below; reader is one full-height frame with a slim bar */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#efebe5);--muted:light-dark(#5f5a53,#a39c92);--line:light-dark(#cfcac2,#38332e);--brick:light-dark(#c8371e,#e2553b);--plank:light-dark(#1d1b19,#0c0b0a);--hl:light-dark(#ffe1d9,#4a2219)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+[hidden]{display:none!important}
+.band{padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* home */
+#home{min-height:100%}
+.top{padding-top:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px 40px;align-items:end}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--muted)}
+.sub b{color:var(--ink);font-weight:700}
+.search{position:relative}
+.search input{width:100%;height:52px;border:1.5px solid var(--ink);border-radius:10px;background:var(--panel);padding:0 44px 0 46px;font-size:17px}
+.search svg{position:absolute;left:15px;top:15px;width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:2.2}
+.search .clr{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:none;border-radius:8px;cursor:pointer;font-size:22px;color:var(--muted)}
+
+.shelf{margin-top:28px;overflow-x:auto;padding-bottom:6px}
+.bays{display:flex;gap:28px;min-width:max-content;align-items:flex-end;padding-top:10px}
+.bay{display:flex;flex-direction:column}
+.spines{display:flex;align-items:flex-end;gap:5px;padding:0 10px}
+.spine{position:relative;width:clamp(58px,7.6vw,96px);border:0;border-radius:4px 4px 1px 1px;cursor:pointer;padding:16px 0 46px;display:flex;justify-content:center;background:var(--c);color:var(--t);box-shadow:inset -7px 0 0 rgb(0 0 0/.14),inset 2px 0 0 rgb(255 255 255/.18);transition:transform .25s}
+.spine:hover{transform:translateY(-10px)}
+.spine .nm{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:clamp(15px,1.6vw,19px);line-height:1.1;letter-spacing:-.01em;text-align:left;white-space:nowrap}
+.spine .band2{position:absolute;left:0;right:7px;height:3px;background:currentColor;opacity:.35}
+.spine .meter{position:absolute;right:0;bottom:0;width:7px;height:var(--p);background:var(--brick);border-radius:0 0 1px 0}
+.spine .ct{position:absolute;bottom:10px;left:0;right:7px;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.spine.last::after{content:"";position:absolute;top:-2px;left:22%;width:14px;height:34px;background:var(--brick);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.plank{height:16px;background:var(--plank);border-radius:2px;box-shadow:0 10px 0 -4px rgb(0 0 0/.12)}
+.bay h3{margin:12px 10px 0;font-size:14px;font-weight:700;color:var(--muted)}
+
+.cont{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.cont p{margin:0;flex:1 1 260px}
+.cont small{display:block;color:var(--muted);font-size:14px}
+.btn{height:44px;padding:0 18px;border-radius:9px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+
+.sect{padding-block:32px 56px}
+.sect h2{font-size:24px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 10px;border-top:10px solid var(--c)}
+.card h3{margin:0;font-size:19px;line-height:1.2}
+.card .d{margin:6px 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
+.card .row{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:8px}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brick)}
+.card ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.card li a{display:flex;gap:10px;align-items:baseline;padding:7px 2px;text-decoration:none;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}
+.card li:last-child a{border-bottom:0}
+.card li a:hover .tt{text-decoration:underline}
+.n{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;flex:none;width:1.6em}
+.tt{flex:1}
+.st{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st.full{color:var(--brick);font-weight:700}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted);align-self:center}
+.dot.v{background:var(--muted)}
+
+/* results */
+.res{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.res a{display:block;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:12px 16px;text-decoration:none}
+.res a:hover{border-color:var(--ink);border-left-color:var(--c)}
+.res .bk{font-size:13px;color:var(--muted);font-weight:500}
+.res .h{font-weight:700;font-size:17px;line-height:1.3}
+.res .sn{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
+.empty{color:var(--muted)}
+.foot{color:var(--muted);font-size:13px;padding-bottom:32px}
+
+/* reader */
+#reader{height:100%;display:flex;flex-direction:column}
+.rbar{flex:none;display:flex;align-items:center;gap:6px;padding:6px max(1.5vw,8px);background:var(--plank);color:#efebe5}
+.rbar button,.rbar select{height:40px;border-radius:8px;border:1px solid #4a453f;background:#2a2724;color:#efebe5;cursor:pointer}
+.rbar button{min-width:40px;padding:0 10px;font-weight:700}
+.rbar select{padding:0 8px;max-width:100%}
+.rbar .lib{display:flex;align-items:center;gap:6px}
+.rbar .sw{width:10px;height:22px;border-radius:2px;background:var(--c);flex:none}
+#bsel{flex:0 1 230px}
+#tsel{flex:1 1 300px}
+.rbar .sp{flex:1}
+iframe{flex:1;width:100%;border:0;background:var(--bg)}
+.over{position:fixed;inset:var(--rb,52px) 0 0 0;background:color-mix(in srgb,var(--bg) 96%,transparent);overflow:auto;padding:16px max(4vw,16px) 40px;z-index:5}
+.over .wrap{max-width:820px}
+.over .res{margin-top:14px}
+
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .spine{width:54px;padding-bottom:42px}
+ .spine .nm{font-size:15px}
+ .bays{gap:16px}
+ .lib span,#sw{display:none}
+ .rbar{flex-wrap:wrap}
+ #bsel{flex:1 1 120px}
+ #tsel{order:9;flex:1 1 200px}
+ #prev,#next{order:10}
+}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <header class="band"><div class="wrap top">
+    <div>
+      <h1>Fundamentals Library</h1>
+      <p class="sub" id="stats">Loading your shelf…</p>
+    </div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+      <input id="q" type="search" placeholder="Search all 9 workbooks" autocomplete="off" aria-label="Search all workbooks">
+      <button class="clr" id="qclr" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+  </div></header>
+
+  <section class="band" aria-label="Shelf"><div class="wrap">
+    <div class="shelf"><div class="bays" id="bays"></div></div>
+    <div class="cont" id="cont" hidden></div>
+  </div></section>
+
+  <section class="band sect" id="contents" aria-labelledby="ch"><div class="wrap">
+    <h2 id="ch">Contents</h2>
+    <div class="grid" id="grid"></div>
+  </div></section>
+
+  <section class="band sect" id="results" aria-live="polite" hidden><div class="wrap">
+    <h2 id="rh">Results</h2>
+    <ul class="res" id="rlist"></ul>
+  </div></section>
+
+  <footer class="band foot"><div class="wrap">Quiz answers and reading spots are saved in this browser only. Progress bars count answered quiz questions.</div></footer>
+</div>
+
+<div id="reader" hidden>
+  <div class="rbar">
+    <button type="button" id="back" class="lib" aria-label="Back to library"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg><span>Library</span></button>
+    <i class="sw" id="sw"></i>
+    <select id="bsel" aria-label="Workbook"></select>
+    <select id="tsel" aria-label="Topic"></select>
+    <button type="button" id="prev" aria-label="Previous topic">‹</button>
+    <button type="button" id="next" aria-label="Next topic">›</button>
+    <button type="button" id="sbtn" aria-label="Search all workbooks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></button>
+  </div>
+  <iframe id="frame" title="Workbook"></iframe>
+  <div class="over" id="over" hidden>
+    <div class="wrap">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+        <input id="q2" type="search" placeholder="Search all 9 workbooks" autocomplete="off" aria-label="Search all workbooks">
+        <button class="clr" id="q2x" type="button" aria-label="Close search">×</button>
+      </div>
+      <ul class="res" id="rlist2"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const META = {
+  "os":              { c: "#1d1b19", t: "#f3efe9", d: "Processes, scheduling, memory, synchronization and I/O, with step-through visuals and Windows/C# exercises." },
+  "networking":      { c: "#4a4640", t: "#f3efe9", d: "Layers, IP, DNS, TCP/UDP, HTTP, TLS, load balancing, real-time and caching." },
+  "sql":             { c: "#8a847a", t: "#ffffff", d: "How the database works inside, step-through visuals, SSMS exercises and reasoning quizzes." },
+  "csharp":          { c: "#b9b3a8", t: "#141210", d: "What .NET does inside, step-through visuals, Visual Studio exercises and reasoning quizzes." },
+  "system-design":   { c: "#c8371e", t: "#ffffff", d: "The interview method, estimation, scaling, caching, data stores, APIs and classic case studies." },
+  "event-driven":    { c: "#8e2a17", t: "#ffffff", d: "Queues and logs, delivery guarantees, idempotency, outbox, sagas, replication, sharding, consensus and CAP." },
+  "security-devops": { c: "#e0694d", t: "#141210", d: "Auth, JWTs, OAuth/OIDC, OWASP, secrets, CI/CD, Docker, Kubernetes, observability and SLOs." },
+  "ai-rag":          { c: "#f7f4ee", t: "#141210", d: "How LLMs generate, prompting, agents, embeddings, chunking, vector and hybrid search, RAG evaluation, serving." },
+  "llm-training":    { c: "#d9cfbd", t: "#141210", d: "Gradient descent, backprop, BPE, attention, pretraining, SFT, LoRA, RLHF/DPO, inference and scaling laws." }
+};
+const GROUPS = [["core", "Core computer science"], ["arch", "Architecture & operations"], ["ai", "AI engineering"]];
+const HEIGHTS = { "os": 300, "networking": 318, "sql": 288, "csharp": 310, "system-design": 322, "event-driven": 306, "security-devops": 294, "ai-rag": 316, "llm-training": 300 };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let LIB = [], BY = {}, cur = null, loadedFile = null;
+
+function progress(b) {
+  const st = ls.get(b.key, {});
+  let a = 0, r = 0, t = 0; const per = {};
+  b.topics.forEach(tp => {
+    let pa = 0;
+    tp.qs.forEach(([id, ans]) => { t++; if (st[id] !== undefined) { a++; pa++; if (st[id] === ans) r++; } });
+    per[tp.id] = [pa, tp.qs.length];
+  });
+  return { a, r, t, per };
+}
+
+function renderHome() {
+  const visited = ls.get("lib-visited", {}), last = ls.get("lib-last", null);
+  let ta = 0, tt = 0, tr = 0;
+  const P = {}; LIB.forEach(b => { P[b.file] = progress(b); ta += P[b.file].a; tt += P[b.file].t; tr += P[b.file].r; });
+  const topics = LIB.reduce((s, b) => s + b.topics.length, 0);
+  $("stats").innerHTML = `${LIB.length} workbooks · ${topics} topics · <b>${ta}</b> of ${tt} questions answered` + (ta ? ` · ${Math.round(tr / ta * 100)}% right` : "");
+
+  $("bays").innerHTML = GROUPS.map(([g, label]) => `<div class="bay"><div class="spines">${LIB.filter(b => b.group === g).map(b => {
+    const m = META[b.file], p = P[b.file];
+    return `<button type="button" class="spine${last && last.b === b.file ? " last" : ""}" data-open="${b.file}" style="--c:${m.c};--t:${m.t};--p:${(p.a / p.t * 100).toFixed(1)}%;height:${HEIGHTS[b.file]}px" aria-label="Open ${esc(b.short)}, ${p.a} of ${p.t} answered"><span class="band2" style="top:9px"></span><span class="nm">${esc(b.short)}</span><span class="band2" style="bottom:34px"></span><span class="meter"></span><span class="ct">${p.a}/${p.t}</span></button>`;
+  }).join("")}</div><div class="plank"></div><h3>${label}</h3></div>`).join("");
+
+  if (last && BY[last.b]) {
+    const b = BY[last.b], tp = b.topics.find(x => x.id === last.t) || b.topics[0];
+    $("cont").innerHTML = `<p><small>Pick up where you left off</small><b>${esc(b.short)}</b> · ${esc(tp.title)}</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#read-${b.file}--${tp.id}">Continue reading</a>`;
+    $("cont").hidden = false;
+  } else $("cont").hidden = true;
+
+  $("grid").innerHTML = LIB.map(b => {
+    const m = META[b.file], p = P[b.file], v = visited[b.file] || {};
+    return `<article class="card" style="--c:${m.c}"><h3><a href="#read-${b.file}" style="text-decoration:none">${esc(b.title)}</a></h3><p class="d">${esc(m.d)}</p>
+      <div class="row"><div class="bar"><i style="width:${(p.a / p.t * 100).toFixed(1)}%"></i></div><span class="st">${p.a}/${p.t} answered</span></div>
+      <ol>${b.topics.map((tp, i) => { const [a, t] = p.per[tp.id]; return `<li><a href="#read-${b.file}--${tp.id}"><span class="dot${v[tp.id] ? " v" : ""}" title="${v[tp.id] ? "Opened" : "Not opened yet"}"></span><span class="n">${i + 1}</span><span class="tt">${esc(tp.title)}</span><span class="st${a === t ? " full" : ""}">${a ? a + "/" + t : ""}</span></a></li>`; }).join("")}</ol></article>`;
+  }).join("");
+}
+
+/* search */
+function search(q) {
+  const terms = q.toLowerCase().split(/\s+/).filter(w => w.length > 1 || /\d/.test(w));
+  if (!terms.length) return [];
+  const out = [];
+  LIB.forEach(b => b.topics.forEach(tp => {
+    const ti = tp.title.toLowerCase(), tx = tp.text.toLowerCase();
+    let score = 0;
+    for (const w of terms) {
+      const inT = ti.includes(w), n = tx.split(w).length - 1;
+      if (!inT && !n) return;
+      score += (inT ? 20 : 0) + Math.min(n, 8);
+    }
+    if (b.short.toLowerCase().includes(terms[0])) score += 3;
+    out.push({ b, tp, score });
+  }));
+  return out.sort((x, y) => y.score - x.score).slice(0, 50);
+}
+function mark(s, terms) {
+  let h = esc(s);
+  terms.forEach(w => { const e = esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); h = h.replace(new RegExp(`(${e})`, "gi"), "<mark>$1</mark>"); });
+  return h;
+}
+function snippet(text, terms) {
+  const lo = text.toLowerCase(); let i = -1;
+  for (const w of terms) { i = lo.indexOf(w); if (i >= 0) break; }
+  if (i < 0) return text.slice(0, 160) + "…";
+  const s = Math.max(0, lo.lastIndexOf(" ", Math.max(0, i - 70)));
+  return (s > 0 ? "…" : "") + text.slice(s, s + 200).trim() + "…";
+}
+function renderResults(q, list, head) {
+  const terms = q.toLowerCase().split(/\s+/).filter(w => w.length > 1 || /\d/.test(w));
+  const r = search(q);
+  if (head) head.textContent = r.length ? `${r.length === 50 ? "Top 50" : r.length} topic${r.length === 1 ? "" : "s"} matching “${q.trim()}”` : `Nothing matches “${q.trim()}”`;
+  list.innerHTML = r.length ? r.map(({ b, tp }) => `<li><a href="#read-${b.file}--${tp.id}" style="--c:${META[b.file].c}"><div class="bk">${esc(b.short)} · topic ${b.topics.indexOf(tp) + 1}</div><div class="h">${mark(tp.title, terms)}</div><div class="sn">${mark(snippet(tp.text, terms), terms)}</div></a></li>`).join("")
+    : `<li class="empty">Try a shorter word, like “cache”, “index” or “token”.</li>`;
+}
+function homeSearch() {
+  const q = $("q").value;
+  const on = q.trim().length > 0;
+  $("qclr").hidden = !on; $("results").hidden = !on; $("contents").hidden = on;
+  if (on) renderResults(q, $("rlist"), $("rh"));
+}
+$("q").addEventListener("input", homeSearch);
+$("qclr").addEventListener("click", () => { $("q").value = ""; homeSearch(); $("q").focus(); });
+$("q2").addEventListener("input", () => { const q = $("q2").value; if (q.trim()) renderResults(q, $("rlist2")); else $("rlist2").innerHTML = ""; });
+$("sbtn").addEventListener("click", () => {
+  document.documentElement.style.setProperty("--rb", document.querySelector(".rbar").offsetHeight + "px"); $("over").hidden = !$("over").hidden; if (!$("over").hidden) $("q2").focus(); });
+$("q2x").addEventListener("click", () => { $("over").hidden = true; });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("over").hidden) $("over").hidden = true;
+  if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+    e.preventDefault();
+    if (!$("reader").hidden) { $("over").hidden = false; $("q2").focus(); } else $("q").focus();
+  }
+});
+
+/* reader */
+const frame = $("frame");
+function fdoc() { try { return frame.contentDocument; } catch (e) { return null; } }
+function syncTheme() {
+  const d = fdoc(); if (!d || !d.documentElement) return;
+  const th = document.documentElement.getAttribute("data-theme");
+  if (th) d.documentElement.setAttribute("data-theme", th); else d.documentElement.removeAttribute("data-theme");
+}
+const themeObs = new MutationObserver(syncTheme);
+themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+function scrollToTopic(id, smooth) {
+  const d = fdoc(); if (!d) return;
+  const el = d.getElementById(id); if (!el) return;
+  const bar = d.querySelector(".bar"), off = (bar ? bar.offsetHeight : 0) + 8;
+  frame.contentWindow.scrollTo({ top: el.getBoundingClientRect().top + frame.contentWindow.scrollY - off, behavior: smooth ? "smooth" : "auto" });
+}
+function currentTopic() {
+  const d = fdoc(); if (!d || !cur) return null;
+  const bar = d.querySelector(".bar"), lim = (bar ? bar.offsetHeight : 0) + 60;
+  let id = null;
+  for (const tp of cur.topics) { const el = d.getElementById(tp.id); if (el && el.getBoundingClientRect().top <= lim) id = tp.id; }
+  return id;
+}
+function remember(id) {
+  if (!cur || !id) return;
+  ls.set("lib-last", { b: cur.file, t: id });
+  const v = ls.get("lib-visited", {}); (v[cur.file] = v[cur.file] || {})[id] = 1; ls.set("lib-visited", v);
+}
+let tick = null;
+function onFrameScroll() {
+  clearTimeout(tick);
+  tick = setTimeout(() => { const id = currentTopic(); if (id) { if ($("tsel").value !== id) $("tsel").value = id; remember(id); } else { $("tsel").value = ""; } }, 120);
+}
+frame.addEventListener("load", () => {
+  syncTheme();
+  try { frame.contentWindow.addEventListener("scroll", onFrameScroll, { passive: true }); } catch (e) {}
+  if (pendingTopic) {
+    const t = pendingTopic; pendingTopic = null;
+    const land = () => { if (currentTopic() !== t || Math.abs(fdoc().getElementById(t).getBoundingClientRect().top) > 140) scrollToTopic(t, false); };
+    setTimeout(() => { scrollToTopic(t, false); remember(t); $("tsel").value = t; }, 60);
+    setTimeout(land, 450);
+    try { fdoc().fonts.ready.then(() => setTimeout(land, 50)); } catch (e) {}
+  }
+});
+let pendingTopic = null;
+
+function openBook(file, topic) {
+  const b = BY[file]; if (!b) return showHome();
+  cur = b;
+  $("home").hidden = true; $("reader").hidden = false; $("over").hidden = true;
+  document.title = b.short + " · Fundamentals Library";
+  $("sw").style.setProperty("--c", META[file].c);
+  $("bsel").value = file;
+  $("tsel").innerHTML = `<option value="">Introduction</option>` + b.topics.map((tp, i) => `<option value="${tp.id}">${i + 1}. ${esc(tp.title)}</option>`).join("");
+  if (loadedFile === file && fdoc() && fdoc().readyState === "complete") {
+    if (topic) { scrollToTopic(topic, true); remember(topic); $("tsel").value = topic; }
+    else frame.contentWindow.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    loadedFile = file; pendingTopic = topic || null;
+    if (!topic) { const last = ls.get("lib-last", null); if (last && last.b === file) pendingTopic = last.t; }
+    frame.src = "books/" + file + ".html";
+  }
+}
+function showHome() {
+  cur = null;
+  $("reader").hidden = true; $("home").hidden = false;
+  document.title = "Fundamentals Library";
+  renderHome(); homeSearch();
+}
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const m = h.match(/^read-([a-z-]+?)(?:--([A-Za-z0-9_-]+))?$/);
+  if (m && BY[m[1]]) openBook(m[1], m[2]); else showHome();
+}
+function go(file, topic) {
+  const h = "#read-" + file + (topic ? "--" + topic : "");
+  if (location.hash === h) route(); else location.hash = h;
+}
+window.addEventListener("hashchange", route);
+$("back").addEventListener("click", () => { location.hash = "home"; });
+$("bsel").addEventListener("change", e => go(e.target.value));
+$("tsel").addEventListener("change", e => { if (e.target.value) go(cur.file, e.target.value); else { frame.contentWindow.scrollTo({ top: 0, behavior: "smooth" }); } });
+function step(dir) {
+  if (!cur) return;
+  const ids = cur.topics.map(t => t.id), i = ids.indexOf(currentTopic());
+  const j = i + dir;
+  if (j >= 0 && j < ids.length) go(cur.file, ids[j]);
+  else if (j >= ids.length) { const k = LIB.indexOf(cur); if (k < LIB.length - 1) go(LIB[k + 1].file); }
+  else if (j < 0 && i === 0) frame.contentWindow.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+document.addEventListener("click", e => { const s = e.target.closest("[data-open]"); if (s) go(s.dataset.open); });
+window.addEventListener("storage", () => { if (!$("home").hidden) renderHome(); });
+
+fetch("library.json").then(r => r.json()).then(data => {
+  LIB = data; BY = Object.fromEntries(LIB.map(b => [b.file, b]));
+  $("bsel").innerHTML = LIB.map(b => `<option value="${b.file}">${esc(b.short)}</option>`).join("");
+  route();
+}).catch(() => { $("stats").textContent = "The library index didn't load. Reload the page to try again."; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1369 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Event-Driven & Distributed Systems</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column. Each topic follows a fixed learning path:
+   problem → guess → how it works → step-through → run it → say it → check */
+:root {
+  --bg: #F4F5F9;
+  --surface: #FFFFFF;
+  --sunk: #EBEDF3;
+  --ink: #181B26;
+  --muted: #5A6075;
+  --line: #D9DCE6;
+  --accent: #6B3FA0;
+  --accent-soft: #EFE7F8;
+  --good: #187A4E;
+  --good-soft: #E1F3EA;
+  --bad: #B93A33;
+  --bad-soft: #FBE7E5;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+    --accent: #C4A2F0; --accent-soft: #251C33;
+    --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+  --accent: #C4A2F0; --accent-soft: #251C33;
+  --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; max-width: 66ch; }
+
+.hero { padding-block: 28px 8px; }
+.eyebrow, .kick { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+.intro { color: var(--muted); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.path li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.path li b { font-family: var(--f-mono); color: var(--accent); margin-right: 4px; font-size: 11px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 10px; }
+.score { font-variant-numeric: tabular-nums; font-size: 15px; flex: 1 1 auto; min-width: 0; }
+.score b { font-family: var(--f-display); font-size: 18px; }
+.score .ok { color: var(--good); font-weight: 700; }
+.track { flex-basis: 100%; height: 5px; background: var(--sunk); border-radius: 3px; overflow: hidden; order: 3; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+button { font: inherit; }
+.tbtn { font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toc { padding-block: 18px 6px; }
+.toc h2 { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.toc a .n { font-family: var(--f-mono); color: var(--accent); font-size: 12px; }
+.toc a .st { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+
+/* lab */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; }
+.lab h2 { font-family: var(--f-display); font-size: 22px; margin: 4px 0 8px; }
+.lab ul { margin: 0 0 10px; padding-left: 1.15em; max-width: 66ch; }
+
+/* topics */
+section.topic { padding-block: 34px 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+.topic-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.topic-head .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+h2.t { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.part { margin-top: 26px; }
+.part > .kick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.part > .kick::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.problem p { font-size: 18px; }
+.model { padding-left: 1.15em; margin: 0; max-width: 66ch; }
+.model li { margin: 0 0 10px; }
+.model li::marker { color: var(--accent); }
+
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre .c { color: var(--muted); }
+.codebox { position: relative; }
+.copy { position: absolute; top: 6px; right: 6px; font-size: 12px; font-family: var(--f-mono); background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.st-title { font-family: var(--f-mono); font-size: 13px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.st-cap { min-height: 3.2em; margin: 0 0 12px; max-width: 66ch; }
+.st-blocks { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.blk { min-width: 0; max-width: 100%; }
+.blk-lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+table.d { border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.d th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; white-space: nowrap; }
+table.d td { padding: 4px 10px 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.d td:first-child { padding-left: 6px; }
+tr.hl td { background: var(--accent-soft); }
+tr.ok td { background: var(--good-soft); color: var(--good); font-weight: 600; }
+tr.no td { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.wait td { background: var(--sunk); font-style: italic; }
+tr.dim td { opacity: .35; }
+.tree { display: grid; gap: 10px; }
+.tlev { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlev .lvl { font-family: var(--f-mono); font-size: 10px; color: var(--muted); width: 46px; flex: none; padding-top: 5px; text-transform: uppercase; }
+.node { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.node.hl { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+.st-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.st-nav button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.st-nav button.next { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.st-nav button:disabled { opacity: .4; cursor: default; }
+.st-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+
+/* try it */
+.tasks { display: grid; gap: 12px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.task-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.task .do { margin: 4px 0 6px; }
+.reveal { font-size: 14px; border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+.ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ans .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* quiz */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.q[data-status="right"] { border-color: var(--good); }
+.q[data-status="wrong"] { border-color: var(--bad); }
+.q-num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.q-text { margin: 4px 0 10px; font-weight: 700; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 600; flex: none; padding-top: 1px; }
+.opt .v { min-width: 0; overflow-wrap: anywhere; }
+.opt.mono .v { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; }
+.opt:disabled { cursor: default; }
+.opt.is-right { background: var(--good-soft); border-color: var(--good); }
+.opt.is-right .k { color: var(--good); }
+.opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.is-wrong .k { color: var(--bad); }
+.opt.dim { opacity: .6; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); max-width: 66ch; }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
+.reset { font-size: 14px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.reset.arm { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); padding-block: 30px; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">Interview prep · Messaging and distributed systems</div>
+  <h1>Event-Driven & Distributed Systems</h1>
+  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem, shows what happens inside, lets you step through it, and gives you something to try yourself. The goal is to understand, so you can reason through questions you've never seen.</p>
+  <ol class="path">
+    <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Try it yourself</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
+  </ol>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score" id="score">0 answered</div>
+    <button class="tbtn" id="missed" aria-pressed="false" type="button">Show only my mistakes</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="lab"></div>
+  <nav class="toc" aria-label="Topics">
+    <h2>Topics, in learning order</h2>
+    <ol id="toc"></ol>
+  </nav>
+  <div id="topics"></div>
+  <p class="empty" id="empty" hidden>No mistakes yet. Turn the filter off to keep going.</p>
+  <footer>
+    <p>Your quiz answers stay saved in this browser only.</p>
+    <button class="reset" id="reset" type="button">Reset all answers</button>
+  </footer>
+</main>
+
+<script>
+function T(label, cols, rows, m) { return Object.assign({ t: "table", label, cols, rows }, m || {}); }
+function TREE(label, levels, hl, names) { return { t: "tree", label, levels, hl: hl || [], names }; }
+const PAGE_ID = "eda-v1";
+const TRY_LABEL = "Try it yourself";
+const LAB = {
+  title: "What you need",
+  text: [
+    "Most tasks are C# console simulations (your `InterviewLab` project) or SQL in your `InterviewLab` database. A few use a local **RabbitMQ** in Docker, through its web UI, so no client library is needed.",
+    "You already use RabbitMQ, MassTransit, sagas and the outbox at work. This workbook is about the **why** underneath, so you can explain it and handle the follow-up questions."
+  ],
+  tips: [
+    "Start RabbitMQ (optional, needs Docker Desktop), then open http://localhost:15672 and log in with `guest` / `guest`.",
+    "The C# simulations use `System.Threading.Channels` as a stand-in broker, so you can see the effect without any setup."
+  ],
+  code: `docker run -d --name rabbit -p 5672:5672 -p 15672:15672 rabbitmq:3-management`
+};
+
+const SECTIONS = [
+/* ───────── 1 ───────── */
+{
+  id: "why", title: "Synchronous calls vs events",
+  problem: [
+    "An order service calls Payment, then Inventory, then Email, each over HTTP, and waits for every answer.",
+    "It works until one of them is slow or down. Then orders fail for reasons that have nothing to do with placing an order. Events are the main way to break that chain."
+  ],
+  predict: {
+    q: "The order API calls the Email service synchronously. Email is down for 10 minutes. What happens to orders during that time?",
+    opts: ["They fail or hang, even though sending an email isn't essential to placing an order", "They succeed, and emails are sent later automatically", "Only the emails fail", "The load balancer queues them"], a: 0,
+    why: "With a synchronous call, the caller can only succeed if every service it waits on is up at that moment."
+  },
+  model: [
+    "**Synchronous (request/response)**: the caller waits for the answer. Simple, and you know the result immediately.",
+    "But availability **multiplies**: if each of 3 services is up 99.9% of the time, the chain is up about 0.999 × 0.999 × 0.999 ≈ **99.7%**. Latency **adds up** too.",
+    "**Temporal coupling**: both sides must be running at the same moment.",
+    "**Messaging**: the producer hands a message to a broker and moves on. Consumers process it when they can. The broker absorbs traffic spikes (**load leveling**) and outages: messages wait.",
+    "**Command vs event**: a **command** says \"do this\" (`SendInvoiceEmail`): one handler, and it can be rejected. An **event** says \"this happened\" (`OrderPlaced`): past tense, any number of subscribers, and the producer doesn't know who they are.",
+    "The costs: **eventual consistency** (the email arrives a bit later), harder debugging across services, duplicates and ordering problems (topics 3–6), and queues you must monitor.",
+    "Synchronous is still right when the user needs the answer **now**: checking stock before showing \"Buy\", validating a card, or any query."
+  ],
+  steps: {
+    title: "Placing an order: a call chain vs events",
+    frames: [
+      { cap: "**Synchronous chain**: Order waits for Payment, then Inventory, then Email. Response time is the sum.",
+        blocks: [T("Synchronous", ["Call", "Takes", "Total so far"], [["Payment", "200 ms", "200 ms"], ["Inventory", "100 ms", "300 ms"], ["Email", "300 ms", "600 ms"], ["Respond to user", "", "600 ms"]], { hl: [3] })] },
+      { cap: "Email is down. The **whole order request fails**, although payment and stock were fine.",
+        blocks: [T("Synchronous", ["Call", "Result"], [["Payment", "✓"], ["Inventory", "✓"], ["Email", "✗ timeout"], ["Order", "✗ 500 error"]], { ok: [0, 1], no: [2, 3] })] },
+      { cap: "**With events**: Order does what it must (charge the card synchronously, save the order), publishes `OrderPlaced`, and responds. Inventory and Email react on their own time.",
+        blocks: [T("Event-driven", ["Step", "Takes"], [["Charge payment (still sync: the user needs this answer)", "200 ms"], ["Save order + publish OrderPlaced", "20 ms"], ["Respond to user", "≈ 220 ms total"]], { ok: [2] })] },
+      { cap: "Email is down. Its messages simply **wait in its queue**. Orders keep succeeding. When Email comes back, it works through the backlog.",
+        blocks: [T("Email queue over time", ["Time", "Messages waiting", "Email service"], [["10:00", "0", "down"], ["10:10", "340", "down"], ["10:11", "340 → 0", "back, catching up"]], { wait: [1], ok: [2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Work it out: a request depends on **5** services in a chain, each available 99.9% of the time. What's the chain's availability, and roughly how much downtime is that per 30-day month?",
+      ans: ["Chain availability = 0.999^5 ≈ **0.995** (99.5%).",
+            "A 30-day month has 30 × 24 = 720 hours. Downtime = 0.5% × 720 h ≈ **3.6 hours** per month. For a single 99.9% service it would be 0.1% × 720 h ≈ 43 minutes.",
+            "Every synchronous dependency you add multiplies in. That's the strongest argument for making non-essential steps asynchronous."] },
+    { do: "Optional (RabbitMQ). In the management UI, go to **Queues** → add a queue named `emails`. Open it, and use **Publish message** three times. Then use **Get messages**.",
+      ans: ["**Ready** shows 3: the messages are stored, waiting for a consumer, even though nothing is consuming. That's the temporal decoupling: the producer didn't need the consumer to be running."] },
+    { do: "Classify each message as a **command** or an **event**: `PlaceOrder`, `OrderPlaced`, `SendInvoiceEmail`, `PaymentFailed`, `ReserveStock`, `StockReserved`.",
+      ans: ["Commands (imperative, one intended handler): `PlaceOrder`, `SendInvoiceEmail`, `ReserveStock`.",
+            "Events (past tense, facts, any subscribers): `OrderPlaced`, `PaymentFailed`, `StockReserved`.",
+            "In MassTransit terms: you `Send` commands to a specific queue and `Publish` events to whoever subscribes."] }
+  ],
+  say: "Synchronous calls couple availability and latency: every dependency in the chain must be up, and their response times add up. Messaging decouples them in time, absorbs spikes, and lets services fail independently, at the cost of eventual consistency and more moving parts to monitor. I keep calls synchronous when the user needs the answer immediately, and use events for everything that can happen afterwards.",
+  qs: [
+    { q: "What's the key difference between a command and an event?",
+      opts: ["A command asks one handler to do something and can be rejected; an event announces a fact to any number of subscribers", "Commands are faster", "Events can't carry data", "There's no difference"], a: 0,
+      why: "Naming follows from it: commands are imperative (ReserveStock), events are past tense (StockReserved)." },
+    { q: "Which step should stay synchronous in a checkout?",
+      opts: ["Authorizing the payment, because the user must know right away if it failed", "Sending the confirmation email", "Updating the recommendation engine", "Writing analytics"], a: 0,
+      why: "Everything the user doesn't need to wait for can move to events." },
+    { q: "What is \"load leveling\" with a queue?",
+      opts: ["Spikes pile up in the queue and are processed at the consumer's steady pace, instead of overwhelming it", "Splitting messages evenly across brokers", "Compressing messages", "Deleting old messages"], a: 0,
+      why: "The cost is delay during the spike, not failure." }
+  ]
+},
+/* ───────── 2 ───────── */
+{
+  id: "brokers", title: "Queues, pub/sub and logs",
+  problem: [
+    "Message brokers look alike, but there are two different models underneath.",
+    "A **queue** hands each message to one worker and deletes it once it's done. A **log** keeps every message and lets each reader track its own position. RabbitMQ and Kafka are the classic examples of each."
+  ],
+  predict: {
+    q: "With Kafka, a new analytics service is added today. Can it read events that were published last week?",
+    opts: ["Yes, as long as they're still within the topic's retention period; it just starts reading from an earlier position", "No, messages are deleted once consumed", "Only if it subscribed last week", "Only the latest message"], a: 0,
+    why: "Kafka is a log: consuming doesn't delete anything. Each consumer group just remembers how far it has read."
+  },
+  model: [
+    "**Point-to-point queue**: each message goes to **one** consumer. Several consumers on one queue are **competing consumers**: they share the work. An acknowledged message is deleted.",
+    "**Pub/sub**: every subscriber gets its **own copy**. In RabbitMQ, producers publish to an **exchange**, which copies messages into every **queue** bound to it (fanout = all; direct = exact routing key; topic = pattern like `order.*`). Each service has its own queue.",
+    "**Log / stream** (Kafka, Azure Event Hubs): a topic is split into **partitions**; each is an append-only log. Messages are kept for a **retention** period no matter who has read them. Each **consumer group** tracks its own **offset** (position) per partition, so new readers can **replay** history.",
+    "Inside one consumer group, each partition is read by **one** consumer at a time. So the number of partitions caps how many consumers can work in parallel.",
+    "**RabbitMQ** is strong at flexible routing, per-message acks, priorities, delays and task queues. **Kafka** is strong at very high throughput, replay, ordering per partition, and keeping event history.",
+    "**MassTransit** hides most of this: `Publish` sends an event to an exchange named after the message type; `Send` sends a command straight to a queue."
+  ],
+  steps: {
+    title: "The same event in RabbitMQ and in Kafka",
+    frames: [
+      { cap: "**RabbitMQ, fanout exchange**: `OrderPlaced` is published once. The exchange puts a copy in each bound queue: email, inventory, analytics.",
+        blocks: [T("Exchange order-placed", ["Bound queue", "Gets a copy?"], [["email", "yes"], ["inventory", "yes"], ["analytics", "yes"]], { ok: [0, 1, 2] })] },
+      { cap: "**Inside the email queue**: two competing consumers share the work. Each message goes to one of them, and is **deleted** after its ack.",
+        blocks: [T("Queue email", ["Message", "Delivered to", "After ack"], [["#1", "consumer 1", "deleted"], ["#2", "consumer 2", "deleted"], ["#3", "consumer 1", "deleted"]], { hl: [0, 1, 2] })] },
+      { cap: "**Kafka**: the topic `orders` has 2 partitions. Each is a numbered, append-only log. Nothing is deleted when read.",
+        blocks: [T("Topic orders", ["Partition", "Offsets stored"], [["0", "0 1 2 3 4 5 6"], ["1", "0 1 2 3 4"]])] },
+      { cap: "Two consumer groups read the **same** data at their own pace. Their positions are independent.",
+        blocks: [T("Consumer group offsets", ["Group", "Partition 0 at", "Partition 1 at"], [["email", "6", "4"], ["analytics", "2", "1"]], { hl: [0, 1] })] },
+      { cap: "A new group `fraud` starts at offset 0 and **replays** everything still retained. With RabbitMQ, those messages would already be gone.",
+        blocks: [T("Consumer group offsets", ["Group", "Partition 0 at", "Partition 1 at"], [["email", "6", "4"], ["analytics", "2", "1"], ["fraud (new)", "0", "0"]], { ok: [2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Optional (RabbitMQ). Build pub/sub by hand: create a **fanout** exchange `order-placed`, create queues `email` and `inventory`, and bind both to the exchange (open the exchange → Bindings). Publish **one** message to the exchange. Check both queues.",
+      ans: ["Each queue now holds 1 message. One publish, two copies: that's pub/sub. Publishing to the exchange with no queues bound would have silently dropped the message."] },
+    { do: "Optional. In the `email` queue, use **Get messages** with Ack mode **\"Nack message requeue true\"**, then again with **\"Ack message requeue false\"**. Watch the Ready count.",
+      ans: ["Nack with requeue: the message goes back to the queue (count stays 1). Ack: the message is removed (count 0). In a queue, the ack is what deletes."] },
+    { do: "Pick a broker and explain why: (a) background jobs that resize uploaded images; (b) a clickstream of 1 million events per minute that three teams analyze differently and sometimes want to re-run from last week.",
+      ans: ["(a) **RabbitMQ** (or any work queue): each job should be done once by one worker, then forgotten. Competing consumers, retries and DLQs fit perfectly.",
+            "(b) **Kafka**: high volume, several independent readers (consumer groups), and replay from last week thanks to retention."] }
+  ],
+  say: "A queue delivers each message to one of the competing consumers and deletes it after the ack; pub/sub copies a message to every subscriber's queue, which in RabbitMQ is done by exchanges. A log like Kafka keeps messages for a retention period in partitions, and each consumer group tracks its own offset, so new consumers can replay history. Parallelism in a Kafka group is capped by the partition count.",
+  qs: [
+    { q: "A Kafka topic has 4 partitions. You run 6 consumers in one consumer group. How many are actually working?",
+      opts: ["4; the other 2 sit idle", "6", "1", "24"], a: 0,
+      why: "Each partition goes to only one consumer in a group. Add partitions to scale further." },
+    { q: "In RabbitMQ, what does an exchange do?",
+      opts: ["Receives published messages and routes copies to the queues bound to it", "Stores messages permanently", "Runs consumers", "Encrypts messages"], a: 0,
+      why: "Queues hold messages; exchanges only route them." },
+    { q: "Main reason to choose a log (Kafka) over a queue?",
+      opts: ["Several independent consumers and the ability to replay past events", "Simpler setup", "Per-message priorities", "Lower latency for single messages"], a: 0,
+      why: "With a queue, once a message is consumed and acked, it's gone." }
+  ]
+},
+/* ───────── 3 ───────── */
+{
+  id: "delivery", title: "Delivery guarantees",
+  problem: [
+    "Between \"message sent\" and \"message processed\", a network can drop packets and a process can crash.",
+    "A broker can promise **at-most-once** (may lose) or **at-least-once** (may duplicate). \"Exactly once\" is almost always at-least-once **plus** a consumer that handles duplicates safely."
+  ],
+  predict: {
+    q: "A consumer processes a message, updates the database, then crashes **before** sending the ack. What does RabbitMQ do?",
+    opts: ["Redelivers the message, so it will be processed again", "Deletes it", "Marks it as processed", "Waits forever"], a: 0,
+    why: "The broker never got the ack, so as far as it knows the message wasn't handled. It gives it to another consumer."
+  },
+  model: [
+    "**Ack after processing**: if you crash before the ack, the message comes back and runs again. You never lose it, but you can get **duplicates** = **at-least-once**.",
+    "**Ack before processing** (auto-ack): if you crash after the ack, the message is gone = **at-most-once**. Fine only when losing some messages is acceptable (for example, sampling metrics).",
+    "**Publisher side**: without **publisher confirms** (the broker saying \"stored\"), a crash or network blip can lose a message you think you sent. Retrying the publish can create duplicates.",
+    "**Durable** queues + **persistent** messages survive a broker restart.",
+    "**Exactly-once delivery** over an unreliable network isn't possible in general: the sender can never be sure whether a lost ack means \"not received\" or \"received, reply lost\". What systems offer is **exactly-once processing**: at-least-once delivery + idempotent handling (topic 4), or transactions inside one system (Kafka's read-process-write transactions).",
+    "**Prefetch** (QoS) sets how many unacked messages a consumer may hold at once. Too high, and one slow consumer hoards work."
+  ],
+  steps: {
+    title: "A crash between processing and ack",
+    frames: [
+      { cap: "The broker delivers message #7 (\"charge order 5\"). It's now **unacked**: delivered but not confirmed.",
+        blocks: [T("State", ["Step", "Consumer", "Database", "Broker"], [["1", "received #7", "", "#7 unacked"]], { hl: [0] })] },
+      { cap: "The consumer charges the customer and commits to its database.",
+        blocks: [T("State", ["Step", "Consumer", "Database", "Broker"], [["1", "received #7", "", "#7 unacked"], ["2", "processing", "charge saved ✓", "#7 unacked"]], { hl: [1] })] },
+      { cap: "It crashes **before** acking.",
+        blocks: [T("State", ["Step", "Consumer", "Database", "Broker"], [["1", "received #7", "", "#7 unacked"], ["2", "processing", "charge saved ✓", "#7 unacked"], ["3", "crashed", "", "#7 unacked"]], { no: [2] })] },
+      { cap: "The broker sees the connection drop and puts #7 back. Another consumer gets it, marked **redelivered**.",
+        blocks: [T("State", ["Step", "Consumer", "Database", "Broker"], [["4", "consumer B gets #7 (redelivered)", "", "#7 unacked"]], { hl: [0] })] },
+      { cap: "Without protection, consumer B charges **again**. At-least-once delivery turned into a double charge. Topic 4 fixes this on the consumer side.",
+        blocks: [T("State", ["Step", "Consumer", "Database", "Broker"], [["5", "B processes #7", "second charge ✗", "#7 acked"]], { no: [0] })] },
+      { cap: "**With auto-ack instead**: the broker deletes #7 the moment it's delivered. A crash during processing means the charge **never happens**. At-most-once: no duplicates, but losses.",
+        blocks: [T("Auto-ack", ["Step", "Consumer", "Broker"], [["1", "received #7", "#7 deleted immediately"], ["2", "crashed before saving", "nothing to redeliver"]], { no: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Optional (RabbitMQ). Publish a message to `email`. Use **Get messages** with **\"Nack message requeue true\"**, then **Get messages** again. Look at the message properties.",
+      ans: ["The second time, the message shows **Redelivered: true**. Consumers can see that flag, but it only says \"this may be a duplicate\", not \"this is a duplicate\". You still need idempotency."] },
+    { do: "Simulate at-least-once delivery. Each message has a 20% chance that the consumer \"crashes\" after doing the work but before acking. Run it and compare the counts.",
+      code: `var pending = new Queue<int>(Enumerable.Range(1, 100));   // 100 unique messages
+int processedCount = 0;
+var seen = new HashSet<int>();
+
+while (pending.Count > 0)
+{
+    var id = pending.Dequeue();
+    processedCount++;          // the work happens (e.g. charge the card)
+    seen.Add(id);
+    bool crashBeforeAck = Random.Shared.NextDouble() < 0.2;
+    if (crashBeforeAck) pending.Enqueue(id);   // no ack → broker redelivers
+}
+Console.WriteLine($"unique messages: {seen.Count}, times work was done: {processedCount}");`,
+      ans: ["Unique messages: 100. Times the work was done: around 125 (it varies). Nothing was lost, but about a quarter of the work ran twice or more.",
+            "If \"the work\" is a card charge, that's real money. That's why at-least-once must be paired with idempotent consumers."] },
+    { do: "For each case, would you accept **at-most-once** (may lose) or require **at-least-once** (may duplicate)? (a) CPU usage metrics sent every second; (b) \"order paid\" events; (c) \"user is typing…\" indicators in a chat.",
+      ans: ["(a) At-most-once is fine: one missing sample doesn't matter.",
+            "(b) At-least-once, with idempotent consumers: losing a payment event is unacceptable.",
+            "(c) At-most-once: a stale typing indicator is worse than a missing one."] }
+  ],
+  say: "If a consumer acks after processing, a crash before the ack causes redelivery, so delivery is at-least-once and duplicates happen; acking first gives at-most-once and can lose messages. On the publishing side I use publisher confirms and durable, persistent messages. True exactly-once delivery isn't achievable across a network, so I get exactly-once effects with at-least-once delivery plus idempotent consumers.",
+  qs: [
+    { q: "What's the risk of auto-ack (acking on delivery)?",
+      opts: ["If the consumer crashes while processing, the message is lost", "Duplicates", "Messages are delivered out of order", "The queue fills up"], a: 0,
+      why: "The broker already deleted it." },
+    { q: "A vendor says their broker has \"exactly-once delivery\". What should you ask?",
+      opts: ["What exactly it guarantees, and whether my consumer still needs to be idempotent (it almost always does)", "Nothing; that solves duplicates", "Whether it uses UDP", "How many partitions it has"], a: 0,
+      why: "Guarantees usually hold only inside their system, not across your database and side effects." },
+    { q: "What do publisher confirms protect against?",
+      opts: ["Thinking a message was sent when the broker never stored it", "Duplicate processing", "Slow consumers", "Message ordering problems"], a: 0,
+      why: "Without a confirm, a broker crash or network failure right after publishing silently loses the message." }
+  ]
+},
+/* ───────── 4 ───────── */
+{
+  id: "idempotency", title: "Idempotent consumers",
+  problem: [
+    "At-least-once delivery means duplicates **will** happen: redeliveries, publisher retries, outbox re-sends.",
+    "The consumer has to make processing the same message twice harmless. That's idempotency."
+  ],
+  predict: {
+    q: "Which handler is **naturally** idempotent (safe to run twice with the same message)?",
+    opts: ["`UPDATE Orders SET Status = 'Shipped' WHERE Id = 5`", "`UPDATE Accounts SET Balance = Balance - 100`", "`INSERT` a new Payment row", "Send a confirmation email"], a: 0,
+    why: "Setting a value to the same thing twice ends in the same state. Subtracting twice, inserting twice or emailing twice does not."
+  },
+  model: [
+    "**Naturally idempotent**: setting absolute values, upserts by a natural key, deletes.",
+    "**Not idempotent**: increments and decrements, inserts with new IDs, external side effects (emails, card charges).",
+    "**Deduplication by message ID**: every message carries a unique `MessageId` (MassTransit sets one). The consumer records processed IDs in a table with a **unique** constraint, **in the same database transaction** as the business change. A duplicate hits the unique constraint, so you skip it.",
+    "**Why the same transaction?** If you save the ID and the business change separately, a crash between the two leaves them disagreeing, and you either skip a real message or process a duplicate.",
+    "**External side effects**: pass an idempotency key to the provider (payment APIs like Stripe support this), or record your intent in your DB first and send exactly what's recorded.",
+    "**Version checks**: if events carry a version per entity, ignore any event older than the version you already applied. This handles duplicates and late arrivals together.",
+    "Keep the processed-ID table bounded: delete entries older than the longest time a redelivery could plausibly happen."
+  ],
+  steps: {
+    title: "A duplicate \"charge order 5\" message",
+    frames: [
+      { cap: "Message `7f3a` arrives: \"charge 100 for order 5\". The ProcessedMessages table doesn't have it.",
+        blocks: [T("ProcessedMessages", ["MessageId"], [["(empty)"]]), T("Payments", ["OrderId", "Amount"], [["(empty)", ""]])] },
+      { cap: "In **one** transaction: insert `7f3a` into ProcessedMessages, insert the payment, commit. Then the ack is lost (crash).",
+        blocks: [T("ProcessedMessages", ["MessageId"], [["7f3a"]], { ok: [0] }), T("Payments", ["OrderId", "Amount"], [["5", "100"]], { ok: [0] })] },
+      { cap: "The broker redelivers `7f3a`. The handler starts a transaction and tries to insert `7f3a`: **unique key violation**. It rolls back and acks. No second charge.",
+        blocks: [T("ProcessedMessages", ["MessageId"], [["7f3a (already there → skip)"]], { hl: [0] }), T("Payments", ["OrderId", "Amount"], [["5", "100"]], { ok: [0] })] },
+      { cap: "Without deduplication, the redelivery would have inserted a second payment.",
+        blocks: [T("Payments (no dedupe)", ["OrderId", "Amount"], [["5", "100"], ["5", "100 ✗ duplicate"]], { no: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "In SSMS on InterviewLab: create a `ProcessedMessages` table, then write a script that \"consumes\" a message meaning \"add 100 to account 1\" **idempotently**, using a fixed message ID. Run your script twice and check Alice's balance.",
+      ans: ["After two runs, the balance went up by 100 only once. The second run found the message ID and skipped the update.",
+            "The primary key also protects you if two consumers run the same message at the same moment: one of the inserts fails, its transaction rolls back."],
+      ansCode: `CREATE TABLE ProcessedMessages (
+  MessageId   UNIQUEIDENTIFIER PRIMARY KEY,
+  ProcessedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+
+DECLARE @msg UNIQUEIDENTIFIER = 'C9A1F5E2-3B4D-4E6F-8A7B-1C2D3E4F5A6B';
+SET XACT_ABORT ON;
+BEGIN TRAN;
+IF NOT EXISTS (SELECT 1 FROM ProcessedMessages WHERE MessageId = @msg)
+BEGIN
+  INSERT ProcessedMessages (MessageId) VALUES (@msg);
+  UPDATE Accounts SET Balance = Balance + 100 WHERE Id = 1;
+END
+COMMIT;
+
+SELECT * FROM Accounts;` },
+    { do: "For each handler, say whether it's idempotent, and how you'd make it safe if not: (a) set a user's email to the value in the event; (b) add loyalty points for an order; (c) send a welcome email; (d) delete a cart.",
+      ans: ["(a) Idempotent: setting the same value twice is fine.",
+            "(b) Not: points would be added twice. Fix: dedupe by message ID, or store points per order ID with a unique constraint, so the same order can't add points twice.",
+            "(c) Not: two emails. Fix: record \"welcome sent for user X\" with a unique constraint in the same transaction as queuing the email, and send from that record.",
+            "(d) Idempotent: deleting something already deleted changes nothing."] }
+  ],
+  say: "With at-least-once delivery, duplicates are guaranteed, so consumers must be idempotent. Some operations are naturally idempotent, like setting a value or deleting. For the rest I deduplicate by message ID, storing it with a unique constraint in the same transaction as the business change, so the check and the change can't get out of sync. For external calls I pass idempotency keys, and I can use per-entity versions to ignore stale events.",
+  qs: [
+    { q: "Why must the processed message ID be saved in the **same** transaction as the business change?",
+      opts: ["Otherwise a crash between the two leaves them out of sync, causing a skipped message or a duplicate", "It's faster", "The broker requires it", "It isn't necessary"], a: 0,
+      why: "Either both happen, or neither does." },
+    { q: "A consumer runs `Balance = Balance + @amount`. How do you make it safe against duplicates?",
+      opts: ["Deduplicate by message ID (or record the transfer by a unique transfer ID) in the same transaction", "Run it twice to be sure", "Use auto-ack", "Use NOLOCK"], a: 0,
+      why: "Increments aren't idempotent on their own." },
+    { q: "Is the RabbitMQ `redelivered` flag enough to detect duplicates?",
+      opts: ["No. It means \"possibly seen before\", and publisher retries create duplicates without the flag", "Yes, always", "Only in Kafka", "Only for persistent messages"], a: 0,
+      why: "Use your own message IDs." }
+  ]
+},
+/* ───────── 5 ───────── */
+{
+  id: "outbox", title: "The outbox pattern",
+  problem: [
+    "Saving an order and publishing `OrderPlaced` are writes to **two different systems**: your database and your broker. There's no transaction that covers both.",
+    "If one succeeds and the other fails, the system is inconsistent. This is the **dual-write problem**, and the outbox pattern is the standard fix."
+  ],
+  predict: {
+    q: "Code saves the order, then publishes `OrderPlaced`. The broker is unreachable when publishing. What state are we in?",
+    opts: ["The order exists, but no one is told, so inventory and email never react", "Both are rolled back automatically", "The database retries the publish", "The order is deleted"], a: 0,
+    why: "The database commit already happened. The failed publish can't undo it."
+  },
+  model: [
+    "**Dual-write problem**: two writes to two systems can't be made atomic.",
+    "Save, then publish: the publish can fail, so the event is lost. Publish, then save: the save can fail, so consumers act on an order that doesn't exist.",
+    "**Outbox**: in the **same database transaction**, save the order **and** insert a row into an `Outbox` table (message type, payload, ID). It's one commit: both or neither.",
+    "A background **relay** reads unsent outbox rows, publishes them to the broker, and marks them sent.",
+    "The relay can crash after publishing but before marking the row sent, so it publishes again. **The outbox gives at-least-once publishing**, which means consumers still need to be idempotent (topic 4).",
+    "Relay options: **polling** the table (simple), or **change data capture** (CDC, for example Debezium) reading the database's own log.",
+    "**Inbox**: the consumer-side version, which is the deduplication table from topic 4. MassTransit's EF Core transactional outbox and inbox implement both."
+  ],
+  steps: {
+    title: "Placing an order with and without an outbox",
+    frames: [
+      { cap: "**Without an outbox**: the order is committed, then the publish fails. The order exists, but the rest of the system never hears about it.",
+        blocks: [T("Without outbox", ["Step", "Result"], [["INSERT Orders, COMMIT", "✓ saved"], ["Publish OrderPlaced", "✗ broker down"], ["Inventory / email", "never notified"]], { ok: [0], no: [1, 2] })] },
+      { cap: "**With an outbox**: one transaction writes both the order and the message row. If anything fails, both roll back together.",
+        blocks: [{ t: "code", code: `BEGIN TRAN;
+INSERT Orders (...) VALUES (...);
+INSERT Outbox (Type, Payload) VALUES ('OrderPlaced', '{"orderId":42}');
+COMMIT;` }, T("Outbox", ["Id", "Type", "SentAt"], [["101", "OrderPlaced", "NULL"]], { hl: [0] })] },
+      { cap: "The relay polls for unsent rows, publishes each one, then marks it sent. If the broker is down, it just tries again later. Nothing is lost.",
+        blocks: [T("Outbox", ["Id", "Type", "SentAt"], [["101", "OrderPlaced", "10:00:02"]], { ok: [0] })] },
+      { cap: "If the relay crashes **after** publishing but **before** marking the row, it publishes 101 again after restarting. Consumers see a duplicate and must deduplicate it.",
+        blocks: [T("Relay", ["Step", "Result"], [["Publish 101", "✓"], ["Crash before UPDATE SentAt", "row still unsent"], ["Restart, publish 101 again", "duplicate → consumer dedupes"]], { wait: [1], hl: [2] })] }
+    ]
+  },
+  tryit: [
+    { do: "In SSMS, create an `Outbox` table. Then write one transaction that inserts a customer **and** an outbox row. Make the second insert fail on purpose (for example, a NULL in a NOT NULL column) with `SET XACT_ABORT ON`. Check both tables.",
+      ans: ["Neither the customer nor the outbox row exists: the failure rolled back both. That's the whole point: the business change and the message are saved together or not at all."],
+      ansCode: `CREATE TABLE Outbox (
+  Id        BIGINT IDENTITY PRIMARY KEY,
+  Type      NVARCHAR(100) NOT NULL,
+  Payload   NVARCHAR(MAX) NOT NULL,
+  CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+  SentAt    DATETIME2 NULL
+);
+
+SET XACT_ABORT ON;
+BEGIN TRAN;
+INSERT Customers (Name, Email, City) VALUES ('Outbox Test', 'ob@mail.com', 'Dhaka');
+INSERT Outbox (Type, Payload) VALUES ('CustomerCreated', NULL);   -- fails: Payload is NOT NULL
+COMMIT;
+
+SELECT * FROM Customers WHERE Email = 'ob@mail.com';   -- no rows
+SELECT * FROM Outbox;                                  -- no rows` },
+    { do: "Write a polling relay in C#: every second, read unsent outbox rows in order, \"publish\" each by printing it, then set `SentAt`. Insert a few rows, run it, and **kill the app** during the 2-second pause after a print. Restart it. What happens? (Needs `dotnet add package Microsoft.Data.SqlClient`.)",
+      ans: ["The row you killed it on is printed **again** after the restart, because `SentAt` was never set. That's at-least-once publishing in action."],
+      ansCode: `using Microsoft.Data.SqlClient;
+
+var cs = "Server=localhost;Database=InterviewLab;Trusted_Connection=True;TrustServerCertificate=True";
+while (true)
+{
+    await using var conn = new SqlConnection(cs);
+    await conn.OpenAsync();
+    var rows = new List<(long Id, string Type, string Payload)>();
+    await using (var cmd = new SqlCommand(
+        "SELECT TOP 10 Id, Type, Payload FROM Outbox WHERE SentAt IS NULL ORDER BY Id", conn))
+    await using (var r = await cmd.ExecuteReaderAsync())
+        while (await r.ReadAsync()) rows.Add((r.GetInt64(0), r.GetString(1), r.GetString(2)));
+
+    foreach (var row in rows)
+    {
+        Console.WriteLine($"PUBLISH {row.Id} {row.Type}: {row.Payload}");   // pretend broker
+        await Task.Delay(2000);                                             // kill the app here
+        await using var upd = new SqlCommand("UPDATE Outbox SET SentAt = SYSDATETIME() WHERE Id = @id", conn);
+        upd.Parameters.AddWithValue("@id", row.Id);
+        await upd.ExecuteNonQueryAsync();
+    }
+    await Task.Delay(1000);
+}` }
+  ],
+  say: "Saving to the database and publishing to a broker are two writes with no shared transaction, so either can fail on its own. With the outbox pattern, I write the message into an outbox table in the same transaction as the business change, and a relay publishes it afterwards by polling or CDC. That guarantees nothing is lost, but the relay can publish twice, so consumers stay idempotent, which is the inbox side.",
+  qs: [
+    { q: "What problem does the outbox pattern solve?",
+      opts: ["Saving data and publishing a message atomically, when they go to two different systems", "Slow consumers", "Message ordering across partitions", "Broker security"], a: 0,
+      why: "It turns two writes into one database transaction plus a reliable background publish." },
+    { q: "With an outbox, why do consumers still need to be idempotent?",
+      opts: ["The relay can publish the same row twice if it crashes after publishing but before marking it sent", "The outbox deletes messages", "Consumers run inside the outbox transaction", "They don't"], a: 0,
+      why: "Outbox = at-least-once publishing." },
+    { q: "What is CDC in the context of an outbox relay?",
+      opts: ["Reading new outbox rows from the database's change log instead of polling the table", "A message format", "A broker type", "A type of index"], a: 0,
+      why: "Tools like Debezium do this; it's lower latency and lower load than polling." }
+  ]
+},
+/* ───────── 6 ───────── */
+{
+  id: "ordering", title: "Ordering and partitioning",
+  problem: [
+    "`OrderCreated`, `OrderPaid`, `OrderCancelled` must be applied in that order for the same order.",
+    "But the first thing you do to scale is add more consumers, and that quietly breaks ordering."
+  ],
+  predict: {
+    q: "A RabbitMQ queue has 3 competing consumers. Two messages for order 5: `Created`, then `Paid`. Could `Paid` be processed before `Created`?",
+    opts: ["Yes. Different consumers work in parallel, and one may simply be faster", "No, queues are first-in-first-out, so processing is in order", "Only if the broker restarts", "Only with Kafka"], a: 0,
+    why: "The queue hands them out in order, but nothing makes the consumers finish in order. Retries and requeues reorder things too."
+  },
+  model: [
+    "A queue delivers in order, but with N consumers working in parallel, the **completion** order isn't guaranteed. Retries also put messages back out of order.",
+    "Global ordering of everything requires one consumer: slow. Usually you only need ordering **per entity** (per order, per account).",
+    "**Kafka**: messages with the same **key** always go to the same partition (`hash(key) % partitions`). Each partition is read by one consumer in a group. Result: ordering per key, and parallelism across keys.",
+    "**RabbitMQ**: use a consistent-hash exchange, \"single active consumer\" queues, or design consumers to tolerate disorder.",
+    "**Tolerating disorder**: give events a **version** per entity and apply version N only after N−1 (otherwise wait or retry); or design state changes so order doesn't matter; or have the consumer re-read the current state from the source.",
+    "Changing the number of partitions reshuffles which keys go where, so ordering can break during the change.",
+    "**Hot partition**: one key with huge traffic (a celebrity, a giant customer) overloads its single partition."
+  ],
+  steps: {
+    title: "Two events for order 5",
+    frames: [
+      { cap: "The queue holds `Created #5`, `Paid #5`, `Created #9`. Two competing consumers pick them up.",
+        blocks: [T("Queue", ["Position", "Message"], [["1", "Created #5"], ["2", "Paid #5"], ["3", "Created #9"]])] },
+      { cap: "Consumer 1 takes `Created #5` but is slow. Consumer 2 takes `Paid #5` and finishes first. \"Pay\" runs for an order that doesn't exist yet: error or corrupted state.",
+        blocks: [T("Processing", ["Time", "Consumer 1", "Consumer 2"], [["t1", "Created #5 (slow…)", "Paid #5"], ["t2", "", "✗ order 5 not found"], ["t3", "Created #5 done", ""]], { no: [1] })] },
+      { cap: "**Kafka with key = order ID**: hash(5) % 3 = 2, so every event for order 5 goes to partition 2, and only consumer B reads it, in order.",
+        blocks: [T("Partitions", ["Partition", "Events", "Read by"], [["0", "Created #9, Paid #9", "consumer A"], ["1", "Created #7", "consumer C"], ["2", "Created #5, Paid #5", "consumer B"]], { ok: [2] })] },
+      { cap: "Different orders still run in parallel on different partitions. Ordering is per key, not global.",
+        blocks: [T("Parallel work", ["Consumer", "Working on"], [["A", "order 9"], ["B", "order 5"], ["C", "order 7"]], { ok: [0, 1, 2] })] },
+      { cap: "**Version check** (works with any broker): order 5 is at version 1. Event version 3 arrives early. The consumer waits or retries it until version 2 has been applied.",
+        blocks: [T("Order 5", ["Event version arrives", "Current version", "Action"], [["3", "1", "too early → retry later"], ["2", "1", "apply → now 2"], ["3 (retry)", "2", "apply → now 3"]], { wait: [0], ok: [1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Run this simulation: 3 competing consumers take messages from one queue, each with a random delay. Count how many \"OUT OF ORDER\" lines you get. Then **change it** so each order always goes to the same consumer (hint: one channel per consumer, chosen by `order % 3`) and run again.",
+      code: `using System.Collections.Concurrent;
+using System.Threading.Channels;
+
+var queue = Channel.CreateUnbounded<(int Order, int Seq)>();
+for (int seq = 1; seq <= 5; seq++)
+    for (int order = 1; order <= 3; order++)
+        await queue.Writer.WriteAsync((order, seq));
+queue.Writer.Complete();
+
+var lastSeq = new ConcurrentDictionary<int, int>();
+
+async Task Consumer(string name)
+{
+    await foreach (var m in queue.Reader.ReadAllAsync())
+    {
+        await Task.Delay(Random.Shared.Next(1, 30));
+        var prev = lastSeq.GetValueOrDefault(m.Order);
+        if (m.Seq < prev) Console.WriteLine($"{name}: order {m.Order} seq {m.Seq} after {prev}  OUT OF ORDER");
+        lastSeq[m.Order] = Math.Max(prev, m.Seq);
+    }
+}
+await Task.WhenAll(Consumer("c1"), Consumer("c2"), Consumer("c3"));`,
+      ans: ["Competing consumers: several OUT OF ORDER lines on most runs.",
+            "Partitioned version: none. Each order's messages flow through one channel and one consumer, which is exactly what a Kafka partition key gives you."],
+      ansCode: `var parts = Enumerable.Range(0, 3).Select(_ => Channel.CreateUnbounded<(int Order, int Seq)>()).ToArray();
+for (int seq = 1; seq <= 5; seq++)
+    for (int order = 1; order <= 3; order++)
+        await parts[order % 3].Writer.WriteAsync((order, seq));   // same order → same partition
+foreach (var p in parts) p.Writer.Complete();
+
+async Task Consumer(string name, Channel<(int Order, int Seq)> part)
+{
+    await foreach (var m in part.Reader.ReadAllAsync())
+    {
+        await Task.Delay(Random.Shared.Next(1, 30));
+        var prev = lastSeq.GetValueOrDefault(m.Order);
+        if (m.Seq < prev) Console.WriteLine("OUT OF ORDER");
+        lastSeq[m.Order] = Math.Max(prev, m.Seq);
+    }
+}
+await Task.WhenAll(Consumer("c1", parts[0]), Consumer("c2", parts[1]), Consumer("c3", parts[2]));` },
+    { do: "Choose a partition key for each: (a) bank transactions; (b) chat messages; (c) page-view analytics.",
+      ans: ["(a) **Account ID**: each account's transactions must apply in order; different accounts can run in parallel.",
+            "(b) **Conversation ID**: messages within one chat must stay in order.",
+            "(c) Order barely matters, so pick something that spreads load evenly, such as user ID or even random. Avoid something like page URL, where the home page would become a hot partition."] }
+  ],
+  say: "A queue hands messages out in order, but competing consumers and retries can complete them out of order. Usually I only need ordering per entity, so I partition by a key, like a Kafka partition key or a consistent-hash exchange, which keeps one entity's messages on one consumer while different entities run in parallel. Where that's not possible, I use per-entity version numbers so consumers can detect and handle out-of-order events.",
+  qs: [
+    { q: "In Kafka, how do you guarantee all events for one customer are processed in order?",
+      opts: ["Use the customer ID as the message key, so they all land in the same partition", "Use one partition per message", "Add more consumers", "Kafka orders everything globally"], a: 0,
+      why: "Order is only guaranteed within a partition." },
+    { q: "What's a hot partition?",
+      opts: ["One partition getting far more traffic than others, usually because one key is very busy", "A partition on an overheating disk", "A partition with no consumers", "A partition that was just created"], a: 0,
+      why: "Fixes: a better key, splitting the hot key, or handling that key separately." },
+    { q: "Why can retries break ordering even with a single consumer?",
+      opts: ["A failed message is retried later, after newer messages were already processed", "Retries are faster", "Retries change the message key", "They can't"], a: 0,
+      why: "That's another reason version checks are useful." }
+  ]
+},
+/* ───────── 7 ───────── */
+{
+  id: "retries", title: "Retries, backoff and dead-letter queues",
+  problem: [
+    "Some failures are temporary (a database timeout) and some are permanent (invalid data).",
+    "Retrying the wrong way makes outages worse. Not retrying loses work. And one bad message, retried forever, can block a whole queue."
+  ],
+  predict: {
+    q: "A message contains invalid JSON. The consumer throws, the message is requeued, it fails again instantly, forever. What is this, and what's the fix?",
+    opts: ["A poison message; after a set number of attempts, move it to a dead-letter queue", "A deadlock; restart the broker", "Backpressure; add more consumers", "Normal behavior"], a: 0,
+    why: "Retrying can't fix bad data. The message needs to be set aside so the rest of the queue keeps moving, and so someone can look at it."
+  },
+  model: [
+    "**Transient** errors (timeouts, a deadlock victim, 503) may succeed if you try again. **Permanent** errors (validation failure, bad format, 400) never will. Retry only transient ones.",
+    "**Immediate retries** handle tiny blips. **Delayed retries with exponential backoff** (1 s, 2 s, 4 s, 8 s…) handle short outages without hammering the struggling service. Always cap the number of attempts.",
+    "**Jitter**: add randomness to each delay. Otherwise thousands of clients that failed together all retry at the same instant (a **retry storm**) and knock the service down again as it recovers.",
+    "**Circuit breaker**: after too many failures, stop calling the dependency for a while (**open**), then let one trial request through (**half-open**). If it works, go back to normal (**closed**). It fails fast instead of piling up waiting calls.",
+    "**Dead-letter queue (DLQ)**: where messages go after the final attempt, with the error attached. Alert on it. Someone inspects, fixes the cause, and replays the messages.",
+    "In RabbitMQ: set `x-dead-letter-exchange` on the queue; a rejected (not requeued) message goes there. In MassTransit: `UseMessageRetry`, `UseDelayedRedelivery`, and the automatic `_error` queue.",
+    "Every remote call needs a **timeout**, and the total retry time must fit inside your caller's own timeout. Retries require idempotency (topic 4)."
+  ],
+  steps: {
+    title: "Exponential backoff, then a poison message",
+    frames: [
+      { cap: "Attempt 1 fails with a database timeout (transient). Wait about 1 second.",
+        blocks: [T("Attempts", ["Attempt", "Result", "Wait before next"], [["1", "timeout", "1 s"]], { no: [0] })] },
+      { cap: "Attempts 2 and 3 also fail. The waits double: 2 s, then 4 s. The database gets breathing room to recover.",
+        blocks: [T("Attempts", ["Attempt", "Result", "Wait before next"], [["1", "timeout", "1 s"], ["2", "timeout", "2 s"], ["3", "timeout", "4 s"]], { no: [0, 1, 2] })] },
+      { cap: "Attempt 4 succeeds: the database is back. Total delay = 1 + 2 + 4 = 7 seconds, and the message was not lost.",
+        blocks: [T("Attempts", ["Attempt", "Result", "Wait before next"], [["1", "timeout", "1 s"], ["2", "timeout", "2 s"], ["3", "timeout", "4 s"], ["4", "✓ success", "—"]], { ok: [3] })] },
+      { cap: "**Poison message**: invalid JSON fails instantly on every attempt. After the 5th, it goes to the DLQ with the error. The queue keeps moving.",
+        blocks: [T("Poison message", ["Attempt", "Result"], [["1–5", "JSON parse error"], ["after 5", "→ orders-dlq (with error details)"]], { no: [0], hl: [1] })] },
+      { cap: "**Circuit breaker states** for calls to a payment API.",
+        blocks: [T("Circuit breaker", ["State", "Behavior", "Moves to"], [["Closed", "calls go through, failures counted", "Open, after e.g. 5 failures in a row"], ["Open", "calls fail immediately, no waiting", "Half-open, after e.g. 30 s"], ["Half-open", "one trial call allowed", "Closed if it works, Open if not"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Optional (RabbitMQ). Create queue `work-dlq`. Then create queue `work` with two arguments: `x-dead-letter-exchange` = (empty string) and `x-dead-letter-routing-key` = `work-dlq`. Publish a message to `work`, then use **Get messages** with **\"Reject requeue false\"**.",
+      ans: ["The message disappears from `work` and appears in `work-dlq`. A rejected message was routed through the default exchange to the queue named by the routing key. Open it to see the `x-death` header, which records why and from where it was dead-lettered."] },
+    { do: "Write a retry helper `RetryAsync(Func<Task> action, int maxAttempts)` with exponential backoff (1 s, 2 s, 4 s…) plus random jitter. Test it with an action that fails the first 3 times.",
+      ans: ["It should succeed on attempt 4 after roughly 7 seconds of waiting, plus jitter. In real .NET code you'd use Polly or `Microsoft.Extensions.Http.Resilience` instead of writing your own, but writing one shows exactly what they do."],
+      ansCode: `async Task RetryAsync(Func<Task> action, int maxAttempts)
+{
+    for (int attempt = 1; ; attempt++)
+    {
+        try { await action(); return; }
+        catch (Exception ex) when (attempt < maxAttempts)
+        {
+            var delay = TimeSpan.FromSeconds(Math.Pow(2, attempt - 1))
+                      + TimeSpan.FromMilliseconds(Random.Shared.Next(0, 300));   // jitter
+            Console.WriteLine($"attempt {attempt} failed ({ex.Message}), waiting {delay.TotalSeconds:F1}s");
+            await Task.Delay(delay);
+        }
+    }
+}
+
+int calls = 0;
+await RetryAsync(async () =>
+{
+    calls++;
+    if (calls <= 3) throw new TimeoutException("db timeout");
+    Console.WriteLine($"succeeded on call {calls}");
+}, maxAttempts: 5);` },
+    { do: "Work it out: 5 attempts, waits double starting at 1 s, no jitter. What's the longest total time spent waiting before the message goes to the DLQ?",
+      ans: ["5 attempts have 4 waits between them: 1 + 2 + 4 + 8 = **15 seconds**.",
+            "If the caller has a 10-second timeout, this retry policy can't fit inside it. Retry budgets must fit the caller's timeout."] }
+  ],
+  say: "I retry only transient errors, with capped exponential backoff and jitter so clients don't retry in sync and cause a retry storm. A circuit breaker stops calls to a failing dependency for a while so we fail fast. After the final attempt, a message goes to a dead-letter queue with the error, where it's alerted on, investigated and replayed. Permanent errors like validation failures go straight there. All of this requires idempotent handlers.",
+  qs: [
+    { q: "Why add jitter to backoff delays?",
+      opts: ["So many clients that failed at the same time don't all retry at the same instant", "To make retries faster", "To encrypt the retries", "To keep messages in order"], a: 0,
+      why: "Synchronized retries can keep a recovering service down." },
+    { q: "Which error should **not** be retried?",
+      opts: ["400 Bad Request because a required field is missing", "503 Service Unavailable", "A connection timeout", "A SQL deadlock victim error"], a: 0,
+      why: "The same input will fail the same way. Send it to the DLQ or reject it." },
+    { q: "What does an open circuit breaker do?",
+      opts: ["Fails calls immediately without contacting the dependency, until a cool-down passes", "Retries more aggressively", "Sends calls to a DLQ", "Restarts the dependency"], a: 0,
+      why: "It protects your threads and gives the dependency room to recover." }
+  ]
+},
+/* ───────── 8 ───────── */
+{
+  id: "sagas", title: "Sagas",
+  problem: [
+    "A business process spans several services, each with its own database: order, payment, inventory, shipping.",
+    "There's no transaction across them. If step 3 fails, steps 1 and 2 have already been committed elsewhere, and they must be undone with **business actions**."
+  ],
+  predict: {
+    q: "The payment succeeded, then reserving stock failed. There's no shared transaction. What should happen?",
+    opts: ["Run a compensating action: refund the payment and cancel the order", "Roll back the payment database", "Ignore it", "Retry forever"], a: 0,
+    why: "The payment is already committed in another service. The only way back is another business operation that reverses its effect."
+  },
+  model: [
+    "A **saga** is a sequence of **local transactions**, one per service. Each one triggers the next, through events or commands.",
+    "If a step fails, the saga runs **compensating transactions** for the steps already done, in reverse: refund the payment, release the stock. These are business actions, not database rollbacks.",
+    "**Choreography**: services react to each other's events (`OrderPlaced` → Payment charges → `PaymentSucceeded` → Inventory reserves…). No central coordinator. Simple for a few steps, but the overall flow isn't visible in any one place, and it's easy to create tangled dependencies.",
+    "**Orchestration**: a saga orchestrator (a state machine, like a MassTransit saga) sends commands and records the state for each order. The flow is visible in one place; the orchestrator is one more thing to run and persist.",
+    "Compensations must be **idempotent** and must eventually succeed (retry them). Steps that **can't** be undone (an email sent, goods shipped) go as **late** as possible in the saga.",
+    "**Weak isolation**: other requests can see in-between states (paid but not yet reserved). Model them explicitly with states like `Pending`, so nothing treats the order as final too early.",
+    "**Timeouts**: if a reply never comes, the saga needs a deadline that triggers compensation or an alert."
+  ],
+  steps: {
+    title: "An orchestrated order saga where stock reservation fails",
+    frames: [
+      { cap: "The orchestrator starts a saga for order 42 and sends `ChargePayment`.",
+        blocks: [T("Saga for order 42", ["Step", "Orchestrator sends / receives", "State"], [["1", "→ ChargePayment", "AwaitingPayment"]], { hl: [0] })] },
+      { cap: "Payment replies `PaymentCharged`. The orchestrator records it and sends `ReserveStock`.",
+        blocks: [T("Saga for order 42", ["Step", "Orchestrator sends / receives", "State"], [["1", "→ ChargePayment", "AwaitingPayment"], ["2", "← PaymentCharged, → ReserveStock", "AwaitingStock"]], { ok: [1] })] },
+      { cap: "Inventory replies `StockReservationFailed` (out of stock). The orchestrator switches to compensation and sends `RefundPayment`.",
+        blocks: [T("Saga for order 42", ["Step", "Orchestrator sends / receives", "State"], [["1", "→ ChargePayment", "AwaitingPayment"], ["2", "← PaymentCharged, → ReserveStock", "AwaitingStock"], ["3", "← StockReservationFailed, → RefundPayment", "Compensating"]], { no: [2] })] },
+      { cap: "Payment replies `PaymentRefunded`. The saga ends as `Cancelled` and publishes `OrderCancelled`, so the customer can be told.",
+        blocks: [T("Saga for order 42", ["Step", "Orchestrator sends / receives", "State"], [["4", "← PaymentRefunded, publish OrderCancelled", "Cancelled"]], { ok: [0] })] },
+      { cap: "The same flow with **choreography**: no orchestrator. Each service listens for events and reacts.",
+        blocks: [T("Choreography", ["Service", "Listens for", "Then publishes"], [["Payment", "OrderPlaced", "PaymentCharged"], ["Inventory", "PaymentCharged", "StockReserved / StockReservationFailed"], ["Payment", "StockReservationFailed", "PaymentRefunded"], ["Order", "PaymentRefunded", "OrderCancelled"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Write a tiny orchestrator as a C# console app: an `enum` of states, a method that handles each reply and returns the next command, and a loop that simulates the three services with a random 30% chance that stock reservation fails. Print the state after each step.",
+      ans: ["On a success run: AwaitingPayment → AwaitingStock → AwaitingShipment → Completed. On a failure run: … → Compensating → Cancelled, with a refund in between.",
+            "This is the same idea as a MassTransit state machine saga, minus the persistence and messaging."],
+      ansCode: `enum S { AwaitingPayment, AwaitingStock, AwaitingShipment, Compensating, Completed, Cancelled }
+
+var state = S.AwaitingPayment;
+string reply = "PaymentCharged";   // simulated payment always succeeds
+
+while (state is not (S.Completed or S.Cancelled))
+{
+    (state, var command) = (state, reply) switch
+    {
+        (S.AwaitingPayment, "PaymentCharged")        => (S.AwaitingStock, "ReserveStock"),
+        (S.AwaitingStock, "StockReserved")           => (S.AwaitingShipment, "ShipOrder"),
+        (S.AwaitingStock, "StockReservationFailed")  => (S.Compensating, "RefundPayment"),
+        (S.AwaitingShipment, "OrderShipped")         => (S.Completed, "(none)"),
+        (S.Compensating, "PaymentRefunded")          => (S.Cancelled, "(none)"),
+        _ => throw new InvalidOperationException($"{reply} not expected in {state}")
+    };
+    Console.WriteLine($"→ {state,-17} send {command}");
+
+    reply = command switch   // simulated services
+    {
+        "ReserveStock"  => Random.Shared.NextDouble() < 0.3 ? "StockReservationFailed" : "StockReserved",
+        "ShipOrder"     => "OrderShipped",
+        "RefundPayment" => "PaymentRefunded",
+        _ => ""
+    };
+}` },
+    { do: "Design a travel booking saga: flight, hotel and car rental, each a separate service. The flight ticket is **non-refundable**. In what order should the steps run, and what's each compensation?",
+      ans: ["Put the step that can't be undone **last**: book the hotel and car first (both cancellable), then the non-refundable flight. If the flight fails, cancel the car and the hotel.",
+            "Compensations: hotel → cancel reservation; car → cancel rental. Once the flight succeeds, the saga is complete and nothing needs undoing.",
+            "The step that can't be compensated is called the **pivot**. Everything before it must be undoable; everything after it must be retried until it succeeds."] }
+  ],
+  say: "A saga splits a cross-service operation into local transactions, and if a step fails it runs compensating actions for the completed steps, like a refund instead of a rollback. Choreography uses events between services with no coordinator; orchestration uses a state machine that sends commands and tracks progress, which is easier to see and change. Compensations must be idempotent and retried, steps that can't be undone go last, and intermediate states are modeled explicitly because sagas don't give isolation.",
+  qs: [
+    { q: "Choreography vs orchestration: what's a downside of choreography as the process grows?",
+      opts: ["The overall flow isn't visible in one place, and services become entangled through each other's events", "It needs a distributed transaction", "It can't handle failures", "It's slower"], a: 0,
+      why: "Orchestration puts the flow in one state machine, at the cost of running one more component." },
+    { q: "How is a compensating transaction different from a rollback?",
+      opts: ["It's a new business action that reverses an effect that was already committed, like a refund", "It's the same thing", "It deletes rows from the log", "It only works in SQL Server"], a: 0,
+      why: "The original payment really happened and stays in the history. The refund is a second, visible operation." },
+    { q: "Where should a step that can't be compensated (like sending goods) go in a saga?",
+      opts: ["As late as possible, after the steps that might still fail", "First", "In the middle", "It doesn't matter"], a: 0,
+      why: "Then a failure earlier never forces you to undo something undoable." }
+  ]
+},
+/* ───────── 9 ───────── */
+{
+  id: "es", title: "Event sourcing and CQRS",
+  problem: [
+    "A normal table stores only the **current** state: \"balance = 300\". How it got there is gone.",
+    "**Event sourcing** stores every change as an event, and derives the state from them. **CQRS** separates the model that handles changes from the models used for reading."
+  ],
+  predict: {
+    q: "An account is event-sourced. How do you get its current balance?",
+    opts: ["Replay its events in order (or start from a snapshot and replay the rest)", "Read the Balance column", "Look at the last event only", "It's not possible"], a: 0,
+    why: "The events are the source of truth. The balance is calculated from them."
+  },
+  model: [
+    "**Event store**: an append-only list of events per entity (\"stream\"): `AccountOpened`, `Deposited 100`, `Withdrew 30`… Current state = start empty and apply each event in order.",
+    "**Benefits**: a complete audit trail; the state at any past moment; you can build **new** read models later from the full history; easier debugging. A natural fit for finance, tax and anything audited.",
+    "**Costs**: more complexity; events are kept forever, so changing their shape needs versioning (\"upcasting\" old events); long streams are slow to replay, so you store **snapshots**; you can't just query the current state with SQL, so you need projections.",
+    "**Concurrency**: append with an **expected version** (\"I read up to version 4, so this is version 5\"). If someone else already wrote version 5, you get a conflict and retry.",
+    "**CQRS**: **commands** go to the write model, which checks the rules and emits events. **Queries** read from separate **read models**: denormalized tables built by **projections** that listen to the events. Read models are eventually consistent.",
+    "CQRS without event sourcing is common (separate query handlers or a separate read database). Event sourcing nearly always comes with CQRS. Neither belongs in every service."
+  ],
+  steps: {
+    title: "Account 42 as a stream of events",
+    frames: [
+      { cap: "The stream for account 42. Nothing is ever updated or deleted, only appended.",
+        blocks: [T("Stream account-42", ["Version", "Event"], [["1", "AccountOpened"], ["2", "Deposited 100"], ["3", "Withdrew 30"], ["4", "Deposited 50"]])] },
+      { cap: "To get the balance, apply each event in order: 0 → +100 → −30 → +50 = **120**.",
+        blocks: [T("Replay", ["Version", "Event", "Balance after"], [["1", "AccountOpened", "0"], ["2", "Deposited 100", "100"], ["3", "Withdrew 30", "70"], ["4", "Deposited 50", "120"]], { ok: [3] })] },
+      { cap: "**Snapshot**: after many events, save \"at version 4, balance was 120\". Later, start from the snapshot and replay only newer events.",
+        blocks: [T("With a snapshot", ["Source", "Balance"], [["Snapshot @ v4", "120"], ["v5 Withdrew 20", "100"]], { ok: [1] })] },
+      { cap: "A **projection** listens to all account events and keeps a simple read table for queries. It lags slightly behind the events.",
+        blocks: [T("Read model AccountSummary", ["AccountId", "Balance", "LastActivity"], [["42", "120", "Deposited 50"], ["43", "900", "Withdrew 100"]], { hl: [0] })] },
+      { cap: "**Concurrency**: two requests both read up to version 4 and try to append version 5. The store accepts the first and rejects the second, which reloads and retries.",
+        blocks: [T("Appends", ["Request", "Expected version", "Result"], [["A: Withdraw 50", "5", "✓ appended"], ["B: Withdraw 100", "5", "✗ conflict → reload, retry"]], { ok: [0], no: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "In SSMS, design an `Events` table for an event store so that two writers can never both append the same version to the same stream. Then insert version 1 and 2 for `account-42`, and try inserting version 2 again.",
+      ans: ["The second version 2 fails with a primary key violation. That **is** optimistic concurrency: the primary key on (StreamId, Version) means only one writer can claim each version."],
+      ansCode: `CREATE TABLE Events (
+  StreamId  NVARCHAR(100) NOT NULL,
+  Version   INT           NOT NULL,
+  Type      NVARCHAR(100) NOT NULL,
+  Data      NVARCHAR(MAX) NOT NULL,
+  CreatedAt DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
+  PRIMARY KEY (StreamId, Version)
+);
+
+INSERT Events (StreamId, Version, Type, Data) VALUES ('account-42', 1, 'AccountOpened', '{}');
+INSERT Events (StreamId, Version, Type, Data) VALUES ('account-42', 2, 'Deposited', '{"amount":100}');
+INSERT Events (StreamId, Version, Type, Data) VALUES ('account-42', 2, 'Withdrew', '{"amount":30}');  -- fails` },
+    { do: "In C#, model three event records (`Deposited`, `Withdrew`, `AccountOpened`) and write a function that rebuilds the balance from a list of events. Then add a function that returns the balance **as of a given date**.",
+      ans: ["The \"as of\" version just filters events by date before replaying. That's something a normal current-state table simply can't answer."],
+      ansCode: `abstract record AccountEvent(DateTime At);
+record AccountOpened(DateTime At) : AccountEvent(At);
+record Deposited(DateTime At, decimal Amount) : AccountEvent(At);
+record Withdrew(DateTime At, decimal Amount) : AccountEvent(At);
+
+static decimal Balance(IEnumerable<AccountEvent> events) =>
+    events.Aggregate(0m, (bal, e) => e switch
+    {
+        Deposited d => bal + d.Amount,
+        Withdrew w  => bal - w.Amount,
+        _           => bal
+    });
+
+static decimal BalanceAsOf(IEnumerable<AccountEvent> events, DateTime when) =>
+    Balance(events.Where(e => e.At <= when));` }
+  ],
+  say: "With event sourcing, the source of truth is an append-only stream of events per entity, and current state is derived by replaying them, using snapshots for long streams. That gives a full audit trail and the ability to rebuild new views from history, at the cost of complexity and event versioning. Appends use an expected version for optimistic concurrency. CQRS separates commands from queries; projections turn events into eventually consistent read models.",
+  qs: [
+    { q: "Why use snapshots in event sourcing?",
+      opts: ["So you don't have to replay thousands of events every time you load an entity", "To delete old events", "To make events editable", "For security"], a: 0,
+      why: "Load the latest snapshot, then apply only the events after it." },
+    { q: "With CQRS, a user saves a change and immediately reloads the list page, which still shows the old value. Why?",
+      opts: ["The read model is updated asynchronously by a projection, so it lags slightly", "The write failed", "CQRS caches forever", "The event was lost"], a: 0,
+      why: "Common fixes: show the result returned by the command, or wait for the projection to reach that version." },
+    { q: "When is event sourcing a poor fit?",
+      opts: ["Simple CRUD data where history doesn't matter", "Financial ledgers", "Audited tax calculations", "Domains that need \"state as of last month\""], a: 0,
+      why: "The added complexity only pays off when history has real value." }
+  ]
+},
+/* ───────── 10 ───────── */
+{
+  id: "replication", title: "Replication and consistency",
+  problem: [
+    "Keeping copies of data on several machines gives you availability (survive a crash) and read scaling.",
+    "But copies take time to sync, so different readers can see different versions. **Consistency models** describe which versions a read is allowed to return."
+  ],
+  predict: {
+    q: "Asynchronous replication. The leader confirms a write to the client, then crashes **before** the follower received it. The follower is promoted to leader. What happens to that write?",
+    opts: ["It's lost, even though the client was told it succeeded", "It's kept", "The new leader asks the client to resend it", "Both copies keep it"], a: 0,
+    why: "With async replication the leader doesn't wait for followers, so a confirmed write can exist only on the leader at the moment it dies."
+  },
+  model: [
+    "**Leader–follower** (primary–replica): all writes go to the leader, which sends its change log to followers. Reads can go to followers.",
+    "**Synchronous** replication: the leader waits for a follower to confirm before telling the client \"done\". No loss on failover, but slower, and writes stall if that follower is down. **Asynchronous**: fast, but recent writes can be lost on failover. **Semi-synchronous**: wait for at least one follower.",
+    "**Multi-leader** and **leaderless** (Dynamo-style, Cassandra): writes accepted on several nodes. Conflicts must be resolved: last-write-wins (loses data), version vectors, or merge-friendly data types (CRDTs).",
+    "**Quorums** (leaderless): N copies, a write must reach W of them, a read asks R of them. If **W + R > N**, every read overlaps at least one copy with the latest write. Example: N = 3, W = 2, R = 2.",
+    "Consistency models, strong to weak: **linearizable** (behaves like a single copy: every read sees the latest write), **causal** (effects never appear before their causes), **read-your-writes** (you always see your own changes), **monotonic reads** (you never see time go backwards), **eventual** (copies converge if writes stop).",
+    "Stronger consistency needs more coordination, so it costs latency and availability."
+  ],
+  steps: {
+    title: "One write, three copies",
+    frames: [
+      { cap: "Leader L and followers F1, F2 all have x = 1. A client writes x = 5 to the leader.",
+        blocks: [T("Copies", ["Node", "x"], [["L (leader)", "5"], ["F1", "1"], ["F2", "1"]], { hl: [0] })] },
+      { cap: "**Async**: L confirms to the client right away. F1 has received the change; F2 is lagging.",
+        blocks: [T("Copies", ["Node", "x"], [["L (leader)", "5 (client told: done)"], ["F1", "5"], ["F2", "1 (lagging)"]], { ok: [0, 1], wait: [2] })] },
+      { cap: "A read routed to F2 returns x = 1: a **stale read**. If the same user reads from F1 next, then F2, they see 5 and then 1: time going backwards (a monotonic-reads violation).",
+        blocks: [T("Reads", ["Read from", "Gets"], [["F1", "5"], ["F2", "1 ✗ stale"]], { ok: [0], no: [1] })] },
+      { cap: "If L crashed before **any** follower got the change, and a follower is promoted, x = 5 is gone, although the client was told it succeeded.",
+        blocks: [T("After failover", ["Node", "x"], [["L", "crashed"], ["F2 → new leader", "1 ✗ write lost"]], { dim: [0], no: [1] })] },
+      { cap: "**Quorum, N = 3, W = 2, R = 2**: the write reached L and F1. Any read of 2 nodes must include L or F1, so it sees x = 5 (choose the newest version among the answers).",
+        blocks: [T("Quorum read", ["Nodes read", "Values", "Result"], [["F1 + F2", "5, 1", "5 (newest)"], ["L + F2", "5, 1", "5 (newest)"], ["L + F1", "5, 5", "5"]], { ok: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Work it out: with **N = 5** replicas, which (W, R) pairs guarantee that a read sees the latest write? What's the trade-off between W = 5, R = 1 and W = 3, R = 3?",
+      ans: ["You need W + R > 5. For example (3, 3), (4, 2), (2, 4), (5, 1), (1, 5).",
+            "W = 5, R = 1: reads are fast and cheap, but a write fails if **any** one replica is down.",
+            "W = 3, R = 3: both reads and writes survive 2 replicas being down; each operation waits for 3 answers."] },
+    { do: "Simulate stale reads. Two replicas: one up to date, one lagging. Each read picks a random replica. Run it and look for the value going backwards. Then change it so one user always reads from the **same** replica, and run again.",
+      code: `int[] replicaLag = { 0, 3 };                 // replica 1 is 3 versions behind
+int latest = 10;
+int Read(int replica) => latest - replicaLag[replica];
+
+int lastSeen = 0;
+for (int i = 0; i < 10; i++)
+{
+    int value = Read(Random.Shared.Next(2));   // random replica each time
+    Console.WriteLine(value < lastSeen ? $"{value}  ✗ went backwards" : $"{value}");
+    lastSeen = Math.Max(lastSeen, value);
+}`,
+      ans: ["With random replicas you'll see values like 10, 7 ✗, 10, 7 ✗: the user sees time going backwards.",
+            "Sticking each user to one replica (for example, chosen by hashing the user ID) gives **monotonic reads**: the values may be stale, but they never go backwards for that user."] }
+  ],
+  say: "Replication copies data for availability and read scaling. Synchronous replication avoids losing confirmed writes at the cost of latency; asynchronous is fast but can lose recent writes on failover and serves stale reads. Leaderless systems use quorums where W plus R greater than N makes reads overlap the latest write. Consistency models range from linearizable down to eventual, and I'd pick guarantees like read-your-writes or monotonic reads based on what the user actually needs.",
+  qs: [
+    { q: "N = 3 replicas. Which setting guarantees reads see the latest write?",
+      opts: ["W = 2, R = 2", "W = 1, R = 1", "W = 1, R = 2", "W = 2, R = 1"], a: 0,
+      why: "Only W + R = 4 > 3 forces the read set and write set to overlap." },
+    { q: "A user updates their name, refreshes, and sees the old name. Which guarantee is missing?",
+      opts: ["Read-your-writes", "Linearizability of other users", "Durability", "Partition tolerance"], a: 0,
+      why: "Fix: read that user's data from the leader for a short time after they write." },
+    { q: "Why is synchronous replication slower?",
+      opts: ["Every write waits for at least one follower to confirm before the client gets an answer", "It compresses data", "It uses UDP", "It isn't"], a: 0,
+      why: "That's the price of not losing confirmed writes on failover." }
+  ]
+},
+/* ───────── 11 ───────── */
+{
+  id: "sharding", title: "Partitioning and consistent hashing",
+  problem: [
+    "One machine can't hold all the data or handle all the writes, so you split the data across nodes (**sharding**).",
+    "The hard parts are choosing how to split it, and moving data around when you add or remove nodes."
+  ],
+  predict: {
+    q: "Data is placed on servers using `hash(key) % N`. You grow from 4 to 5 servers. About how much of the data has to move?",
+    opts: ["About 80% of it", "About 20%", "None", "Exactly one server's worth"], a: 0,
+    why: "A key stays put only if `hash % 4` equals `hash % 5`, which happens for only about 1 in 5 keys. So roughly 4 in 5 keys move."
+  },
+  model: [
+    "**Range partitioning**: each node owns a range of keys (A–F, G–M…). Good for range scans. Risk: hot ranges, for example when keys are timestamps and every new write lands on the last range.",
+    "**Hash partitioning**: `hash(key)` spreads keys evenly. You lose efficient range scans.",
+    "**The `% N` problem**: changing N remaps almost every key, so adding one server means moving most of the data.",
+    "**Consistent hashing**: put both nodes and keys on a ring of hash values. A key belongs to the next node clockwise. Adding a node only takes keys from its neighbor, about **1/N** of the data.",
+    "**Virtual nodes**: each server gets many points on the ring, so load spreads evenly and a leaving server's keys are shared among many others.",
+    "Used by Cassandra, DynamoDB, CDNs and load balancers (for cache affinity). Redis Cluster uses a similar idea with 16,384 fixed **hash slots**.",
+    "**Hot keys** (one celebrity user) can still overload one node: split the key with a suffix, or cache it.",
+    "Queries, joins and transactions across partitions are expensive. Choose the key so most operations touch one partition (for SaaS, usually the tenant ID)."
+  ],
+  steps: {
+    title: "A hash ring with positions 0–99",
+    frames: [
+      { cap: "Three nodes sit on the ring: A at 20, B at 50, C at 80. Each key goes to the first node at or after its position, wrapping around at 99.",
+        blocks: [T("Keys", ["Key", "Position", "Owner"], [["k1", "15", "A (20)"], ["k2", "45", "B (50)"], ["k5", "55", "C (80)"], ["k3", "70", "C (80)"], ["k4", "90", "A (wraps to 20)"]])] },
+      { cap: "Add node D at 60. Only keys between B (50) and D (60) change owner: k5 moves from C to D. **Nothing else moves.**",
+        blocks: [T("Keys after adding D at 60", ["Key", "Position", "Owner"], [["k1", "15", "A"], ["k2", "45", "B"], ["k5", "55", "D (moved from C)"], ["k3", "70", "C"], ["k4", "90", "A"]], { hl: [2] })] },
+      { cap: "Compare with `% N`, using the same key hashes. Going from 3 to 4 servers changes the owner of most keys.",
+        blocks: [T("hash % N", ["Key hash", "% 3", "% 4", "Moved?"], [["15", "0", "3", "yes"], ["45", "0", "1", "yes"], ["55", "1", "3", "yes"], ["70", "1", "2", "yes"], ["90", "0", "2", "yes"]], { no: [0, 1, 2, 3, 4] })] },
+      { cap: "**Virtual nodes**: each server appears at many positions on the ring. Load evens out, and when one server leaves, its keys are spread over all the others instead of dumped on one neighbor.",
+        blocks: [T("Virtual nodes", ["Server", "Ring positions"], [["A", "3, 20, 47, 71, 88 …"], ["B", "9, 33, 50, 64, 95 …"], ["C", "14, 27, 58, 80, 99 …"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Measure it. Place 100,000 keys with `hash % 4`, then `hash % 5`, and count how many changed server. Then **implement a consistent hash ring** (hint: a `SortedList<uint, string>` of virtual-node positions, and a binary search for the first position ≥ the key's hash) with 100 virtual nodes per server, and count moves going from 4 to 5 servers.",
+      code: `static uint H(string s)
+{
+    unchecked
+    {
+        uint h = 2166136261;
+        foreach (char c in s) { h ^= c; h *= 16777619; }
+        h ^= h >> 15; h *= 0x2c1b3c6d; h ^= h >> 12;   // mix bits
+        return h;
+    }
+}
+
+var keys = Enumerable.Range(0, 100_000).Select(i => $"user:{i}").ToList();
+int moved = keys.Count(k => H(k) % 4 != H(k) % 5);
+Console.WriteLine($"% N: {moved * 100.0 / keys.Count:F1}% moved");`,
+      ans: ["`% N`: about **80%** of keys move.",
+            "Consistent hashing: about **20%** move (1/5 of the keys, the share the new server takes over). That's the whole point."],
+      ansCode: `class Ring
+{
+    readonly SortedList<uint, string> _points = new();
+    public Ring(IEnumerable<string> nodes, int vnodes)
+    {
+        foreach (var n in nodes)
+            for (int i = 0; i < vnodes; i++) _points[H($"{n}#{i}")] = n;
+    }
+    public string Get(string key)
+    {
+        uint h = H(key);
+        var pos = _points.Keys;
+        if (h > pos[pos.Count - 1]) return _points.Values[0];   // wrap around
+        int lo = 0, hi = pos.Count - 1;
+        while (lo < hi) { int mid = (lo + hi) / 2; if (pos[mid] >= h) hi = mid; else lo = mid + 1; }
+        return _points.Values[lo];
+    }
+}
+
+var four = new Ring(new[] { "s1", "s2", "s3", "s4" }, 100);
+var five = new Ring(new[] { "s1", "s2", "s3", "s4", "s5" }, 100);
+int ringMoved = keys.Count(k => four.Get(k) != five.Get(k));
+Console.WriteLine($"ring: {ringMoved * 100.0 / keys.Count:F1}% moved");` },
+    { do: "Choose a shard key for each and say what becomes hard: (a) a multi-tenant invoicing SaaS; (b) a social network's posts; (c) IoT sensor readings.",
+      ans: ["(a) **TenantId**: almost every query is inside one tenant. Hard: reports across all tenants.",
+            "(b) **UserId** (the author): a user's posts sit together. Hard: building one person's feed from many authors (see the System Design workbook's feed topic), and celebrity hot keys.",
+            "(c) **SensorId** (maybe plus a time bucket): spreads writes evenly. Pure timestamp would send every new reading to one shard. Hard: \"all sensors in the last hour\" touches every shard."] }
+  ],
+  say: "Partitioning splits data across nodes by range, which keeps range scans efficient but risks hot ranges, or by hash, which spreads load evenly. Plain hash mod N reshuffles most keys when N changes, so I'd use consistent hashing with virtual nodes, where adding a node moves only about 1/N of the keys. The shard key should match the dominant access pattern, like tenant ID, so most operations stay on one partition, and I watch out for hot keys.",
+  qs: [
+    { q: "What problem do virtual nodes solve?",
+      opts: ["Uneven load, and one neighbor taking all the keys when a server leaves", "Encryption", "Network latency", "Duplicate keys"], a: 0,
+      why: "Many small ranges per server average out much better than one big range." },
+    { q: "Why is a timestamp a poor range-partition key for event data?",
+      opts: ["All new writes go to the newest range, so one node takes all the write load", "Timestamps can't be hashed", "Timestamps are too large", "It's a good key"], a: 0,
+      why: "That's a hot partition by design." },
+    { q: "With consistent hashing, roughly how much data moves when going from 9 to 10 nodes?",
+      opts: ["About 10% (1/10)", "About 90%", "None", "About 50%"], a: 0,
+      why: "The new node takes its fair share from the others; nothing else moves." }
+  ]
+},
+/* ───────── 12 ───────── */
+{
+  id: "consensus", title: "Consensus and leader election",
+  problem: [
+    "Several nodes must agree on one thing (who's the leader, what order the log entries go in) even when some crash or messages are delayed.",
+    "Get it wrong and you get **split brain**: two leaders, both accepting writes that conflict."
+  ],
+  predict: {
+    q: "A 3-node cluster is split by a network failure: 1 node on one side, 2 on the other. With majority-based consensus, which side can elect a leader and accept writes?",
+    opts: ["Only the 2-node side, because it has a majority (2 of 3)", "Both sides", "Only the 1-node side", "Neither"], a: 0,
+    why: "Any decision needs more than half the nodes. Only one side of a split can have that, so there can't be two leaders."
+  },
+  model: [
+    "**Split brain**: during a network partition, each side thinks the other is dead and elects its own leader. Two leaders accept conflicting writes.",
+    "**Majority quorum**: every decision needs more than half the nodes. Two majorities of the same cluster always share at least one node, so two conflicting decisions can't both pass.",
+    "Tolerance: a cluster of N nodes survives f failures where f = (N − 1) ÷ 2, rounded down. 3 nodes tolerate 1, 5 tolerate 2. A 4th or 6th node adds cost without adding tolerance, so clusters use odd sizes.",
+    "**Raft**: nodes are followers, candidates or a leader. The leader sends regular heartbeats. If a follower hears nothing for its **election timeout** (randomized, so nodes don't all start at once), it becomes a candidate, increments the **term** number, and asks for votes. With a majority, it becomes leader. Each node votes once per term.",
+    "**Log replication**: the leader appends an entry and sends it to followers. The entry is **committed** once a majority has stored it. A leader that sees a higher term steps down.",
+    "**Fencing tokens**: an increasing number handed out with each leadership or lock. Storage rejects writes carrying an older token, so a slow former leader can't overwrite newer data.",
+    "You rarely build this yourself. You use systems built on it: **etcd** (Kubernetes), Consul, ZooKeeper, Kafka's KRaft mode."
+  ],
+  steps: {
+    title: "A Raft election",
+    frames: [
+      { cap: "Term 1: A is leader and sends heartbeats. B and C are followers.",
+        blocks: [T("Cluster", ["Node", "Role", "Term"], [["A", "leader", "1"], ["B", "follower", "1"], ["C", "follower", "1"]], { ok: [0] })] },
+      { cap: "A crashes. Heartbeats stop. B's randomized timeout fires first. B becomes a candidate for **term 2** and votes for itself.",
+        blocks: [T("Cluster", ["Node", "Role", "Term"], [["A", "crashed", "1"], ["B", "candidate (1 vote: itself)", "2"], ["C", "follower", "1"]], { dim: [0], hl: [1] })] },
+      { cap: "C hasn't voted in term 2, so it votes for B. B has 2 of 3 votes, a majority. B is the new leader.",
+        blocks: [T("Cluster", ["Node", "Role", "Term"], [["A", "crashed", "1"], ["B", "leader (2 of 3 votes)", "2"], ["C", "follower", "2"]], { ok: [1] })] },
+      { cap: "A restarts, still believing it's leader of term 1. It sees B's heartbeat with term 2, a higher term, and immediately steps down to follower.",
+        blocks: [T("Cluster", ["Node", "Role", "Term"], [["A", "follower (stepped down)", "2"], ["B", "leader", "2"], ["C", "follower", "2"]], { hl: [0] })] },
+      { cap: "Network split: {A} alone vs {B, C}. A can't reach a majority, so it can't commit anything. B and C still form a majority and keep working. No split brain.",
+        blocks: [T("Partition", ["Side", "Nodes", "Can commit writes?"], [["1", "A", "no (1 of 3)"], ["2", "B, C", "yes (2 of 3)"]], { no: [0], ok: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Open the interactive Raft visualization at **raft.github.io** (scroll to \"RaftScope\"). Stop the leader (click it → stop) and watch the election. Then send requests and watch log entries get committed.",
+      ans: ["After the leader stops, the timeout rings on the followers count down; the first one to expire starts an election with a higher term. Entries turn committed only once a majority of servers have them."] },
+    { do: "Work it out: how many node failures can a 5-node cluster tolerate? A 6-node cluster?",
+      ans: ["5 nodes: majority = 3, so it tolerates 5 − 3 = **2** failures.",
+            "6 nodes: majority = 4, so it tolerates 6 − 4 = **2** failures, the same as 5 nodes, with one more machine to run. That's why clusters use odd sizes."] }
+  ],
+  say: "Consensus lets nodes agree despite crashes and delays, and majority quorums prevent split brain because two majorities always overlap. In Raft, followers that stop hearing heartbeats start an election with a higher term and need a majority of votes; entries are committed once a majority stores them, and stale leaders step down when they see a higher term. Clusters use odd sizes, 3 tolerating 1 failure and 5 tolerating 2. In practice I'd rely on etcd, ZooKeeper or Consul rather than implementing it.",
+  qs: [
+    { q: "Why are consensus clusters usually 3 or 5 nodes, not 4?",
+      opts: ["A 4-node cluster tolerates the same 1 failure as 3 nodes, but costs more", "Even numbers don't work at all", "Raft forbids 4", "4 is slower to start"], a: 0,
+      why: "Majority of 4 is 3, so only 1 can fail, same as with 3 nodes." },
+    { q: "In Raft, when is a log entry committed?",
+      opts: ["When a majority of nodes have stored it", "When the leader writes it", "When every node has it", "After a fixed delay"], a: 0,
+      why: "Then any future leader is guaranteed to have it, because elections need a majority too." },
+    { q: "Why are Raft election timeouts randomized?",
+      opts: ["So followers don't all become candidates at once and split the vote", "To save power", "For security", "They aren't"], a: 0,
+      why: "Usually one node wins the race before the others even start." }
+  ]
+},
+/* ───────── 13 ───────── */
+{
+  id: "time", title: "Time, failure and CAP",
+  problem: [
+    "In a distributed system you can't tell a **slow** node from a **dead** one, and clocks on different machines disagree.",
+    "Many bugs come from forgetting one of those two facts."
+  ],
+  predict: {
+    q: "Two servers stamp events with their own clocks. Server B's clock is 300 ms behind. B writes \"cancel\" 100 ms **after** A writes \"buy\". Sorted by timestamp, what do you see?",
+    opts: ["Cancel before buy: the wrong order", "Buy before cancel", "A tie", "The right order, because clocks are always in sync"], a: 0,
+    why: "In real time, A stamps buy at 0 ms. B acts at 100 ms, but its clock reads 100 − 300 = −200 ms. So cancel looks 200 ms **earlier** than buy."
+  },
+  model: [
+    "**Partial failure**: a request times out. Did it fail, succeed with a lost reply, or is it just slow? You **can't know**. So design for retries and idempotency.",
+    "**Timeouts are guesses**: too short and healthy-but-slow nodes are declared dead (causing needless failovers); too long and recovery is slow.",
+    "**Physical clocks drift**. NTP keeps them only roughly in sync (milliseconds) and can even jump backwards. Never decide the order of events across machines by wall-clock time when correctness matters. For measuring durations, use a monotonic clock (`Stopwatch`), never `DateTime.Now`.",
+    "**Lamport clock**: each node keeps a counter. It adds 1 for every event, sends its counter with every message, and on receiving sets its counter to max(own, received) + 1. If event A caused event B, A's number is always smaller. **Vector clocks** go further and detect events that happened concurrently.",
+    "**CAP**: when the network is **P**artitioned, a system must choose **C**onsistency (refuse some requests rather than give possibly wrong answers) or **A**vailability (answer, possibly with stale data). When there's no partition, you can have both.",
+    "**PACELC**: if Partitioned, choose A or C; **E**lse (normal operation), choose lower **L**atency or stronger **C**onsistency.",
+    "Examples: a bank transfer or seat booking → consistency. Likes, view counts, a shopping cart → availability.",
+    "The \"fallacies of distributed computing\" are worth knowing: the network is reliable, latency is zero, bandwidth is infinite, the topology doesn't change…"
+  ],
+  steps: {
+    title: "Lamport clocks across three nodes",
+    frames: [
+      { cap: "Node A has a local event: its counter becomes 1. Then it sends a message to B carrying 1 (the send is event 2 on A).",
+        blocks: [T("Events", ["Node", "Event", "Lamport"], [["A", "local event a1", "1"], ["A", "send to B", "2"]], { hl: [0, 1] })] },
+      { cap: "Node B had its own event b1 (counter 1). When A's message (carrying 2) arrives: max(1, 2) + 1 = **3**.",
+        blocks: [T("Events", ["Node", "Event", "Lamport"], [["A", "local event a1", "1"], ["A", "send to B", "2"], ["B", "local event b1", "1"], ["B", "receive from A", "3"]], { hl: [3] })] },
+      { cap: "B sends to C (event 4 on B). C had c1 = 1. On receive: max(1, 4) + 1 = **5**.",
+        blocks: [T("Events", ["Node", "Event", "Lamport"], [["B", "send to C", "4"], ["C", "local event c1", "1"], ["C", "receive from B", "5"]], { hl: [2] })] },
+      { cap: "Sorting by Lamport number puts every cause before its effect: A's send (2) < B's receive (3) < B's send (4) < C's receive (5). No clock synchronization needed.",
+        blocks: [T("Ordered by Lamport", ["Lamport", "Event"], [["1", "a1, b1, c1 (unrelated; tie broken by node name)"], ["2", "A sends"], ["3", "B receives"], ["4", "B sends"], ["5", "C receives"]], { ok: [1, 2, 3, 4] })] },
+      { cap: "**CAP during a partition**: a booking system with replicas on both sides of a network split must choose.",
+        blocks: [T("Partition happens", ["Choice", "Behavior", "Risk"], [["Consistency (CP)", "the minority side refuses bookings", "some users get errors"], ["Availability (AP)", "both sides keep taking bookings", "the same seat sold twice"]], { hl: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "See how far off your PC's clock is from a time server.",
+      code: `w32tm /stripchart /computer:time.windows.com /samples:5`,
+      ans: ["Each line shows an offset, typically some milliseconds, maybe more. Every machine in a cluster has its own offset, and it changes over time. That's why wall-clock ordering across machines is unreliable."] },
+    { do: "Write a `LamportClock` class in C# with `Tick()` (local event), `Send()` (returns the number to attach), and `Receive(int remote)`. Simulate the three-node example from the step-through and check you get the same numbers.",
+      ans: ["You should get a1 = 1, A send = 2, b1 = 1, B receive = 3, B send = 4, c1 = 1, C receive = 5."],
+      ansCode: `class LamportClock
+{
+    public int Time { get; private set; }
+    public int Tick() => ++Time;
+    public int Send() => ++Time;
+    public int Receive(int remote) => Time = Math.Max(Time, remote) + 1;
+}
+
+var a = new LamportClock(); var b = new LamportClock(); var c = new LamportClock();
+Console.WriteLine($"a1 {a.Tick()}");
+int m1 = a.Send();               Console.WriteLine($"A send {m1}");
+Console.WriteLine($"b1 {b.Tick()}");
+Console.WriteLine($"B receive {b.Receive(m1)}");
+int m2 = b.Send();               Console.WriteLine($"B send {m2}");
+Console.WriteLine($"c1 {c.Tick()}");
+Console.WriteLine($"C receive {c.Receive(m2)}");` },
+    { do: "For each system, would you choose **consistency** or **availability** during a network partition? (a) bank transfers; (b) like counts on posts; (c) concert seat booking; (d) DNS.",
+      ans: ["(a) Consistency: better to refuse a transfer than to allow double spending.",
+            "(b) Availability: a slightly wrong count is harmless.",
+            "(c) Consistency: selling the same seat twice is a real problem.",
+            "(d) Availability: DNS serves cached, possibly stale answers rather than nothing."] }
+  ],
+  say: "In distributed systems a timeout doesn't tell you whether a request failed, so I design for retries and idempotency. Wall clocks drift and can jump, so I never use them to order events across machines; I use monotonic clocks for durations and logical clocks, like Lamport or vector clocks, for causal order. CAP says that during a partition you choose consistency or availability, and PACELC adds that in normal operation you trade latency against consistency. I'd choose per feature: consistency for money and bookings, availability for counters and feeds.",
+  qs: [
+    { q: "How should you measure how long an operation took?",
+      opts: ["With a monotonic clock like Stopwatch, which can't jump backwards", "DateTime.Now before and after", "DateTime.UtcNow before and after", "The database's clock"], a: 0,
+      why: "System time can be adjusted by NTP in the middle of your measurement." },
+    { q: "When does the CAP trade-off actually apply?",
+      opts: ["Only during a network partition", "Always", "Only at startup", "Only for SQL databases"], a: 0,
+      why: "Without a partition, a system can be both consistent and available. PACELC covers the normal case." },
+    { q: "A call to a payment service times out. What do you actually know?",
+      opts: ["Nothing certain: it may have failed, succeeded with a lost reply, or still be running", "It failed", "It succeeded", "The service is down"], a: 0,
+      why: "That's why the retry must carry an idempotency key." }
+  ]
+}
+];
+
+(function () {
+  const KEY = "iv2-" + PAGE_ID;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const codeHtml = s => esc(s.replace(/^\n+|\s+$/g, "")).replace(/(\/\/ .*|-- .*)$/gm, '<span class="c">$1</span>');
+  const codeBox = s => `<div class="codebox"><pre>${codeHtml(s)}</pre><button type="button" class="copy">Copy</button></div>`;
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function order(id, n) { const r = rng(hash(id)); const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function blockHtml(b) {
+    if (b.t === "table") {
+      const cls = i => ["hl", "ok", "no", "dim", "wait"].find(k => (b[k] || []).includes(i)) || "";
+      return `<div class="blk">${b.label ? `<div class="blk-lbl">${esc(b.label)}</div>` : ""}<div class="tscroll"><table class="d"><thead><tr>${b.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${cls(i)}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    }
+    if (b.t === "tree") {
+      return `<div class="blk"><div class="blk-lbl">${esc(b.label || "")}</div><div class="tree">${b.levels.map((lev, li) => `<div class="tlev"><span class="lvl">${esc((b.names || ["root", "middle", "leaf"])[li] || "")}</span>${lev.map((n, ni) => `<span class="node${b.hl.includes(li + "-" + ni) ? " hl" : ""}">${esc(n)}</span>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (b.t === "code") return `<div class="blk" style="flex:1 1 100%"><pre>${codeHtml(b.code)}</pre></div>`;
+    return "";
+  }
+  function quizCard(id, label, q, mono) {
+    const ord = order(id, q.opts.length);
+    let h = `<div class="q" id="q-${id}" data-id="${id}" data-status="open"><div class="q-num">${esc(label)}</div><p class="q-text">${md(q.q)}</p>`;
+    if (q.code) h += `<pre>${codeHtml(q.code)}</pre>`;
+    h += `<div class="opts" role="group" aria-label="Answers">`;
+    ord.forEach((oi, k) => { h += `<button type="button" class="opt${q.mono ? " mono" : ""}" data-o="${oi}"><span class="k">${"ABCD"[k]}</span><span class="v">${q.mono ? esc(q.opts[oi]) : md(q.opts[oi])}</span></button>`; });
+    return h + `</div><div class="why" hidden></div></div>`;
+  }
+
+  if (typeof LAB !== "undefined") {
+    document.getElementById("lab").innerHTML = `<div class="lab"><div class="kick">Before you start</div><h2>${esc(LAB.title)}</h2>${LAB.text.map(p => `<p>${md(p)}</p>`).join("")}${LAB.tips ? `<ul>${LAB.tips.map(t => `<li>${md(t)}</li>`).join("")}</ul>` : ""}${LAB.code ? codeBox(LAB.code) : ""}</div>`;
+  }
+
+  const all = [], steppers = [];
+  let html = "", tocHtml = "";
+  SECTIONS.forEach((s, si) => {
+    const n = String(si + 1).padStart(2, "0");
+    tocHtml += `<li><a href="#${s.id}"><span class="n">${n}</span>${esc(s.title)} <span class="st" data-st="${s.id}"></span></a></li>`;
+    html += `<section class="topic" id="${s.id}"><div class="topic-head"><span class="n">${n}</span><h2 class="t">${esc(s.title)}</h2></div><div class="learn">`;
+    html += `<div class="part problem"><div class="kick">1 · The problem</div>${s.problem.map(p => `<p>${md(p)}</p>`).join("")}</div>`;
+    if (s.predict) {
+      const id = s.id + "-p";
+      all.push({ id, sid: s.id, q: s.predict });
+      html += `<div class="part"><div class="kick">2 · Guess first</div><p class="intro" style="font-size:15px">Pick what you think happens. Wrong guesses are fine. They make the next part stick.</p><div class="qs">${quizCard(id, "Your guess", s.predict)}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">3 · How it works</div><ul class="model">${s.model.map(p => `<li>${md(p)}</li>`).join("")}</ul>${s.code ? `<pre>${codeHtml(s.code)}</pre>` : ""}</div>`;
+    if (s.steps) {
+      steppers.push({ id: s.id, steps: s.steps });
+      html += `<div class="part"><div class="kick">4 · Step through it</div><div class="stepper" data-stepper="${s.id}"><div class="st-title">${esc(s.steps.title)}</div><p class="st-cap"></p><div class="st-blocks"></div><div class="st-nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button><span class="dots"></span><span class="st-count"></span></div></div></div>`;
+    }
+    if (s.tryit && s.tryit.length) {
+      html += `<div class="part"><div class="kick">5 · ${esc(TRY_LABEL)}</div><div class="tasks">${s.tryit.map((t, ti) => `<div class="task"><div class="task-n">Task ${ti + 1}</div><p class="do">${md(t.do)}</p>${t.code ? codeBox(t.code) : ""}${t.look ? `<p style="font-size:15px;color:var(--muted)">${md(t.look)}</p>` : ""}<button type="button" class="reveal" aria-expanded="false">Show what you should see</button><div class="ans" hidden><span class="lbl">What you should see</span>${t.ans.map(p => `<p>${md(p)}</p>`).join("")}${t.ansCode ? `<pre>${codeHtml(t.ansCode)}</pre>` : ""}</div></div>`).join("")}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">6 · In the interview, say</div><div class="say">${md(s.say)}</div></div></div>`;
+    html += `<div class="part"><div class="kick">7 · Check your understanding</div><div class="qs">`;
+    s.qs.forEach((q, qi) => { const id = s.id + "-" + qi; all.push({ id, sid: s.id, q }); html += quizCard(id, `Q ${si + 1}.${qi + 1}`, q); });
+    html += `</div></div></section>`;
+  });
+  const host = document.getElementById("topics");
+  host.innerHTML = html;
+  document.getElementById("toc").innerHTML = tocHtml;
+
+  steppers.forEach(({ id, steps }) => {
+    const el = document.querySelector(`[data-stepper="${id}"]`);
+    let i = 0;
+    const cap = el.querySelector(".st-cap"), blocks = el.querySelector(".st-blocks"), prev = el.querySelector(".prev"), next = el.querySelector(".next"), dots = el.querySelector(".dots"), count = el.querySelector(".st-count");
+    dots.innerHTML = steps.frames.map(() => "<i></i>").join("");
+    function show() {
+      const f = steps.frames[i];
+      cap.innerHTML = md(f.cap);
+      blocks.innerHTML = (f.blocks || []).map(blockHtml).join("");
+      prev.disabled = i === 0;
+      next.textContent = i === steps.frames.length - 1 ? "Start again" : "Next";
+      count.textContent = `Step ${i + 1} of ${steps.frames.length}`;
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    }
+    prev.addEventListener("click", () => { if (i > 0) { i--; show(); } });
+    next.addEventListener("click", () => { i = i === steps.frames.length - 1 ? 0 : i + 1; show(); });
+    show();
+  });
+
+  const byId = Object.fromEntries(all.map(x => [x.id, x]));
+  function paint(id) {
+    const el = document.getElementById("q-" + id), item = byId[id], chosen = state[id], why = el.querySelector(".why");
+    el.querySelectorAll(".opt").forEach(b => {
+      b.classList.remove("is-right", "is-wrong", "dim");
+      b.disabled = chosen !== undefined;
+      if (chosen === undefined) return;
+      const o = +b.dataset.o;
+      if (o === item.q.a) b.classList.add("is-right"); else if (o === chosen) b.classList.add("is-wrong"); else b.classList.add("dim");
+    });
+    if (chosen === undefined) { el.dataset.status = "open"; why.hidden = true; return; }
+    const ok = chosen === item.q.a;
+    el.dataset.status = ok ? "right" : "wrong";
+    why.innerHTML = `<span class="verdict ${ok ? "good" : "bad"}">${ok ? "Correct." : "Not quite."}</span> ${md(item.q.why)}`;
+    why.hidden = false;
+  }
+  let missedOnly = false;
+  function refresh() {
+    let answered = 0, right = 0; const per = {};
+    all.forEach(x => {
+      per[x.sid] = per[x.sid] || { t: 0, a: 0 }; per[x.sid].t++;
+      if (state[x.id] !== undefined) { answered++; per[x.sid].a++; if (state[x.id] === x.q.a) right++; }
+    });
+    document.getElementById("score").innerHTML = `<b>${answered}</b> of ${all.length} answered · <span class="ok">${right} correct</span>` + (answered ? ` · ${Math.round(right / answered * 100)}%` : "");
+    document.getElementById("fill").style.width = (answered / all.length * 100) + "%";
+    document.querySelectorAll("[data-st]").forEach(e => { const p = per[e.dataset.st]; e.textContent = p.a ? `${p.a}/${p.t}` : ""; });
+    let anyShown = false;
+    document.querySelectorAll("section.topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".q").forEach(q => { const hide = missedOnly && q.dataset.status !== "wrong"; q.hidden = hide; if (!hide) shown++; });
+      sec.querySelector(".learn").querySelectorAll(".part").forEach(p => { if (!p.querySelector(".q")) p.hidden = missedOnly; });
+      sec.querySelectorAll(".part").forEach(p => { if (p.querySelector(".q")) p.hidden = missedOnly && !p.querySelector('.q[data-status="wrong"]'); });
+      sec.hidden = missedOnly && shown === 0;
+      if (!sec.hidden) anyShown = true;
+    });
+    document.getElementById("empty").hidden = !(missedOnly && !anyShown);
+    document.querySelector(".toc").hidden = missedOnly;
+    document.getElementById("lab").hidden = missedOnly;
+  }
+  all.forEach(x => paint(x.id)); refresh();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !b.disabled) { const id = b.closest(".q").dataset.id; state[id] = +b.dataset.o; save(); paint(id); refresh(); return; }
+    const r = e.target.closest(".reveal");
+    if (r) { const a = r.nextElementSibling; a.hidden = !a.hidden; r.setAttribute("aria-expanded", String(!a.hidden)); r.textContent = a.hidden ? "Show what you should see" : "Hide answer"; return; }
+    const c = e.target.closest(".copy");
+    if (c) {
+      const pre = c.previousElementSibling, txt = pre.innerText;
+      const done = () => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy", 1500); };
+      const fallback = () => { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); s.removeAllRanges(); s.addRange(rg); c.textContent = "Selected"; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
+    }
+  });
+  const mBtn = document.getElementById("missed");
+  mBtn.addEventListener("click", () => { missedOnly = !missedOnly; mBtn.setAttribute("aria-pressed", String(missedOnly)); refresh(); });
+  const rBtn = document.getElementById("reset"); let armed = false, timer;
+  rBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; rBtn.classList.add("arm"); rBtn.textContent = "Tap again to clear everything"; timer = setTimeout(() => { armed = false; rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; }, 4000); return; }
+    clearTimeout(timer); armed = false; state = {}; save(); rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; all.forEach(x => paint(x.id)); refresh();
+  });
+})();
+</script>
+
+</body></html>

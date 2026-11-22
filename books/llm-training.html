@@ -1,0 +1,1194 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LLM Training Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column. Each topic follows a fixed learning path:
+   problem → guess → how it works → step-through → run it → say it → check */
+:root {
+  --bg: #F4F5F9;
+  --surface: #FFFFFF;
+  --sunk: #EBEDF3;
+  --ink: #181B26;
+  --muted: #5A6075;
+  --line: #D9DCE6;
+  --accent: #8A6A00;
+  --accent-soft: #F6EFD8;
+  --good: #187A4E;
+  --good-soft: #E1F3EA;
+  --bad: #B93A33;
+  --bad-soft: #FBE7E5;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+    --accent: #E6C35C; --accent-soft: #2B2512;
+    --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+  --accent: #E6C35C; --accent-soft: #2B2512;
+  --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; max-width: 66ch; }
+
+.hero { padding-block: 28px 8px; }
+.eyebrow, .kick { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+.intro { color: var(--muted); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.path li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.path li b { font-family: var(--f-mono); color: var(--accent); margin-right: 4px; font-size: 11px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 10px; }
+.score { font-variant-numeric: tabular-nums; font-size: 15px; flex: 1 1 auto; min-width: 0; }
+.score b { font-family: var(--f-display); font-size: 18px; }
+.score .ok { color: var(--good); font-weight: 700; }
+.track { flex-basis: 100%; height: 5px; background: var(--sunk); border-radius: 3px; overflow: hidden; order: 3; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+button { font: inherit; }
+.tbtn { font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toc { padding-block: 18px 6px; }
+.toc h2 { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.toc a .n { font-family: var(--f-mono); color: var(--accent); font-size: 12px; }
+.toc a .st { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+
+/* lab */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; }
+.lab h2 { font-family: var(--f-display); font-size: 22px; margin: 4px 0 8px; }
+.lab ul { margin: 0 0 10px; padding-left: 1.15em; max-width: 66ch; }
+
+/* topics */
+section.topic { padding-block: 34px 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+.topic-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.topic-head .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+h2.t { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.part { margin-top: 26px; }
+.part > .kick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.part > .kick::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.problem p { font-size: 18px; }
+.model { padding-left: 1.15em; margin: 0; max-width: 66ch; }
+.model li { margin: 0 0 10px; }
+.model li::marker { color: var(--accent); }
+
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre .c { color: var(--muted); }
+.codebox { position: relative; }
+.copy { position: absolute; top: 6px; right: 6px; font-size: 12px; font-family: var(--f-mono); background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.st-title { font-family: var(--f-mono); font-size: 13px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.st-cap { min-height: 3.2em; margin: 0 0 12px; max-width: 66ch; }
+.st-blocks { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.blk { min-width: 0; max-width: 100%; }
+.blk-lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+table.d { border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.d th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; white-space: nowrap; }
+table.d td { padding: 4px 10px 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.d td:first-child { padding-left: 6px; }
+tr.hl td { background: var(--accent-soft); }
+tr.ok td { background: var(--good-soft); color: var(--good); font-weight: 600; }
+tr.no td { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.wait td { background: var(--sunk); font-style: italic; }
+tr.dim td { opacity: .35; }
+.tree { display: grid; gap: 10px; }
+.tlev { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlev .lvl { font-family: var(--f-mono); font-size: 10px; color: var(--muted); width: 46px; flex: none; padding-top: 5px; text-transform: uppercase; }
+.node { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.node.hl { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+.st-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.st-nav button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.st-nav button.next { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.st-nav button:disabled { opacity: .4; cursor: default; }
+.st-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+
+/* try it */
+.tasks { display: grid; gap: 12px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.task-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.task .do { margin: 4px 0 6px; }
+.reveal { font-size: 14px; border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+.ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ans .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* quiz */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.q[data-status="right"] { border-color: var(--good); }
+.q[data-status="wrong"] { border-color: var(--bad); }
+.q-num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.q-text { margin: 4px 0 10px; font-weight: 700; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 600; flex: none; padding-top: 1px; }
+.opt .v { min-width: 0; overflow-wrap: anywhere; }
+.opt.mono .v { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; }
+.opt:disabled { cursor: default; }
+.opt.is-right { background: var(--good-soft); border-color: var(--good); }
+.opt.is-right .k { color: var(--good); }
+.opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.is-wrong .k { color: var(--bad); }
+.opt.dim { opacity: .6; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); max-width: 66ch; }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
+.reset { font-size: 14px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.reset.arm { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); padding-block: 30px; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">Interview prep · How language models are built</div>
+  <h1>LLM Training Workbook</h1>
+  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem, shows what happens inside, lets you step through it, and gives you something to try yourself. The goal is to understand, so you can reason through questions you've never seen.</p>
+  <ol class="path">
+    <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Build it yourself</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
+  </ol>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score" id="score">0 answered</div>
+    <button class="tbtn" id="missed" aria-pressed="false" type="button">Show only my mistakes</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="lab"></div>
+  <nav class="toc" aria-label="Topics">
+    <h2>Topics, in learning order</h2>
+    <ol id="toc"></ol>
+  </nav>
+  <div id="topics"></div>
+  <p class="empty" id="empty" hidden>No mistakes yet. Turn the filter off to keep going.</p>
+  <footer>
+    <p>Your quiz answers stay saved in this browser only.</p>
+    <button class="reset" id="reset" type="button">Reset all answers</button>
+  </footer>
+</main>
+
+<script>
+function T(label, cols, rows, m) { return Object.assign({ t: "table", label, cols, rows }, m || {}); }
+function TREE(label, levels, hl, names) { return { t: "tree", label, levels, hl: hl || [], names }; }
+const PAGE_ID = "llm-v1";
+const TRY_LABEL = "Build it yourself";
+const LAB = {
+  title: "How this workbook works",
+  text: [
+    "You're starting from zero in ML and want to understand by building, not by following tutorials. So each task gives you a **goal and hints**, not a recipe. Solutions stay hidden until you tap.",
+    "Everything is sized for your laptop's **RTX 3050 (4 GB)**. The topics follow the path of your build-an-LLM project: from one neuron to a tiny GPT, then how real models are fine-tuned, aligned and run."
+  ],
+  tips: [
+    "Install PyTorch with CUDA from pytorch.org (pick your CUDA version), then `pip install numpy tiktoken transformers`. Later topics add `peft`, `bitsandbytes`, `datasets`.",
+    "Check the GPU works: `python -c \"import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))\"`.",
+    "Andrej Karpathy's nanoGPT repo and \"Let's build GPT\" video are good **references** to compare your own code against after you've tried."
+  ]
+};
+
+const SECTIONS = [
+/* ───────── 1 ───────── */
+{
+  id: "nn", title: "Neural networks and gradient descent",
+  problem: [
+    "An LLM is a very large function with billions of adjustable numbers (**parameters**). Training means nudging those numbers so the outputs get less wrong.",
+    "That nudging is **gradient descent**, and it's the same idea for a one-parameter toy and for a 70-billion-parameter model."
+  ],
+  predict: {
+    q: "A model predicts 5 when the right answer is 3. The gradient of the loss with respect to a weight is positive. Which way should that weight move?",
+    opts: ["Down (opposite to the gradient), to reduce the loss", "Up (with the gradient)", "Stay the same", "Jump to a random value"], a: 0,
+    why: "The gradient points in the direction that **increases** the loss. To decrease it, step the other way."
+  },
+  model: [
+    "A **neuron** computes a weighted sum of its inputs plus a bias, then applies a non-linear **activation** (ReLU, GELU): `out = activation(w1·x1 + w2·x2 + … + b)`.",
+    "**Layers** of neurons stacked together can approximate very complex functions. Without the non-linearity, any stack of layers would collapse into one linear function.",
+    "The **loss** is a single number measuring how wrong the predictions are. For regression: mean squared error. For predicting tokens: cross-entropy (topic 7).",
+    "The **gradient** is the slope of the loss with respect to each parameter: \"if I increase this weight a little, how much does the loss change?\"",
+    "**Gradient descent**: `w = w − learning_rate × gradient`, for every parameter, repeated many times.",
+    "**Learning rate**: too small = painfully slow; too big = overshoots and the loss jumps around or explodes.",
+    "**Mini-batches**: compute the gradient on a small random batch of examples instead of all data at once (stochastic gradient descent). Noisier, but much faster. **Adam/AdamW** is the usual optimizer: it adapts the step size per parameter.",
+    "One full pass over the training data is an **epoch**. LLM pretraining usually sees most data only about once."
+  ],
+  steps: {
+    title: "One gradient step on y = w·x + b",
+    frames: [
+      { cap: "Goal: learn y = 2x + 1. Start with w = 0, b = 0. One training example: x = 1, y = 3. Learning rate 0.1.",
+        blocks: [T("Start", ["Quantity", "Value"], [["w", "0"], ["b", "0"], ["Prediction w·1 + b", "0"], ["Target", "3"], ["Loss (prediction − target)²", "(0 − 3)² = 9"]])] },
+      { cap: "Gradients. Error = prediction − target = −3. For squared loss: dLoss/dw = 2 × error × x = 2 × (−3) × 1 = −6. dLoss/db = 2 × error = −6.",
+        blocks: [T("Gradients", ["Quantity", "Calculation", "Value"], [["Error", "0 − 3", "−3"], ["dLoss/dw", "2 × (−3) × 1", "−6"], ["dLoss/db", "2 × (−3)", "−6"]], { hl: [1, 2] })] },
+      { cap: "Update: w = 0 − 0.1 × (−6) = 0.6. b = 0 − 0.1 × (−6) = 0.6. The negative gradient means \"increase these\".",
+        blocks: [T("Update", ["Parameter", "Calculation", "New value"], [["w", "0 − 0.1 × (−6)", "0.6"], ["b", "0 − 0.1 × (−6)", "0.6"]], { ok: [0, 1] })] },
+      { cap: "New prediction: 0.6 × 1 + 0.6 = 1.2. New loss: (1.2 − 3)² = 3.24, down from 9. Repeat many times on many examples and w → 2, b → 1.",
+        blocks: [T("After one step", ["Quantity", "Before", "After"], [["Prediction", "0", "1.2"], ["Loss", "9", "3.24"]], { ok: [1] })] },
+      { cap: "With learning rate 1.0 instead: w = b = 6, prediction = 12, loss = (12 − 3)² = 81. The step overshot and made things **worse**. That's what \"learning rate too high\" looks like.",
+        blocks: [T("Learning rate 1.0", ["Quantity", "Value"], [["w, b after step", "6, 6"], ["Prediction", "12"], ["Loss", "81 ✗"]], { no: [2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Using only NumPy (no PyTorch yet), learn y = 2x + 1. Generate 100 points with a bit of noise, start from w = 0, b = 0, and write the gradient descent loop yourself using the formulas from the step-through (averaged over all points). Print the loss every 50 steps. Then try learning rates 0.001, 0.1 and 1.5.",
+      ans: ["With 0.1 the loss drops quickly and w, b approach 2 and 1. With 0.001 it's very slow. With 1.5 (for x values around 0–1) the loss grows instead of shrinking: divergence.",
+            "Everything later in this workbook is this same loop with far more parameters and an automatic way to get the gradients."],
+      ansCode: `import numpy as np
+rng = np.random.default_rng(0)
+x = rng.uniform(0, 1, 100)
+y = 2 * x + 1 + rng.normal(0, 0.05, 100)
+
+w, b, lr = 0.0, 0.0, 0.1
+for step in range(1001):
+    pred = w * x + b
+    err = pred - y
+    loss = np.mean(err ** 2)
+    dw = np.mean(2 * err * x)
+    db = np.mean(2 * err)
+    w -= lr * dw
+    b -= lr * db
+    if step % 50 == 0:
+        print(f"step {step:4}  loss {loss:.4f}  w {w:.3f}  b {b:.3f}")` }
+  ],
+  say: "A neural network is layers of weighted sums with non-linear activations. Training defines a loss measuring how wrong the outputs are, computes the gradient of the loss with respect to every parameter, and steps each parameter against its gradient, scaled by the learning rate, usually on mini-batches with an optimizer like AdamW. Too high a learning rate diverges; too low is slow.",
+  qs: [
+    { q: "Why do neural networks need non-linear activation functions?",
+      opts: ["Without them, stacked layers collapse into one linear function and can't model complex patterns", "To make training faster", "To reduce memory", "They don't"], a: 0,
+      why: "A product of linear maps is still a linear map." },
+    { q: "Training loss jumps around and grows. Most likely cause?",
+      opts: ["Learning rate too high", "Learning rate too low", "Too much data", "The GPU is too fast"], a: 0,
+      why: "Each step overshoots the minimum." },
+    { q: "What is a mini-batch?",
+      opts: ["A small random subset of examples used to estimate the gradient for one step", "A tiny model", "One parameter", "A full pass over the data"], a: 0,
+      why: "It makes each step cheap, at the cost of some noise." }
+  ]
+},
+/* ───────── 2 ───────── */
+{
+  id: "backprop", title: "Backpropagation and PyTorch",
+  problem: [
+    "Writing gradient formulas by hand works for `w·x + b`. It's impossible for a model with billions of parameters and dozens of layers.",
+    "**Backpropagation** computes every gradient automatically using the chain rule, and PyTorch's **autograd** does it for you."
+  ],
+  predict: {
+    q: "In PyTorch you call `loss.backward()` twice in a row without zeroing gradients. What happens to `w.grad`?",
+    opts: ["It doubles: PyTorch adds new gradients to existing ones", "It stays the same", "It resets to zero", "It throws an error"], a: 0,
+    why: "Gradients accumulate by design. That's why every training step starts with `optimizer.zero_grad()`. (It's also what makes gradient accumulation possible; see topic 8.)"
+  },
+  model: [
+    "During the **forward pass**, PyTorch records every operation in a **computation graph**: which tensors were combined, and how.",
+    "**Backward pass**: starting from the loss, walk the graph in reverse, applying the **chain rule**: the gradient for an input = (gradient of the output) × (local derivative of the operation). Every parameter gets its gradient in one sweep.",
+    "Cost: the backward pass takes roughly **twice** the compute of the forward pass. The forward pass's intermediate values (**activations**) must be kept in memory for it, which is a big part of training memory (topic 8).",
+    "**Tensors**: PyTorch's arrays. `requires_grad=True` tells autograd to track them. `.to(\"cuda\")` moves them to the GPU. Model and data must be on the same device.",
+    "**nn.Module**: a class holding parameters (layers) with a `forward` method. `model.parameters()` lists everything to train.",
+    "**The training loop** (every model, every size): `optimizer.zero_grad()` → `pred = model(x)` → `loss = loss_fn(pred, y)` → `loss.backward()` → `optimizer.step()`.",
+    "`model.eval()` and `torch.no_grad()` for evaluation and inference: no graph is recorded, which saves memory and time."
+  ],
+  steps: {
+    title: "Backprop through loss = (w·x + b − y)², with x = 1, y = 3, w = 0, b = 0",
+    frames: [
+      { cap: "**Forward**: compute each intermediate value and remember it.",
+        blocks: [T("Forward", ["Node", "Formula", "Value"], [["z", "w·x + b", "0"], ["e", "z − y", "−3"], ["L", "e²", "9"]])] },
+      { cap: "**Backward, step 1**: start at the loss. dL/dL = 1. For L = e², the local derivative is 2e, so dL/de = 2 × (−3) = −6.",
+        blocks: [T("Backward", ["Gradient", "Chain rule", "Value"], [["dL/dL", "start", "1"], ["dL/de", "1 × 2e", "−6"]], { hl: [1] })] },
+      { cap: "**Step 2**: e = z − y, so de/dz = 1. dL/dz = −6 × 1 = −6.",
+        blocks: [T("Backward", ["Gradient", "Chain rule", "Value"], [["dL/de", "", "−6"], ["dL/dz", "−6 × 1", "−6"]], { hl: [1] })] },
+      { cap: "**Step 3**: z = w·x + b, so dz/dw = x = 1 and dz/db = 1. dL/dw = −6 × 1 = −6, dL/db = −6 × 1 = −6. The same answer as the hand formula in topic 1, found mechanically.",
+        blocks: [T("Backward", ["Gradient", "Chain rule", "Value"], [["dL/dw", "−6 × x", "−6"], ["dL/db", "−6 × 1", "−6"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Recreate the step-through in PyTorch: make `w` and `b` tensors with `requires_grad=True`, compute the loss, call `backward()`, and print `w.grad` and `b.grad`. Then call backward on a fresh loss again without zeroing and print them again.",
+      ans: ["First: both −6. Second time without zeroing: −12, because gradients accumulate."],
+      ansCode: `import torch
+w = torch.tensor(0.0, requires_grad=True)
+b = torch.tensor(0.0, requires_grad=True)
+x, y = 1.0, 3.0
+for _ in range(2):
+    loss = (w * x + b - y) ** 2
+    loss.backward()
+    print(w.grad.item(), b.grad.item())   # -6 -6, then -12 -12` },
+    { do: "Rewrite your topic 1 program in PyTorch on the GPU: an `nn.Linear(1, 1)` model, `MSELoss`, the `SGD` optimizer, and the 5-line training loop. Confirm the learned weight and bias are close to 2 and 1.",
+      ans: ["You now have the universal training loop. A GPT is trained with exactly these five lines; only the model, data and loss change."],
+      ansCode: `import torch, torch.nn as nn
+dev = "cuda"
+x = torch.rand(100, 1, device=dev)
+y = 2 * x + 1 + 0.05 * torch.randn(100, 1, device=dev)
+
+model = nn.Linear(1, 1).to(dev)
+opt = torch.optim.SGD(model.parameters(), lr=0.1)
+loss_fn = nn.MSELoss()
+for step in range(1000):
+    opt.zero_grad()
+    loss = loss_fn(model(x), y)
+    loss.backward()
+    opt.step()
+print(model.weight.item(), model.bias.item())` },
+    { do: "Build a 2-layer MLP (`Linear → ReLU → Linear`) that learns y = sin(x) on x in [−3, 3]. Try hidden sizes 4, 32 and 256. Plot or print the loss for each.",
+      ans: ["Hidden size 4 can only make a rough, bumpy approximation; 32 fits well; 256 fits well too, maybe a bit faster. More capacity lets the network represent more complex shapes, which is the same reason bigger LLMs can learn more."] }
+  ],
+  say: "Backpropagation applies the chain rule backwards through the computation graph recorded in the forward pass, so every parameter's gradient is computed in one sweep, at roughly twice the forward pass's compute, and it requires storing the forward activations. In PyTorch, autograd does this; the training loop is always zero the gradients, forward, compute loss, backward, optimizer step, and I use no_grad for evaluation.",
+  qs: [
+    { q: "Why must activations from the forward pass be kept in memory during training?",
+      opts: ["The backward pass needs them to compute local derivatives", "For logging", "To speed up the next forward pass", "They don't"], a: 0,
+      why: "That's why training needs much more memory than inference." },
+    { q: "Why call `optimizer.zero_grad()` each step?",
+      opts: ["PyTorch accumulates gradients; without zeroing, old gradients add to new ones", "To reset the weights", "To free the model", "It's optional decoration"], a: 0,
+      why: "Accumulating on purpose is gradient accumulation (topic 8)." },
+    { q: "What does `torch.no_grad()` do?",
+      opts: ["Stops recording the computation graph, saving memory and time during inference", "Freezes the model's weights forever", "Deletes gradients from disk", "Turns off the GPU"], a: 0,
+      why: "Use it for evaluation and generation." }
+  ]
+},
+/* ───────── 3 ───────── */
+{
+  id: "tokenize", title: "Tokenization",
+  problem: [
+    "Models work on numbers, not text. The tokenizer decides how text becomes a sequence of integer IDs.",
+    "Whole words give a huge vocabulary and can't handle new words. Single characters make sequences very long. **Byte-pair encoding (BPE)** finds a middle ground by learning frequent pieces from data."
+  ],
+  predict: {
+    q: "A BPE tokenizer trained mostly on English text meets the Bangla word \"বাংলাদেশ\". What's likely?",
+    opts: ["It's split into many small pieces (even bytes), using several times more tokens than an English word", "It becomes one token", "It's skipped", "It causes an error"], a: 0,
+    why: "BPE only learns merges for character pairs that were frequent in its training data."
+  },
+  model: [
+    "**Character-level**: tiny vocabulary (≈ 100), but sequences are long, so the model must work harder to see far, and compute grows with sequence length.",
+    "**Word-level**: short sequences, but the vocabulary is huge, and any new word is \"unknown\".",
+    "**BPE** (byte-pair encoding): start from bytes or characters. Repeatedly find the **most frequent adjacent pair** in the training text and **merge** it into a new token. Stop at a target vocabulary size (GPT-2: 50,257; newer models: 100,000–200,000).",
+    "Common words become single tokens; rare words split into pieces; anything at all can still be represented via bytes. No unknown tokens.",
+    "**Vocabulary size trade-off**: bigger = shorter sequences (cheaper attention, more text in the context) but a larger embedding table and output layer, and rarer tokens are trained less.",
+    "**Consequences you'll see**: models are bad at counting letters (they see tokens, not letters); arithmetic depends on how numbers split; non-English text, especially in less-represented scripts like Bangla, costs more tokens.",
+    "**Special tokens**: markers like `<|endoftext|>` or chat-role tokens (topic 9) that the model learns as structure."
+  ],
+  steps: {
+    title: "BPE on the string \"aaabdaaabac\"",
+    frames: [
+      { cap: "Start with single characters. Count adjacent pairs: \"aa\" appears 4 times, more than any other pair.",
+        blocks: [T("Pair counts", ["Pair", "Count"], [["aa", "4"], ["ab", "2"], ["ba", "1"], ["bd", "1"], ["da", "1"], ["ac", "1"]], { hl: [0] }), T("Sequence", ["Tokens"], [["a a a b d a a a b a c (11 tokens)"]])] },
+      { cap: "Merge \"aa\" into a new token Z. Scanning left to right: \"aaab\" → \"Zab\". Sequence: **Z a b d Z a b a c**.",
+        blocks: [T("Merges so far", ["New token", "Means"], [["Z", "aa"]]), T("Sequence", ["Tokens"], [["Z a b d Z a b a c (9 tokens)"]], { ok: [0] })] },
+      { cap: "Count again: \"ab\" and \"Za\" both appear twice, a tie. Either works; here we merge \"ab\" into Y. Sequence: **Z Y d Z Y a c**.",
+        blocks: [T("Merges so far", ["New token", "Means"], [["Z", "aa"], ["Y", "ab"]]), T("Sequence", ["Tokens"], [["Z Y d Z Y a c (7 tokens)"]], { ok: [0] })] },
+      { cap: "\"ZY\" now appears twice. Merge into X (= \"aaab\"). Sequence: **X d X a c**. From 11 tokens to 5, and the vocabulary grew by 3.",
+        blocks: [T("Merges so far", ["New token", "Means"], [["Z", "aa"], ["Y", "ab"], ["X", "ZY = aaab"]]), T("Sequence", ["Tokens"], [["X d X a c (5 tokens)"]], { ok: [0] })] },
+      { cap: "To tokenize **new** text, apply the learned merges in the same order. Real tokenizers learn tens of thousands of merges from billions of characters.",
+        blocks: [] }
+    ]
+  },
+  tryit: [
+    { do: "Implement BPE training yourself: a function that takes a string and a number of merges, and returns the list of merges and the final token sequence. Test it on \"aaabdaaabac\" with 3 merges and check you get X d X a c. Then train 200 merges on a page of English text and print the first 30 merges.",
+      ans: ["On \"aaabdaaabac\" your code may break the tie differently from the step-through (merging \"aa\"+\"a\" before \"ab\"), but after 3 merges you still get 5 tokens: [aaab, d, aaab, a, c].", "The early merges on English are things like \"e \", \"th\", \"in\", \"the\", \"er\": the most common letter pairs and short words. That's the tokenizer discovering the statistics of the language."],
+      ansCode: `def train_bpe(text, n_merges):
+    seq = list(text)
+    merges = []
+    for i in range(n_merges):
+        counts = {}
+        for a, b in zip(seq, seq[1:]):
+            counts[(a, b)] = counts.get((a, b), 0) + 1
+        if not counts: break
+        pair = max(counts, key=counts.get)
+        if counts[pair] < 2: break
+        new = pair[0] + pair[1]
+        merges.append(pair)
+        out, j = [], 0
+        while j < len(seq):
+            if j < len(seq) - 1 and (seq[j], seq[j + 1]) == pair:
+                out.append(new); j += 2
+            else:
+                out.append(seq[j]); j += 1
+        seq = out
+    return merges, seq
+
+print(train_bpe("aaabdaaabac", 3))` },
+    { do: "With `tiktoken`, compare GPT-2's tokenizer (`gpt2`) and a newer one (`cl100k_base`) on: an English sentence, the same sentence in Bangla, the number 1234567, and the word \"strawberry\". Print the tokens as text pieces (`enc.decode([t])` for each ID).",
+      ans: ["Bangla uses many more tokens, especially with GPT-2 (often byte-level fragments).",
+            "Numbers split into chunks (like \"123\", \"456\", \"7\"), which is one reason arithmetic is hard for LLMs.",
+            "\"strawberry\" is 2–3 tokens, so the model never directly sees the individual letters, which is why \"how many r's in strawberry?\" famously trips models up."] }
+  ],
+  say: "A tokenizer maps text to integer IDs. BPE starts from bytes or characters and repeatedly merges the most frequent adjacent pair until it reaches a target vocabulary size, so common words become single tokens while anything else still splits into pieces, with no unknown tokens. Vocabulary size trades sequence length against embedding size. Tokenization explains quirks like weak letter counting and arithmetic, and higher token counts for under-represented languages.",
+  qs: [
+    { q: "Why does BPE never produce an \"unknown token\"?",
+      opts: ["It can always fall back to single bytes or characters", "It has every word in its vocabulary", "It skips unknown words", "It does"], a: 0,
+      why: "Byte-level BPE can represent any input." },
+    { q: "What's a cost of a very large vocabulary?",
+      opts: ["Bigger embedding and output layers, and rare tokens get less training", "Longer sequences", "More unknown tokens", "Slower tokenization only"], a: 0,
+      why: "The output layer is vocab size × model width." },
+    { q: "Why are LLMs bad at counting letters in a word?",
+      opts: ["They see tokens (chunks), not individual letters", "They can't count at all", "Letters are removed during training", "Temperature is too high"], a: 0,
+      why: "The model must have memorized how each token is spelled." }
+  ]
+},
+/* ───────── 4 ───────── */
+{
+  id: "embed", title: "Token embeddings and positions",
+  problem: [
+    "A token ID like 1724 is just a label. The model needs a rich vector for each token that it can compute with.",
+    "And attention, the core of a transformer, has no built-in sense of word order, so position has to be added somehow."
+  ],
+  predict: {
+    q: "Without any positional information, how would a transformer see \"dog bites man\" vs \"man bites dog\"?",
+    opts: ["As the same set of tokens; it couldn't tell the order apart", "Correctly, since attention knows order", "As an error", "As completely unrelated"], a: 0,
+    why: "Attention compares every token with every other token, with no idea which came first. Order must be injected."
+  },
+  model: [
+    "**Embedding table**: a matrix with one row per vocabulary entry, each row a vector of size `d_model` (GPT-2 small: 50,257 rows × 768 columns). Looking up token 1724 = taking row 1724.",
+    "The rows start random and are **learned** during training, like any other weights. Tokens used in similar contexts end up with similar vectors.",
+    "**Position**: attention treats its input as an unordered set, so position information must be added.",
+    "**Learned absolute positions** (GPT-2): a second table with one vector per position (0…1023), added to the token vector. Simple, but the model can't handle positions beyond what it was trained on.",
+    "**Sinusoidal** (the original Transformer paper): fixed sine and cosine waves of different frequencies per position, added to the token vector.",
+    "**RoPE** (rotary embeddings; Llama, Qwen and most modern models): rotate the query and key vectors by an angle that depends on position. The attention score between two tokens then depends on their **relative** distance. Extends to longer contexts more gracefully, with tricks.",
+    "**Output side**: the final layer maps vectors back to a score per vocabulary entry. Many models **tie** this to the embedding table (same weights), saving parameters."
+  ],
+  steps: {
+    title: "Turning \"the cat\" into model input (toy sizes: d_model = 4)",
+    frames: [
+      { cap: "The tokenizer gives IDs: \"the\" → 262, \" cat\" → 3797.",
+        blocks: [T("Tokens", ["Position", "Token", "ID"], [["0", "the", "262"], ["1", " cat", "3797"]])] },
+      { cap: "Look up each ID's row in the token embedding table.",
+        blocks: [T("Token embeddings", ["Token", "Vector (learned)"], [["the", "[0.10, −0.30, 0.25, 0.05]"], [" cat", "[−0.40, 0.20, 0.10, 0.60]"]], { hl: [0, 1] })] },
+      { cap: "Look up each position's row in the position table (learned absolute positions, GPT-2 style).",
+        blocks: [T("Position embeddings", ["Position", "Vector (learned)"], [["0", "[0.01, 0.02, −0.01, 0.00]"], ["1", "[0.03, −0.02, 0.00, 0.01]"]], { hl: [0, 1] })] },
+      { cap: "Add them. This sum is what enters the first transformer block. The same word at a different position gets a slightly different input vector.",
+        blocks: [T("Model input", ["Position", "Token + position"], [["0", "[0.11, −0.28, 0.24, 0.05]"], ["1", "[−0.37, 0.18, 0.10, 0.61]"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "In PyTorch, create `nn.Embedding(vocab_size=100, embedding_dim=8)` and a position embedding of 16 positions. Embed the sequence [5, 17, 5] and confirm the two 5's get **identical** token vectors but **different** final vectors once positions are added.",
+      ans: ["Token embedding rows for both 5's are equal; after adding position rows 0 and 2, they differ. That difference is the only way the model knows which \"5\" came first."] },
+    { do: "Show attention is order-blind. Hint: compute `softmax(X @ X.T) @ X` for a random 4×8 matrix X (each row = one token), then shuffle the rows of X and compute it again. Compare.",
+      ans: ["The output rows are the same vectors, just shuffled the same way as the input. Nothing in the calculation depends on order, so without positional information \"dog bites man\" and \"man bites dog\" would be indistinguishable."] }
+  ],
+  say: "Each token ID indexes a row of a learned embedding table of size vocabulary by model width. Because attention itself is order-blind, position information is added: learned absolute position vectors in GPT-2, fixed sinusoids in the original Transformer, or rotary embeddings in most modern models, which rotate queries and keys so scores depend on relative distance and extend better to longer contexts. The output layer often shares weights with the input embeddings.",
+  qs: [
+    { q: "What does an embedding layer actually do with a token ID?",
+      opts: ["Looks up that row of a learned matrix", "Runs the token through attention", "Converts it to text", "Hashes it"], a: 0,
+      why: "Mathematically it equals multiplying a one-hot vector by the matrix, but done as a lookup." },
+    { q: "Why do most modern LLMs use RoPE instead of learned absolute positions?",
+      opts: ["Scores depend on relative distance, which generalizes and extends to longer contexts better", "It uses less GPU memory than embeddings", "It removes the need for tokenization", "It's required by PyTorch"], a: 0,
+      why: "Learned absolute positions don't exist beyond the trained length." },
+    { q: "What does \"tied embeddings\" mean?",
+      opts: ["The input embedding table and the output layer share the same weights", "Two models share one tokenizer", "Positions and tokens use one table", "Embeddings are frozen"], a: 0,
+      why: "It saves vocab × d_model parameters (about 38M in GPT-2 small)." }
+  ]
+},
+/* ───────── 5 ───────── */
+{
+  id: "attention", title: "Self-attention",
+  problem: [
+    "To predict the next word in \"The animal didn't cross the street because **it** was too tired\", the model must connect \"it\" to \"animal\".",
+    "**Self-attention** lets every token look at the other tokens and pull in information from the most relevant ones. It's the core idea of the transformer."
+  ],
+  predict: {
+    q: "In a GPT-style (decoder) model, can the token at position 5 attend to the token at position 8?",
+    opts: ["No: a causal mask blocks attention to future positions", "Yes, all tokens see all tokens", "Only in the last layer", "Only during inference"], a: 0,
+    why: "The model is trained to predict the next token. Letting it see the future would be cheating."
+  },
+  model: [
+    "Each token's vector is multiplied by three learned matrices to get a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what will I pass on?).",
+    "**Scores**: the query of token i dotted with the key of every token j: how relevant is j to i?",
+    "**Scale** by √(head dimension). Without it, large dot products push softmax into extreme values, which hurts training.",
+    "**Causal mask**: set scores for future positions to −∞, so after softmax they become exactly 0.",
+    "**Softmax** turns each row of scores into weights that are positive and add up to 1.",
+    "**Output** for token i = weighted sum of all value vectors. The token's new vector now carries information from the tokens it attended to.",
+    "**Multi-head**: run several attention heads in parallel, each with its own smaller Q, K, V (for example 12 heads × 64 dimensions = 768). Different heads learn different relationships (syntax, coreference, position). Their outputs are concatenated and projected back.",
+    "**Cost**: every token is compared with every token, so compute and memory grow with the **square** of sequence length. That's why long contexts are expensive, and why tricks like FlashAttention matter."
+  ],
+  steps: {
+    title: "Attention for token 3 of 3 (toy: one head, dimension 2)",
+    frames: [
+      { cap: "Already projected: token 3's query, and every token's key and value.",
+        blocks: [T("Vectors", ["Token", "Key", "Value"], [["1", "[1, 0]", "[1, 0]"], ["2", "[0, 1]", "[0, 1]"], ["3", "[1, 1]", "[0.5, 0.5]"]]), T("Query of token 3", ["q3"], [["[1, 0]"]])] },
+      { cap: "**Scores** = q3 · each key: [1,0]·[1,0] = 1, [1,0]·[0,1] = 0, [1,0]·[1,1] = 1. **Scale** by √2 ≈ 1.414: [0.707, 0, 0.707].",
+        blocks: [T("Scores", ["Token", "q3 · key", "÷ √2"], [["1", "1", "0.707"], ["2", "0", "0"], ["3", "1", "0.707"]], { hl: [0, 2] })] },
+      { cap: "**Softmax**: e^0.707 ≈ 2.028, e^0 = 1. Sum = 2.028 + 1 + 2.028 = 5.056. Weights = [2.028, 1, 2.028] ÷ 5.056 ≈ [0.40, 0.20, 0.40].",
+        blocks: [T("Weights", ["Token", "e^score", "÷ 5.056"], [["1", "2.028", "0.40"], ["2", "1.000", "0.20"], ["3", "2.028", "0.40"]], { ok: [0, 2] })] },
+      { cap: "**Output** = 0.40 × [1, 0] + 0.20 × [0, 1] + 0.40 × [0.5, 0.5] = [0.40 + 0.20, 0.20 + 0.20] = **[0.60, 0.40]**. Token 3 now mixes in information mostly from tokens 1 and 3.",
+        blocks: [T("Weighted sum of values", ["Token", "Weight × value"], [["1", "0.40 × [1, 0] = [0.40, 0]"], ["2", "0.20 × [0, 1] = [0, 0.20]"], ["3", "0.40 × [0.5, 0.5] = [0.20, 0.20]"], ["Sum", "[0.60, 0.40]"]], { ok: [3] })] },
+      { cap: "**Causal mask** for token 2: it may only see tokens 1 and 2. Token 3's score is set to −∞, so its weight becomes exactly 0.",
+        blocks: [T("Mask (✓ = may attend)", ["Query \\ Key", "1", "2", "3"], [["token 1", "✓", "✗", "✗"], ["token 2", "✓", "✓", "✗"], ["token 3", "✓", "✓", "✓"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Implement single-head causal self-attention in NumPy: inputs X (T × d) and matrices Wq, Wk, Wv; return the T × d output. Use the step-through numbers to check one row by hand. Then compare your result with PyTorch's `torch.nn.functional.scaled_dot_product_attention(q, k, v, is_causal=True)` on random inputs.",
+      ans: ["Your output should match PyTorch's to about 6 decimal places. If it doesn't, the usual bugs are: forgetting the √d scaling, applying the mask after softmax instead of before, or softmax over the wrong axis."],
+      ansCode: `import numpy as np
+
+def causal_attention(X, Wq, Wk, Wv):
+    Q, K, V = X @ Wq, X @ Wk, X @ Wv
+    T, d = Q.shape
+    scores = Q @ K.T / np.sqrt(d)
+    mask = np.triu(np.ones((T, T)), k=1).astype(bool)   # True above the diagonal = future
+    scores[mask] = -np.inf
+    scores -= scores.max(axis=1, keepdims=True)          # numerical stability
+    w = np.exp(scores)
+    w /= w.sum(axis=1, keepdims=True)
+    return w @ V` },
+    { do: "Measure the quadratic cost. Time your attention (or PyTorch's) for sequence lengths 512, 1024, 2048 and 4096 with d = 64 on the GPU. Also print the size of the scores matrix (T × T × 4 bytes).",
+      ans: ["Doubling the length roughly quadruples the time (once the GPU is busy) and the scores matrix: 4096 × 4096 × 4 bytes ≈ 67 MB **per head per layer**. Multiply by heads, layers and batch size to see why long-context training needs memory-efficient attention."] }
+  ],
+  say: "Each token is projected into a query, key and value. Scores are query–key dot products scaled by the square root of the head size; a causal mask hides future tokens; softmax turns scores into weights; and the output is the weighted sum of values, so each token pulls in information from the relevant earlier tokens. Multi-head attention runs several of these in parallel to capture different relationships. Cost grows quadratically with sequence length.",
+  qs: [
+    { q: "Why divide attention scores by √(head dimension)?",
+      opts: ["Large dot products make softmax extremely peaked, which harms gradients; scaling keeps them in a good range", "To save memory", "To apply the causal mask", "To normalize the values"], a: 0,
+      why: "Dot products grow with dimension." },
+    { q: "Doubling the context length roughly does what to attention compute?",
+      opts: ["Quadruples it", "Doubles it", "Leaves it unchanged", "Halves it"], a: 0,
+      why: "Every token is compared with every other: T × T." },
+    { q: "Why use multiple heads instead of one big head?",
+      opts: ["Each head can attend to different relationships at the same time", "One head can't be trained", "It removes the need for positions", "It's cheaper than one head"], a: 0,
+      why: "Total size stays the same: heads × head size = model width." }
+  ]
+},
+/* ───────── 6 ───────── */
+{
+  id: "block", title: "The transformer block",
+  problem: [
+    "Attention gathers information between tokens. The rest of the model processes that information within each token, and the whole thing has to train stably even when stacked dozens of layers deep.",
+    "A **transformer block** wraps attention with a small feed-forward network, residual connections and normalization. A GPT is just N identical blocks stacked."
+  ],
+  predict: {
+    q: "GPT-2 small has 12 layers and a model width of 768. Roughly how many parameters are in its transformer blocks (not counting embeddings)?",
+    opts: ["About 85 million", "About 1 million", "About 1 billion", "About 12,000"], a: 0,
+    why: "Each block has about 12 × d² parameters: 12 × 768² ≈ 7.1M. Times 12 layers ≈ 85M. Embeddings add about 39M more, for the famous 124M."
+  },
+  model: [
+    "**Block (pre-norm, GPT-2 style)**: `x = x + Attention(LayerNorm(x))`, then `x = x + MLP(LayerNorm(x))`.",
+    "**Residual connections** (the `x + …`): each sublayer **adds** to a running vector (the \"residual stream\") instead of replacing it. Gradients flow straight through the additions, which is what makes very deep stacks trainable.",
+    "**LayerNorm** (or RMSNorm in Llama-style models): rescales each token's vector to a stable range, keeping training stable.",
+    "**MLP** (feed-forward): two linear layers with an activation (GELU, or SwiGLU in newer models), usually expanding the width 4× in the middle (768 → 3,072 → 768). Applied to each token separately. Much of the model's stored \"knowledge\" is thought to live here.",
+    "**Full model**: token + position embeddings → N blocks → final LayerNorm → output layer giving a score (**logit**) for every vocabulary token at every position.",
+    "**Parameter count per block** ≈ attention 4d² (Q, K, V, output projections) + MLP 8d² (d × 4d and 4d × d) = **12d²**, plus small biases and norms.",
+    "Scaling a model up mainly means more layers (depth) and a larger d (width)."
+  ],
+  steps: {
+    title: "Counting GPT-2 small's parameters (L = 12 layers, d = 768, vocab 50,257, 1,024 positions)",
+    frames: [
+      { cap: "**Attention per block**: Q, K, V and output projections, each d × d: 4 × 768² = 4 × 589,824 = 2,359,296.",
+        blocks: [T("Per block", ["Part", "Calculation", "Parameters"], [["Attention", "4 × 768²", "2,359,296"]], { hl: [0] })] },
+      { cap: "**MLP per block**: 768 → 3,072 and 3,072 → 768: 2 × 768 × 3,072 = 4,718,592 (that's 8d²).",
+        blocks: [T("Per block", ["Part", "Calculation", "Parameters"], [["Attention", "4 × 768²", "2,359,296"], ["MLP", "2 × 768 × 3,072", "4,718,592"], ["Block total (≈ 12d²)", "", "7,077,888"]], { hl: [1, 2] })] },
+      { cap: "**All 12 blocks**: 12 × 7,077,888 ≈ 84.9 million.",
+        blocks: [T("Blocks", ["Calculation", "Parameters"], [["12 × 7,077,888", "84,934,656"]], { ok: [0] })] },
+      { cap: "**Embeddings**: tokens 50,257 × 768 ≈ 38.6M; positions 1,024 × 768 ≈ 0.8M. The output layer is tied to the token embeddings, so it adds nothing.",
+        blocks: [T("Embeddings", ["Part", "Calculation", "Parameters"], [["Token embeddings", "50,257 × 768", "38,597,376"], ["Position embeddings", "1,024 × 768", "786,432"]])] },
+      { cap: "**Total** ≈ 84.9M + 38.6M + 0.8M ≈ **124.3M**. Biases and LayerNorm weights add the last ~0.1M, giving GPT-2 small's 124,439,808.",
+        blocks: [T("Total", ["Part", "Parameters"], [["Blocks", "84,934,656"], ["Embeddings", "39,383,808"], ["Biases and norms", "≈ 121,344"], ["GPT-2 small", "124,439,808"]], { ok: [3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Verify the count. With `transformers`, create a randomly initialized GPT-2 (no download needed: `GPT2LMHeadModel(GPT2Config())`) and sum the sizes of all parameters. Then change the config to 6 layers and d = 384 and predict the new count with the formula **before** running it.",
+      ans: ["The default config gives 124,439,808. For 6 layers and d = 384: blocks ≈ 6 × 12 × 384² ≈ 10.6M, token embeddings ≈ 50,257 × 384 ≈ 19.3M, positions ≈ 0.4M, total ≈ 30M. Notice the embedding table is now the biggest part: for small models, vocabulary size dominates."],
+      ansCode: `from transformers import GPT2Config, GPT2LMHeadModel
+for cfg in [GPT2Config(), GPT2Config(n_layer=6, n_embd=384, n_head=6)]:
+    m = GPT2LMHeadModel(cfg)
+    print(cfg.n_layer, cfg.n_embd, sum(p.numel() for p in m.parameters()))` },
+    { do: "Write your own `Block` as an `nn.Module` (LayerNorm → your causal attention from topic 5, made multi-head → residual; LayerNorm → MLP → residual), and a `TinyGPT` that stacks N blocks between embeddings and an output layer. Check that a batch of token IDs shaped (B, T) produces logits shaped (B, T, vocab).",
+      ans: ["If the shapes come out as (B, T, vocab), you have a working GPT architecture. Topic 7 trains it. Compare with nanoGPT's `model.py` afterwards; yours should look structurally similar."] }
+  ],
+  say: "A transformer block is pre-norm attention with a residual connection followed by a pre-norm MLP with a residual connection. Residuals keep gradients flowing through deep stacks, normalization keeps training stable, attention mixes information across tokens, and the MLP, usually 4 times wider, processes each token. A GPT stacks N blocks between embeddings and an output layer producing logits over the vocabulary. Each block has about 12 d² parameters, which gives GPT-2 small its 124 million.",
+  qs: [
+    { q: "What do residual connections do?",
+      opts: ["Let each layer add to a running signal, so gradients flow directly through deep networks", "Remove the need for attention", "Normalize the inputs", "Store the KV cache"], a: 0,
+      why: "Without them, very deep stacks are hard to train." },
+    { q: "Approximately how many parameters does one block with width d have?",
+      opts: ["12 × d²", "d", "4 × d", "d³"], a: 0,
+      why: "4d² for attention + 8d² for a 4×-wide MLP." },
+    { q: "What does the final output layer produce?",
+      opts: ["A score (logit) for every vocabulary token, at every position", "One token ID", "An embedding", "A probability for the whole sentence"], a: 0,
+      why: "Softmax over those logits gives next-token probabilities." }
+  ]
+},
+/* ───────── 7 ───────── */
+{
+  id: "pretrain", title: "Pretraining",
+  problem: [
+    "Pretraining turns a random network into a model that \"knows\" language, facts and patterns, by making it predict the next token on enormous amounts of text.",
+    "One simple objective, a lot of data and compute. Understanding the loss numbers is how you tell whether training is working."
+  ],
+  predict: {
+    q: "A brand-new model with a 50,257-token vocabulary guesses uniformly at random. What cross-entropy loss should its first training steps show?",
+    opts: ["About 10.8 (the natural log of 50,257)", "About 0", "About 1", "About 50,257"], a: 0,
+    why: "Loss = −ln(probability of the correct token) = −ln(1/50,257) = ln(50,257) ≈ 10.8. If your first loss is far from this, something is wrong."
+  },
+  model: [
+    "**Objective**: at every position, predict the next token. One sequence of T tokens gives T training examples at once (thanks to the causal mask).",
+    "**Cross-entropy loss** for one position = −ln(probability the model gave to the correct next token). Confident and right → near 0. Confident and wrong → large. Averaged over all positions in the batch.",
+    "**Perplexity** = e^loss: roughly \"how many tokens the model is choosing between\". Random over 50,257 tokens → perplexity 50,257; a good model → single or low double digits on typical text.",
+    "**Data**: trillions of tokens of web text, books, code and papers, heavily filtered for quality and **deduplicated**. Data quality matters as much as model size.",
+    "**Train/validation split**: always watch loss on held-out text. Training loss falling while validation loss rises = **overfitting** (memorizing). Small datasets overfit fast.",
+    "**Learning rate schedule**: a short **warmup** from 0, then decay (often cosine) over training. **Gradient clipping** prevents rare huge updates.",
+    "A pretrained (\"base\") model continues text; it doesn't follow instructions or chat yet. That comes from fine-tuning (topics 9–11)."
+  ],
+  steps: {
+    title: "Loss for one position: the text so far is \"the cat sat on the\", the correct next token is \" mat\"",
+    frames: [
+      { cap: "**Untrained model**: almost uniform probabilities. P(\" mat\") ≈ 1/50,257 ≈ 0.00002. Loss = −ln(0.00002) ≈ 10.8.",
+        blocks: [T("Untrained", ["Token", "Probability"], [[" mat", "0.00002"], [" dog", "0.00002"], ["… every token", "≈ 0.00002 each"]]), T("Loss", ["Calculation", "Value"], [["−ln(0.00002)", "≈ 10.8"]], { no: [0] })] },
+      { cap: "**Partly trained**: it has learned common continuations. P(\" mat\") = 0.10. Loss = −ln(0.10) ≈ 2.30.",
+        blocks: [T("Partly trained", ["Token", "Probability"], [[" floor", "0.30"], [" mat", "0.10"], [" bed", "0.08"]]), T("Loss", ["Calculation", "Value"], [["−ln(0.10)", "≈ 2.30"]], { hl: [0] })] },
+      { cap: "**Well trained**: P(\" mat\") = 0.60. Loss = −ln(0.60) ≈ 0.51.",
+        blocks: [T("Well trained", ["Token", "Probability"], [[" mat", "0.60"], [" floor", "0.15"]]), T("Loss", ["Calculation", "Value"], [["−ln(0.60)", "≈ 0.51"]], { ok: [0] })] },
+      { cap: "**Confidently wrong**: P(\" mat\") = 0.001 because the model put 0.9 on \" roof\". Loss = −ln(0.001) ≈ 6.9. Cross-entropy punishes confident mistakes heavily.",
+        blocks: [T("Overconfident", ["Token", "Probability"], [[" roof", "0.90"], [" mat", "0.001"]]), T("Loss", ["Calculation", "Value"], [["−ln(0.001)", "≈ 6.9"]], { no: [0] })] },
+      { cap: "Over a training run: loss starts near ln(vocab size), drops fast, then slowly. Validation loss should follow training loss. If it turns upward while training loss keeps falling, the model is overfitting.",
+        blocks: [T("Typical run (character-level, vocab 65)", ["Step", "Train loss", "Val loss"], [["0", "4.17 (= ln 65)", "4.17"], ["500", "2.0", "2.05"], ["2,000", "1.5", "1.65"], ["5,000", "1.2", "1.75 ↑ overfitting"]], { no: [3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Train your TinyGPT from topic 6 as a **character-level** model on a text file of a few MB (Shakespeare, or a public-domain book). Goal: make it generate text that looks like the source. Hints: vocab = the set of characters; random batches of `block_size` characters with targets shifted by one; start small (4 layers, 4 heads, d = 128, block size 128, batch 32); AdamW, learning rate ~3e-4; print train and validation loss every few hundred steps and a generated sample every thousand.",
+      ans: ["First loss ≈ ln(vocab size), about 4.2 for 65 characters: that checks your loss is wired correctly.",
+            "Within a few thousand steps on the 3050 you should see words, line breaks and character names appear, with loss around 1.5. Validation loss eventually stops falling and starts rising if the model is big relative to the data; that's your overfitting signal (add dropout or stop earlier).",
+            "If loss is stuck around 4, common bugs are: targets not shifted by one, missing causal mask (loss collapses suspiciously fast instead), or a learning rate that's too high."] },
+    { do: "Work it out: your model's validation loss is 1.5 on character-level text. What's its perplexity, and what does that mean?",
+      ans: ["Perplexity = e^1.5 ≈ **4.5**. On average the model is about as uncertain as choosing among 4–5 equally likely next characters, compared with 65 for random guessing."] }
+  ],
+  say: "Pretraining trains the model to predict the next token at every position using cross-entropy loss, the negative log probability of the correct token, so a random model starts near the log of the vocabulary size and perplexity is e to the loss. It needs huge amounts of filtered, deduplicated text, a learning-rate warmup and decay, and constant monitoring of validation loss for overfitting. The result is a base model that continues text but doesn't yet follow instructions.",
+  qs: [
+    { q: "Your first training loss is 0.02 at step 1. What's the most likely explanation?",
+      opts: ["A bug, such as the model seeing the answer (missing causal mask or unshifted targets)", "An excellent model", "A good learning rate", "A large dataset"], a: 0,
+      why: "A random model should start near ln(vocab size)." },
+    { q: "Training loss keeps falling, validation loss starts rising. What's happening?",
+      opts: ["Overfitting: the model is memorizing the training data", "Underfitting", "The learning rate is too low", "Nothing unusual"], a: 0,
+      why: "Remedies: more data, regularization (dropout), a smaller model, or stopping earlier." },
+    { q: "What's the perplexity of a model with loss ln(100)?",
+      opts: ["100", "ln(100)", "10", "1"], a: 0,
+      why: "Perplexity = e^loss = e^(ln 100) = 100." }
+  ]
+},
+/* ───────── 8 ───────── */
+{
+  id: "memory", title: "Training memory and scale",
+  problem: [
+    "Running a model needs memory for its weights. **Training** it needs several times more: gradients, optimizer state, and the stored activations.",
+    "That arithmetic decides what you can train on a 4 GB laptop, and why big models need many GPUs and clever splitting."
+  ],
+  predict: {
+    q: "Full training of a 1-billion-parameter model with AdamW in standard mixed precision needs roughly how much memory **before** activations?",
+    opts: ["About 16 GB", "About 2 GB", "About 4 GB", "About 1 GB"], a: 0,
+    why: "About 16 bytes per parameter: weights, gradients, and two Adam statistics, kept in a mix of 16- and 32-bit. 1B × 16 bytes = 16 GB."
+  },
+  model: [
+    "**Per parameter during training** (a common setup, approximately): weights (2 bytes in 16-bit plus a 4-byte 32-bit master copy) + gradients (2–4 bytes) + AdamW's two running statistics (4 + 4 bytes) ≈ **16 bytes per parameter**.",
+    "**Activations**: everything saved during the forward pass for the backward pass. Grows with batch size × sequence length × layers × width (and sequence length squared for naive attention). Often the largest part.",
+    "**Mixed precision** (bf16/fp16 with `torch.autocast`): faster math and smaller activations, with key values kept in 32-bit for stability. Your 3050 (Ampere) supports bf16.",
+    "**Gradient accumulation**: run several small batches, add up their gradients, then take one optimizer step. Same result as a bigger batch, without the memory.",
+    "**Gradient (activation) checkpointing**: don't store all activations; recompute them during the backward pass. Saves a lot of memory for roughly 30% more compute.",
+    "**Across GPUs**: **data parallel** (each GPU has a full copy and its own data; average the gradients). **ZeRO / FSDP** (split optimizer state, gradients and weights across GPUs). **Tensor parallel** (split each matrix multiply). **Pipeline parallel** (different layers on different GPUs).",
+    "This is also why fine-tuning big models on small GPUs uses **LoRA/QLoRA** (topic 10): train only a tiny set of new weights on a frozen, quantized base."
+  ],
+  steps: {
+    title: "What fits for full training (≈ 16 bytes per parameter, before activations)",
+    frames: [
+      { cap: "Memory for weights + gradients + optimizer state = parameters × 16 bytes.",
+        blocks: [T("Training state", ["Model", "Calculation", "Memory"], [["10M (your tiny GPT)", "10,000,000 × 16 B", "160 MB"], ["124M (GPT-2 small)", "124,000,000 × 16 B", "≈ 2 GB"], ["1B", "1,000,000,000 × 16 B", "16 GB"], ["7B", "7,000,000,000 × 16 B", "112 GB"]])] },
+      { cap: "On your 4 GB GPU: the tiny GPT trains easily. GPT-2 small's state (≈ 2 GB) fits, leaving ~2 GB for activations, so only small batches and short sequences, helped by mixed precision, checkpointing and accumulation.",
+        blocks: [T("RTX 3050, 4 GB", ["Model", "Full training?"], [["10M", "yes, comfortably"], ["124M", "just about, with small batches + tricks"], ["1B", "no"], ["7B", "no (multi-GPU territory)"]], { ok: [0], wait: [1], no: [2, 3] })] },
+      { cap: "**Gradient accumulation**: you want a batch of 64 but only 8 fits. Run 8 micro-batches, add up gradients, then step once. Same math as batch 64.",
+        blocks: [T("Accumulation", ["Micro-batch", "Action"], [["1–7", "forward, backward (gradients add up)"], ["8", "forward, backward, optimizer.step(), zero_grad()"]], { ok: [1] })] },
+      { cap: "**7B on 8 GPUs with FSDP/ZeRO-3**: 112 GB of training state ÷ 8 ≈ 14 GB per GPU, plus activations. Each GPU holds a slice of everything and gathers what it needs layer by layer.",
+        blocks: [T("Sharded across 8 GPUs", ["Item", "Per GPU"], [["Training state", "112 GB ÷ 8 ≈ 14 GB"], ["Activations", "depends on batch and sequence length"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Measure your TinyGPT's GPU memory. Use `torch.cuda.reset_peak_memory_stats()` and `torch.cuda.max_memory_allocated()` around one training step, for batch sizes 8, 16 and 32. Then wrap the forward pass in `torch.autocast(\"cuda\", dtype=torch.bfloat16)` and measure again.",
+      ans: ["Peak memory grows roughly linearly with batch size: that growth is activations. The weights and optimizer state are the fixed part.",
+            "With bf16 autocast, peak memory drops noticeably and steps get faster (tensor cores). That's mixed precision paying off even on a laptop GPU."] },
+    { do: "Implement gradient accumulation in your training loop: an effective batch of 64 made of 8 micro-batches of 8. Hints: divide each micro-batch loss by the number of micro-batches, call `backward()` each time, but `step()` and `zero_grad()` only every 8th micro-batch.",
+      ans: ["Loss curves should look like training with batch 64 (smoother than batch 8), while peak memory stays at the batch-8 level. Forgetting to divide the loss makes the effective learning rate 8× too large."] }
+  ],
+  say: "Training memory is roughly 16 bytes per parameter for weights, gradients and AdamW state in mixed precision, plus activations that grow with batch size and sequence length. To fit more, I'd use bf16 autocast, gradient accumulation for larger effective batches, and activation checkpointing to trade compute for memory. At scale, data parallelism copies the model while ZeRO or FSDP shard the training state across GPUs, and tensor or pipeline parallelism split the model itself. For limited hardware, LoRA or QLoRA avoids full training.",
+  qs: [
+    { q: "Why does training need much more memory than inference?",
+      opts: ["It also stores gradients, optimizer state and forward activations", "Training uses bigger weights", "Inference doesn't use the GPU", "It doesn't"], a: 0,
+      why: "Inference only needs weights plus the KV cache." },
+    { q: "What does gradient accumulation let you do?",
+      opts: ["Get the effect of a large batch while only fitting a small one in memory", "Train without gradients", "Use less data", "Skip the backward pass"], a: 0,
+      why: "It trades time for memory." },
+    { q: "What do ZeRO / FSDP shard across GPUs?",
+      opts: ["Optimizer state, gradients and weights", "Only the data", "Only the tokenizer", "Nothing"], a: 0,
+      why: "Plain data parallelism keeps a full copy on every GPU instead." }
+  ]
+},
+/* ───────── 9 ───────── */
+{
+  id: "sft", title: "Supervised fine-tuning (SFT)",
+  problem: [
+    "A base model continues text. Ask it \"What is the capital of France?\" and it might continue with more quiz questions instead of answering.",
+    "**Supervised fine-tuning** trains it on examples of instructions and good responses, so it learns to behave like an assistant."
+  ],
+  predict: {
+    q: "During SFT on (prompt, response) pairs, which tokens should the loss be computed on?",
+    opts: ["Only the response tokens; prompt tokens are masked out", "Only the prompt", "Every token equally", "Only the last token"], a: 0,
+    why: "You want to teach the model to produce good responses, not to predict user prompts."
+  },
+  model: [
+    "**Data**: thousands to millions of examples of (instruction or conversation, ideal response). Written by people, collected, or generated by stronger models and filtered. **Quality beats quantity**: a few thousand excellent examples can transform behavior.",
+    "**Chat template**: each conversation is formatted into one token sequence with special markers for roles, for example `<|im_start|>user … <|im_end|><|im_start|>assistant …`. You must use **the same template** at inference time, or the model behaves strangely.",
+    "**Loss masking**: labels for prompt tokens are set to an ignore value (−100 in PyTorch's cross-entropy), so only response tokens contribute to the loss.",
+    "**Same training loop** as pretraining: next-token prediction, just on curated data, with a **small learning rate** and typically 1–3 epochs.",
+    "**What SFT teaches**: format, style, following instructions, when to refuse, a domain's vocabulary. It's weak at reliably adding **new facts** (use RAG for that).",
+    "**Catastrophic forgetting**: fine-tuning too hard on narrow data can damage general abilities. Mix in general data, keep the learning rate low, and evaluate broadly.",
+    "**Full fine-tuning** updates every weight (expensive). **Parameter-efficient fine-tuning** (LoRA, topic 10) trains a tiny add-on instead."
+  ],
+  steps: {
+    title: "One SFT example, as the model sees it",
+    frames: [
+      { cap: "The conversation.",
+        blocks: [T("Example", ["Role", "Text"], [["user", "Capital of France?"], ["assistant", "Paris."]])] },
+      { cap: "Formatted with the model's chat template (Qwen-style shown).",
+        blocks: [{ t: "code", code: `<|im_start|>user
+Capital of France?<|im_end|>
+<|im_start|>assistant
+Paris.<|im_end|>` }] },
+      { cap: "Tokenized. Labels are the next token at each position, with every prompt position masked to −100 (ignored). Only the assistant's answer and its end marker are trained.",
+        blocks: [T("Positions (simplified)", ["Input token", "Label", "In loss?"], [["<|im_start|>", "−100", "no"], ["user …", "−100", "no"], ["Capital of France?", "−100", "no"], ["<|im_start|>assistant", "−100", "no"], ["Paris", "Paris", "yes"], [".", ".", "yes"], ["<|im_end|>", "<|im_end|>", "yes"]], { dim: [0, 1, 2, 3], ok: [4, 5, 6] })] },
+      { cap: "Thousands of such examples later, the base model has learned the pattern: after `<|im_start|>assistant`, give a helpful answer, then stop with `<|im_end|>`.",
+        blocks: [] }
+    ]
+  },
+  tryit: [
+    { do: "Load the tokenizer for `Qwen/Qwen2.5-0.5B-Instruct` with `transformers`. Use `apply_chat_template` on a short conversation (`tokenize=False` first to see the text, then `tokenize=True`). Then build the **labels** list yourself: −100 for every token up to and including the assistant's start marker, the real token IDs after it.",
+      ans: ["You'll see the exact special tokens the model was trained with, and the system message Qwen inserts by default if you don't give one.",
+            "Your labels should be −100 for the system and user parts, and real IDs only for the assistant reply. This is precisely what SFT libraries (like TRL's SFTTrainer with completion-only loss) do under the hood."] },
+    { do: "Design question: you want a small model that answers your company's tax-compliance questions in a fixed, formal format with citations to regulation sections. What do you put in SFT data, and what do you leave to RAG?",
+      ans: ["SFT: a few hundred to a few thousand examples showing the **format** (structure, tone, citation style, how to say \"not enough information\"), using realistic questions with retrieved context in the prompt.",
+            "RAG: the actual regulations and rates, which change and must be quoted exactly. Fine-tune the behavior, retrieve the knowledge."] }
+  ],
+  say: "SFT turns a base model into an assistant by training on curated instruction–response examples formatted with a chat template, using the same next-token loss but masking prompt tokens so only responses are learned, with a small learning rate for a few epochs. It's best for teaching format, style and behavior, not new facts, which belong in RAG. Too-narrow fine-tuning risks catastrophic forgetting, so I mix data and evaluate broadly.",
+  qs: [
+    { q: "Why must you use the same chat template at inference as in fine-tuning?",
+      opts: ["The model learned to respond after those exact markers; different formatting confuses it", "Templates encrypt prompts", "It's only cosmetic", "Tokenizers require it"], a: 0,
+      why: "Wrong templates cause rambling, role confusion, or never stopping." },
+    { q: "What label value means \"ignore this position\" in PyTorch's cross-entropy?",
+      opts: ["−100", "0", "1", "None"], a: 0,
+      why: "It's the default `ignore_index`." },
+    { q: "Which goal is SFT poorly suited for?",
+      opts: ["Reliably adding a large set of new, changing facts", "Teaching a response format", "Making answers more concise", "Teaching when to refuse"], a: 0,
+      why: "Use retrieval for knowledge." }
+  ]
+},
+/* ───────── 10 ───────── */
+{
+  id: "lora", title: "LoRA and QLoRA",
+  problem: [
+    "Full fine-tuning a 7B model needs over 100 GB of GPU memory (topic 8), and every fine-tuned version is another full copy of the model.",
+    "**LoRA** freezes the original weights and trains a tiny low-rank \"patch\" instead. **QLoRA** also compresses the frozen model to 4 bits. Together they make fine-tuning possible on small GPUs, even yours."
+  ],
+  predict: {
+    q: "A 4096 × 4096 weight matrix gets a LoRA adapter with rank 8. Roughly what fraction of that matrix's parameters are trainable?",
+    opts: ["About 0.4%", "About 50%", "100%", "About 8%"], a: 0,
+    why: "The adapter is two thin matrices: 4096 × 8 and 8 × 4096 = 65,536 parameters, vs 16,777,216 in the full matrix. 65,536 ÷ 16,777,216 ≈ 0.39%."
+  },
+  model: [
+    "**Idea**: the change a fine-tune makes to a weight matrix W can be approximated by a **low-rank** matrix: ΔW = B × A, where A is r × d and B is d × r, with a small rank r (4–64).",
+    "**Forward pass**: output = W·x + (α/r) · B·A·x. W stays **frozen**; only A and B are trained. B starts at zero, so training begins from exactly the original model.",
+    "**Where**: usually the attention projections (q, k, v, o), often also the MLP layers. More target layers and higher rank = more capacity, more memory.",
+    "**Memory**: no gradients or optimizer state for the frozen weights, only for the tiny adapters. Training state shrinks dramatically.",
+    "**Output**: a small adapter file (megabytes). You can keep one base model and many adapters, or **merge** an adapter into the base weights for zero extra inference cost.",
+    "**QLoRA**: store the frozen base in **4-bit** (NF4 format) to cut its memory about 4×, de-quantize on the fly in the forward pass, and train 16-bit LoRA adapters on top. Plus paged optimizers to survive memory spikes.",
+    "**Trade-off**: LoRA usually reaches close to full fine-tuning quality for style, format and task adaptation; for very large changes, full fine-tuning can still win."
+  ],
+  steps: {
+    title: "LoRA on one 4096 × 4096 projection",
+    frames: [
+      { cap: "**Full fine-tuning**: all 4096 × 4096 = 16,777,216 weights get gradients and optimizer state.",
+        blocks: [T("Trainable", ["Method", "Calculation", "Parameters"], [["Full", "4,096 × 4,096", "16,777,216"]], { no: [0] })] },
+      { cap: "**LoRA, rank 8**: W is frozen. A is 8 × 4096, B is 4096 × 8. Trainable = 2 × 4,096 × 8 = 65,536.",
+        blocks: [T("Trainable", ["Method", "Calculation", "Parameters"], [["Full", "4,096 × 4,096", "16,777,216"], ["LoRA r = 8", "2 × 4,096 × 8", "65,536 (≈ 0.39%)"]], { ok: [1] })] },
+      { cap: "**Forward**: the frozen path and the adapter path run side by side and are added. At the start B = 0, so the output equals the original model's.",
+        blocks: [T("Forward pass", ["Path", "Computation", "Trained?"], [["Original", "W · x", "no (frozen)"], ["Adapter", "(α / r) · B · (A · x)", "yes"], ["Output", "sum of both", ""]], { dim: [0], ok: [1] })] },
+      { cap: "**QLoRA on your 3050**: a 0.5B model's frozen weights in 4-bit ≈ 0.5B × ~0.55 bytes ≈ 0.3 GB. Adapters plus their optimizer state are tiny. Most of the remaining memory goes to activations. It fits.",
+        blocks: [T("QLoRA, 0.5B model", ["Part", "Memory (approx.)"], [["Frozen base, 4-bit", "≈ 0.3 GB"], ["LoRA adapters + Adam state", "tens of MB"], ["Activations (batch, sequence)", "the rest; keep them small"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "QLoRA fine-tune `Qwen/Qwen2.5-0.5B-Instruct` on your 3050 to answer in a distinctive style you choose (for example: always answer as a short numbered list ending with a one-line summary). Hints: write 100–200 examples yourself or with a model's help; load the base with `BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type=\"nf4\", bnb_4bit_compute_dtype=torch.bfloat16)`; add a `LoraConfig(r=8, lora_alpha=16, target_modules=[\"q_proj\",\"k_proj\",\"v_proj\",\"o_proj\"])` with `peft`; print trainable parameters; train 1–3 epochs with a small batch and gradient accumulation; compare answers before and after on questions **not** in your data.",
+      ans: ["`print_trainable_parameters()` should report well under 1% trainable.",
+            "After training, the model should follow your style on new questions. If it only works on training questions, you overfit: fewer epochs, more varied data.",
+            "If you hit out-of-memory: reduce max sequence length and batch size, enable gradient checkpointing, use gradient accumulation."],
+      ansCode: `import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                         bnb_4bit_compute_dtype=torch.bfloat16)
+model = AutoModelForCausalLM.from_pretrained(name, quantization_config=bnb, device_map="auto")
+model = prepare_model_for_kbit_training(model)            # enables checkpointing, casts norms
+model = get_peft_model(model, LoraConfig(
+    r=8, lora_alpha=16, lora_dropout=0.05, task_type="CAUSAL_LM",
+    target_modules=["q_proj", "k_proj", "v_proj", "o_proj"]))
+model.print_trainable_parameters()
+# then: tokenize examples with the chat template, mask prompt labels (topic 9),
+# and train with your own loop or transformers' Trainer.` },
+    { do: "Work it out: Llama-style 7B, 32 layers, LoRA rank 16 on q, k, v, o projections, each 4096 × 4096. How many trainable parameters? What fraction of 7B is that?",
+      ans: ["Per matrix: 2 × 4,096 × 16 = 131,072. Per layer: 4 matrices × 131,072 = 524,288. All layers: 32 × 524,288 = **16,777,216** (≈ 16.8M).",
+            "Fraction: 16.8M ÷ 7,000M ≈ **0.24%**. (Real Llama models use fewer KV heads, so k and v are smaller and the true count is a bit lower.)"] }
+  ],
+  say: "LoRA freezes the pretrained weights and learns a low-rank update for selected matrices, the product of two thin matrices of rank r, scaled and added to the frozen path, starting from zero. That trains well under 1% of the parameters, slashes optimizer memory, produces small swappable adapters, and can be merged for free inference. QLoRA additionally stores the frozen base in 4-bit NF4 and computes in bf16, which makes fine-tuning multi-billion-parameter models feasible on a single consumer GPU.",
+  qs: [
+    { q: "Why is B initialized to zero in LoRA?",
+      opts: ["So the adapter adds nothing at first, and training starts exactly from the original model", "To save memory", "Because zero is required by PyTorch", "To speed up inference"], a: 0,
+      why: "A is random; B·A is then zero at the start." },
+    { q: "What does QLoRA add on top of LoRA?",
+      opts: ["The frozen base model is stored in 4-bit to cut its memory about 4×", "It trains all weights in 4-bit", "It removes the adapters", "It uses no GPU"], a: 0,
+      why: "Adapters stay in higher precision." },
+    { q: "How can a LoRA adapter add zero inference cost?",
+      opts: ["Merge it into the base weights (W + B·A) before serving", "Run it on the CPU", "Skip it at inference", "It always adds cost"], a: 0,
+      why: "You lose easy swapping between adapters, though." }
+  ]
+},
+/* ───────── 11 ───────── */
+{
+  id: "align", title: "Alignment: RLHF and DPO",
+  problem: [
+    "After SFT the model follows instructions, but \"good\" answers are hard to define with fixed examples: helpful but not harmful, honest, appropriately brief.",
+    "People find it much easier to **compare** two answers than to write the perfect one. Preference tuning turns those comparisons into training."
+  ],
+  predict: {
+    q: "In DPO, before any training, the model being tuned is identical to the reference model. What is the loss on any preference pair?",
+    opts: ["−ln(0.5) ≈ 0.693", "0", "Infinity", "1"], a: 0,
+    why: "Both answers' log-probability changes relative to the reference are zero, so the margin is 0 and the loss is −ln σ(0) = −ln 0.5 ≈ 0.693."
+  },
+  model: [
+    "**Pipeline**: pretrain → SFT → preference tuning. Each step changes the model less but matters more for behavior.",
+    "**Preference data**: a prompt with two responses, and which one people (or a model following written principles) preferred: (prompt, chosen, rejected).",
+    "**RLHF**: (1) train a **reward model** that scores a response, from the preference data; (2) optimize the language model with reinforcement learning (classically **PPO**) to produce responses the reward model scores highly; (3) add a **KL penalty** that keeps it close to the SFT model, so it doesn't drift into weird text that exploits the reward model.",
+    "**Reward hacking**: the policy finds ways to score high without being better: overly long answers, flattering the user, confident-sounding filler. The KL penalty and careful reward models fight this.",
+    "**DPO** (direct preference optimization): skip the reward model and RL loop. Train directly on preference pairs with a simple loss that pushes up the chosen response's probability and down the rejected one's, **relative to a frozen reference model**. Simpler and more stable; very widely used.",
+    "**DPO loss** = −ln σ(β × [(log π(chosen) − log π_ref(chosen)) − (log π(rejected) − log π_ref(rejected))]). β controls how far the model may move from the reference.",
+    "**RLAIF / Constitutional AI**: an AI, guided by a written set of principles, produces the preference labels, reducing the need for human labeling.",
+    "Newer \"reasoning\" models also use RL with **verifiable rewards** (does the code pass the tests? is the math answer correct?)."
+  ],
+  steps: {
+    title: "The DPO loss on one preference pair (β = 0.1)",
+    frames: [
+      { cap: "Log-probabilities of each full response, under the model being trained (policy) and the frozen reference.",
+        blocks: [T("Log-probabilities", ["Response", "Policy", "Reference"], [["Chosen", "−10", "−11"], ["Rejected", "−12", "−11"]])] },
+      { cap: "How much the policy moved each response, relative to the reference: chosen +1 (more likely), rejected −1 (less likely).",
+        blocks: [T("Change vs reference", ["Response", "Calculation", "Change"], [["Chosen", "−10 − (−11)", "+1"], ["Rejected", "−12 − (−11)", "−1"]], { ok: [0], hl: [1] })] },
+      { cap: "Margin = chosen change − rejected change = 1 − (−1) = 2. Multiply by β: 0.1 × 2 = 0.2.",
+        blocks: [T("Margin", ["Step", "Value"], [["Margin", "2"], ["β × margin", "0.2"]])] },
+      { cap: "Loss = −ln σ(0.2). σ(0.2) = 1 ÷ (1 + e^−0.2) ≈ 0.550. −ln(0.550) ≈ **0.598**, lower than the starting 0.693. Training keeps widening the margin.",
+        blocks: [T("Loss", ["Case", "β × margin", "σ", "Loss"], [["Before training (policy = reference)", "0", "0.500", "0.693"], ["This example", "0.2", "0.550", "0.598"]], { ok: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Write a Python function `dpo_loss(pi_c, pi_r, ref_c, ref_r, beta)` and check it gives 0.693 when policy equals reference and 0.598 for the step-through numbers. Then explore: what happens to the loss as the margin grows to 10, 50? What does a larger β do?",
+      ans: ["Larger margins drive the loss toward 0, but it flattens quickly: the model gains little from pushing the margin very far. A larger β makes the same margin count more, so the model reaches low loss with smaller deviations from the reference; β effectively controls how strongly it may move away from the reference."],
+      ansCode: `import math
+def dpo_loss(pi_c, pi_r, ref_c, ref_r, beta=0.1):
+    margin = (pi_c - ref_c) - (pi_r - ref_r)
+    return -math.log(1 / (1 + math.exp(-beta * margin)))
+
+print(dpo_loss(-11, -11, -11, -11))   # 0.693
+print(dpo_loss(-10, -12, -11, -11))   # ≈ 0.598` },
+    { do: "Write 5 preference pairs for a behavior you care about (for example: answers that admit uncertainty vs confident guesses). For each, write the prompt, the chosen and rejected answers, and one sentence on why. Then describe what a reward model trained on thousands of such pairs might wrongly learn.",
+      ans: ["A reward model learns whatever features separate chosen from rejected in your data. If your chosen answers are also always longer, it may learn \"longer = better\", and RLHF will then produce padded answers: reward hacking. Balanced data (chosen sometimes shorter) avoids teaching accidental shortcuts."] }
+  ],
+  say: "After SFT, preference tuning aligns behavior using pairs of chosen and rejected responses. Classic RLHF trains a reward model on those preferences, then optimizes the policy with PPO against it, with a KL penalty to stay close to the SFT model and limit reward hacking. DPO skips the reward model and RL loop, directly increasing the chosen response's log-probability relative to a frozen reference and decreasing the rejected one's, controlled by β. Labels can come from humans or from AI guided by written principles.",
+  qs: [
+    { q: "What's the role of the KL penalty in RLHF?",
+      opts: ["Keep the policy close to the SFT model, so it doesn't exploit flaws in the reward model", "Speed up training", "Compress the model", "Remove the reward model"], a: 0,
+      why: "Without it, the policy can drift into odd outputs that score high but are bad." },
+    { q: "What does DPO remove compared with classic RLHF?",
+      opts: ["The separate reward model and the reinforcement learning loop", "The preference data", "The reference model", "Supervised fine-tuning"], a: 0,
+      why: "It still needs a frozen reference model." },
+    { q: "A model becomes overly flattering after preference tuning. What's this an example of?",
+      opts: ["Reward hacking: exploiting what the reward model or raters liked, rather than being genuinely better", "Overfitting the tokenizer", "Catastrophic forgetting", "A KV cache bug"], a: 0,
+      why: "Raters often prefer agreement, so models learn sycophancy unless corrected." }
+  ]
+},
+/* ───────── 12 ───────── */
+{
+  id: "inference", title: "Inference: KV cache, decoding and quantization",
+  problem: [
+    "Generating text one token at a time sounds slow, and naive generation **is** slow: it recomputes the whole sequence for every new token.",
+    "Real inference relies on the KV cache, decoding strategies, quantization and other tricks."
+  ],
+  predict: {
+    q: "Without a KV cache, generating the 1,000th token means processing how many tokens through the model?",
+    opts: ["All 1,000 again, even though 999 were already processed", "Just 1", "About 10", "About 500"], a: 0,
+    why: "Attention for the new token needs keys and values for every previous token. Without caching them, they're recomputed every step."
+  },
+  model: [
+    "**KV cache**: keep each layer's keys and values for all previous tokens. Each new step only computes Q, K, V for the **one** new token and attends to the cached ones. Turns quadratic re-computation into linear work per step, at the cost of memory (see the AI Engineering workbook for the size formula).",
+    "**Prefill vs decode**: the prompt is processed in one parallel pass (prefill, fast per token); then tokens are generated one by one (decode, limited by memory bandwidth).",
+    "**Greedy decoding**: always take the most likely token. Predictable, but prone to repetition and dull text.",
+    "**Temperature**: divide logits by T before softmax. T < 1 sharpens, T > 1 flattens.",
+    "**Top-k**: sample only among the k most likely tokens. **Top-p (nucleus)**: sample among the smallest set of tokens whose probabilities add up to p. Top-p adapts to how confident the model is.",
+    "**Beam search**: keep several candidate sequences and pick the overall most likely. Good for translation; tends to be repetitive for open-ended text.",
+    "**Repetition penalties** and **stop sequences** control loops and length.",
+    "**Quantization**: store weights in 8 or 4 bits (GGUF, GPTQ, AWQ) for smaller memory and faster decoding, with modest quality loss. Mostly weights-only; computation still happens in 16-bit.",
+    "**Speculative decoding**: a small, fast \"draft\" model proposes several tokens; the big model checks them all in one pass and keeps the ones it agrees with. Same output distribution, often 2–3× faster."
+  ],
+  steps: {
+    title: "Top-p sampling with p = 0.8",
+    frames: [
+      { cap: "The model's next-token probabilities, sorted.",
+        blocks: [T("Probabilities", ["Token", "Probability", "Running total"], [["A", "0.50", "0.50"], ["B", "0.20", "0.70"], ["C", "0.15", "0.85"], ["D", "0.10", "0.95"], ["E", "0.05", "1.00"]])] },
+      { cap: "Keep the smallest set whose total reaches 0.8: A, B, C (total 0.85). D and E are dropped.",
+        blocks: [T("Kept", ["Token", "Probability", "Kept?"], [["A", "0.50", "yes"], ["B", "0.20", "yes"], ["C", "0.15", "yes"], ["D", "0.10", "no"], ["E", "0.05", "no"]], { ok: [0, 1, 2], dim: [3, 4] })] },
+      { cap: "Renormalize the kept ones to add up to 1: divide each by 0.85.",
+        blocks: [T("Renormalized", ["Token", "Calculation", "New probability"], [["A", "0.50 ÷ 0.85", "0.588"], ["B", "0.20 ÷ 0.85", "0.235"], ["C", "0.15 ÷ 0.85", "0.176"]], { ok: [0, 1, 2] })] },
+      { cap: "Sample from those. If the model were very confident (A = 0.95), top-p would keep only A, behaving like greedy. If it were unsure, many tokens would stay in play. That adaptivity is why top-p is popular.",
+        blocks: [] }
+    ]
+  },
+  tryit: [
+    { do: "Implement `sample(logits, temperature, top_p)` in NumPy. Feed it the logits `np.log([0.5, 0.2, 0.15, 0.1, 0.05])`, draw 10,000 samples for several settings (T = 0.5, 1.0, 1.5; top_p = 1.0 and 0.8), and print how often each token is picked.",
+      ans: ["T = 1, top_p = 1: frequencies match 0.50 / 0.20 / 0.15 / 0.10 / 0.05.",
+            "T = 0.5: the top token dominates more. T = 1.5: frequencies flatten.",
+            "top_p = 0.8: tokens D and E never appear; A, B, C appear about 59% / 24% / 18%, matching the step-through."] },
+    { do: "Measure the KV cache's effect: with `transformers`, generate 300 tokens from `gpt2` (small, fast to download) with `use_cache=True` and then `use_cache=False`, timing both.",
+      ans: ["Without the cache, generation is several times slower, and the gap grows with output length, because each step reprocesses the whole sequence. Every production inference engine relies on the KV cache."] }
+  ],
+  say: "Inference prefills the prompt in parallel, then decodes one token at a time, using a KV cache so each step computes only the new token's keys and values and attends to the cached ones. Decoding uses greedy or sampling with temperature and top-k or top-p, with beam search mainly for tasks like translation. Quantizing weights to 8 or 4 bits shrinks memory and speeds decoding with modest quality loss, and speculative decoding uses a small draft model to propose tokens that the big model verifies in one pass.",
+  qs: [
+    { q: "What does the KV cache trade?",
+      opts: ["Memory, to avoid recomputing keys and values for previous tokens at every step", "Accuracy for speed", "Training time for inference time", "Nothing"], a: 0,
+      why: "It grows with sequence length and number of concurrent requests." },
+    { q: "Why is top-p often preferred over a fixed top-k?",
+      opts: ["It adapts: few candidates when the model is confident, more when it's unsure", "It's always faster", "It never repeats", "It's deterministic"], a: 0,
+      why: "A fixed k can be too many or too few depending on the situation." },
+    { q: "How does speculative decoding stay correct?",
+      opts: ["The big model verifies the draft's tokens and only accepts ones consistent with its own distribution", "It trusts the small model", "It skips the big model", "It uses beam search"], a: 0,
+      why: "Speed-up comes from verifying several tokens in one pass." }
+  ]
+},
+/* ───────── 13 ───────── */
+{
+  id: "scale", title: "Scaling laws and evaluating models",
+  problem: [
+    "How big should a model be, and how much data should it see, for a given budget? And once trained, how do you know it's any good?",
+    "Scaling laws answer the first question surprisingly well. Evaluation is harder than it looks."
+  ],
+  predict: {
+    q: "By the \"Chinchilla\" rule of thumb, how many training tokens are compute-optimal for a 1-billion-parameter model?",
+    opts: ["About 20 billion", "About 1 billion", "About 1 trillion", "About 20 million"], a: 0,
+    why: "Roughly 20 tokens per parameter: 1,000,000,000 × 20 = 20,000,000,000 tokens."
+  },
+  model: [
+    "**Scaling laws**: loss falls smoothly and predictably (as a power law) as you increase parameters, data and compute. You can fit the curve on small runs and predict big ones.",
+    "**Training compute** ≈ **6 × N × D** floating-point operations, where N = parameters and D = training tokens (about 2 for the forward pass and 4 for the backward pass, per parameter per token).",
+    "**Chinchilla** finding: for a fixed compute budget, use about **20 tokens per parameter**. Earlier large models were too big for their data.",
+    "In practice, models that will be served to many users are often trained on **far more** tokens than that (hundreds per parameter): a smaller model trained longer is cheaper to run forever after.",
+    "**Perplexity** on held-out text: good for comparing models with the **same tokenizer**, but doesn't directly measure usefulness.",
+    "**Benchmarks**: MMLU (knowledge, multiple choice), GSM8K (grade-school math), HumanEval / SWE-bench (coding), and many more. **pass@k** for code: the chance that at least one of k generated solutions passes the tests.",
+    "**Contamination**: if benchmark questions leaked into training data, scores overstate ability. Treat surprising scores with suspicion; prefer fresh or private test sets.",
+    "**Human preference** comparisons (arena-style blind votes) and **task-specific evals** on your own data are what matter for a real application."
+  ],
+  steps: {
+    title: "Planning a GPT-2-small-sized run on your laptop",
+    frames: [
+      { cap: "Model: N = 124M parameters. Chinchilla-optimal data: D = 20 × 124M ≈ 2.5 billion tokens.",
+        blocks: [T("Plan", ["Quantity", "Calculation", "Value"], [["Parameters N", "", "124,000,000"], ["Tokens D (20 per parameter)", "124,000,000 × 20", "2,480,000,000"]])] },
+      { cap: "Compute = 6 × N × D = 6 × 124,000,000 × 2,480,000,000 ≈ 1.85 × 10^18 operations.",
+        blocks: [T("Compute", ["Calculation", "FLOPs"], [["6 × 1.24 × 10^8 × 2.48 × 10^9", "≈ 1.85 × 10^18"]], { hl: [0] })] },
+      { cap: "Assume your 3050 actually sustains about 10 TFLOPS (10^13 operations per second) in bf16 during training (an assumption: real throughput depends on the code). Time = 1.85 × 10^18 ÷ 10^13 = 185,000 seconds ≈ **51 hours**.",
+        blocks: [T("Time", ["Step", "Calculation", "Result"], [["Seconds", "1.85 × 10^18 ÷ 10^13", "185,000 s"], ["Hours", "185,000 ÷ 3,600", "≈ 51 hours"]], { ok: [1] })] },
+      { cap: "Feasible as a weekend-plus project, if memory allows (topic 8 says it's tight). For comparison: a 7B model on 2 trillion tokens = 6 × 7 × 10^9 × 2 × 10^12 = 8.4 × 10^22 FLOPs, about **45,000** times more. That's data-center territory.",
+        blocks: [T("Comparison", ["Run", "FLOPs"], [["124M on 2.5B tokens", "1.85 × 10^18"], ["7B on 2T tokens", "8.4 × 10^22"]], { hl: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Using your character-level model from topic 7 (or a scaled-down GPT), train three sizes (for example d = 64, 128, 256 with matching layers) for the **same** number of steps on the same data. Record the final validation loss for each, and plot loss against parameter count on a log scale.",
+      ans: ["Bigger models reach lower validation loss, and on a log–log plot the points fall roughly on a straight line: a tiny scaling law of your own. With a small dataset, the largest model may start overfitting, which is the data-limited side of the same story."] },
+    { do: "Work it out: you have a budget of 10^20 FLOPs. Using compute = 6 × N × D and D = 20 × N, what model size and token count are compute-optimal?",
+      ans: ["Substitute D = 20N: compute = 6 × N × 20N = 120 × N².",
+            "N² = 10^20 ÷ 120 ≈ 8.3 × 10^17, so N ≈ √(8.3 × 10^17) ≈ **9.1 × 10^8**, about 0.9 billion parameters.",
+            "D = 20 × 9.1 × 10^8 ≈ **1.8 × 10^10**, about 18 billion tokens."] }
+  ],
+  say: "Loss improves predictably as a power law in parameters, data and compute, and training compute is roughly 6 times parameters times tokens. The Chinchilla result suggests about 20 tokens per parameter for compute-optimal training, though models meant for heavy serving are often trained much longer to be smaller and cheaper to run. For evaluation I'd combine held-out perplexity, standard benchmarks with an eye on contamination, human preference comparisons, and above all task-specific evals on our own data.",
+  qs: [
+    { q: "Approximately how many FLOPs does training a model with N parameters on D tokens take?",
+      opts: ["6 × N × D", "N × D", "N + D", "N² × D"], a: 0,
+      why: "About 2 per parameter per token for the forward pass and 4 for the backward pass." },
+    { q: "Why might a company train a 7B model on 10 trillion tokens, far beyond 20 tokens per parameter?",
+      opts: ["A smaller model trained longer is cheaper to serve to millions of users, even if training cost more than \"optimal\"", "Because Chinchilla is wrong", "To overfit on purpose", "Because data is free"], a: 0,
+      why: "Chinchilla optimizes training compute, not total lifetime cost." },
+    { q: "A model scores suspiciously high on a public benchmark. What should you suspect first?",
+      opts: ["Contamination: the benchmark questions may have been in its training data", "It's the best model ever", "The benchmark is too easy for everyone", "A tokenizer bug"], a: 0,
+      why: "Check against fresh or private test sets." }
+  ]
+}
+];
+
+(function () {
+  const KEY = "iv2-" + PAGE_ID;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const codeHtml = s => esc(s.replace(/^\n+|\s+$/g, "")).replace(/(\/\/ .*|-- .*)$/gm, '<span class="c">$1</span>');
+  const codeBox = s => `<div class="codebox"><pre>${codeHtml(s)}</pre><button type="button" class="copy">Copy</button></div>`;
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function order(id, n) { const r = rng(hash(id)); const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function blockHtml(b) {
+    if (b.t === "table") {
+      const cls = i => ["hl", "ok", "no", "dim", "wait"].find(k => (b[k] || []).includes(i)) || "";
+      return `<div class="blk">${b.label ? `<div class="blk-lbl">${esc(b.label)}</div>` : ""}<div class="tscroll"><table class="d"><thead><tr>${b.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${cls(i)}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    }
+    if (b.t === "tree") {
+      return `<div class="blk"><div class="blk-lbl">${esc(b.label || "")}</div><div class="tree">${b.levels.map((lev, li) => `<div class="tlev"><span class="lvl">${esc((b.names || ["root", "middle", "leaf"])[li] || "")}</span>${lev.map((n, ni) => `<span class="node${b.hl.includes(li + "-" + ni) ? " hl" : ""}">${esc(n)}</span>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (b.t === "code") return `<div class="blk" style="flex:1 1 100%"><pre>${codeHtml(b.code)}</pre></div>`;
+    return "";
+  }
+  function quizCard(id, label, q, mono) {
+    const ord = order(id, q.opts.length);
+    let h = `<div class="q" id="q-${id}" data-id="${id}" data-status="open"><div class="q-num">${esc(label)}</div><p class="q-text">${md(q.q)}</p>`;
+    if (q.code) h += `<pre>${codeHtml(q.code)}</pre>`;
+    h += `<div class="opts" role="group" aria-label="Answers">`;
+    ord.forEach((oi, k) => { h += `<button type="button" class="opt${q.mono ? " mono" : ""}" data-o="${oi}"><span class="k">${"ABCD"[k]}</span><span class="v">${q.mono ? esc(q.opts[oi]) : md(q.opts[oi])}</span></button>`; });
+    return h + `</div><div class="why" hidden></div></div>`;
+  }
+
+  if (typeof LAB !== "undefined") {
+    document.getElementById("lab").innerHTML = `<div class="lab"><div class="kick">Before you start</div><h2>${esc(LAB.title)}</h2>${LAB.text.map(p => `<p>${md(p)}</p>`).join("")}${LAB.tips ? `<ul>${LAB.tips.map(t => `<li>${md(t)}</li>`).join("")}</ul>` : ""}${LAB.code ? codeBox(LAB.code) : ""}</div>`;
+  }
+
+  const all = [], steppers = [];
+  let html = "", tocHtml = "";
+  SECTIONS.forEach((s, si) => {
+    const n = String(si + 1).padStart(2, "0");
+    tocHtml += `<li><a href="#${s.id}"><span class="n">${n}</span>${esc(s.title)} <span class="st" data-st="${s.id}"></span></a></li>`;
+    html += `<section class="topic" id="${s.id}"><div class="topic-head"><span class="n">${n}</span><h2 class="t">${esc(s.title)}</h2></div><div class="learn">`;
+    html += `<div class="part problem"><div class="kick">1 · The problem</div>${s.problem.map(p => `<p>${md(p)}</p>`).join("")}</div>`;
+    if (s.predict) {
+      const id = s.id + "-p";
+      all.push({ id, sid: s.id, q: s.predict });
+      html += `<div class="part"><div class="kick">2 · Guess first</div><p class="intro" style="font-size:15px">Pick what you think happens. Wrong guesses are fine. They make the next part stick.</p><div class="qs">${quizCard(id, "Your guess", s.predict)}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">3 · How it works</div><ul class="model">${s.model.map(p => `<li>${md(p)}</li>`).join("")}</ul>${s.code ? `<pre>${codeHtml(s.code)}</pre>` : ""}</div>`;
+    if (s.steps) {
+      steppers.push({ id: s.id, steps: s.steps });
+      html += `<div class="part"><div class="kick">4 · Step through it</div><div class="stepper" data-stepper="${s.id}"><div class="st-title">${esc(s.steps.title)}</div><p class="st-cap"></p><div class="st-blocks"></div><div class="st-nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button><span class="dots"></span><span class="st-count"></span></div></div></div>`;
+    }
+    if (s.tryit && s.tryit.length) {
+      html += `<div class="part"><div class="kick">5 · ${esc(TRY_LABEL)}</div><div class="tasks">${s.tryit.map((t, ti) => `<div class="task"><div class="task-n">Task ${ti + 1}</div><p class="do">${md(t.do)}</p>${t.code ? codeBox(t.code) : ""}${t.look ? `<p style="font-size:15px;color:var(--muted)">${md(t.look)}</p>` : ""}<button type="button" class="reveal" aria-expanded="false">Show what you should see</button><div class="ans" hidden><span class="lbl">What you should see</span>${t.ans.map(p => `<p>${md(p)}</p>`).join("")}${t.ansCode ? `<pre>${codeHtml(t.ansCode)}</pre>` : ""}</div></div>`).join("")}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">6 · In the interview, say</div><div class="say">${md(s.say)}</div></div></div>`;
+    html += `<div class="part"><div class="kick">7 · Check your understanding</div><div class="qs">`;
+    s.qs.forEach((q, qi) => { const id = s.id + "-" + qi; all.push({ id, sid: s.id, q }); html += quizCard(id, `Q ${si + 1}.${qi + 1}`, q); });
+    html += `</div></div></section>`;
+  });
+  const host = document.getElementById("topics");
+  host.innerHTML = html;
+  document.getElementById("toc").innerHTML = tocHtml;
+
+  steppers.forEach(({ id, steps }) => {
+    const el = document.querySelector(`[data-stepper="${id}"]`);
+    let i = 0;
+    const cap = el.querySelector(".st-cap"), blocks = el.querySelector(".st-blocks"), prev = el.querySelector(".prev"), next = el.querySelector(".next"), dots = el.querySelector(".dots"), count = el.querySelector(".st-count");
+    dots.innerHTML = steps.frames.map(() => "<i></i>").join("");
+    function show() {
+      const f = steps.frames[i];
+      cap.innerHTML = md(f.cap);
+      blocks.innerHTML = (f.blocks || []).map(blockHtml).join("");
+      prev.disabled = i === 0;
+      next.textContent = i === steps.frames.length - 1 ? "Start again" : "Next";
+      count.textContent = `Step ${i + 1} of ${steps.frames.length}`;
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    }
+    prev.addEventListener("click", () => { if (i > 0) { i--; show(); } });
+    next.addEventListener("click", () => { i = i === steps.frames.length - 1 ? 0 : i + 1; show(); });
+    show();
+  });
+
+  const byId = Object.fromEntries(all.map(x => [x.id, x]));
+  function paint(id) {
+    const el = document.getElementById("q-" + id), item = byId[id], chosen = state[id], why = el.querySelector(".why");
+    el.querySelectorAll(".opt").forEach(b => {
+      b.classList.remove("is-right", "is-wrong", "dim");
+      b.disabled = chosen !== undefined;
+      if (chosen === undefined) return;
+      const o = +b.dataset.o;
+      if (o === item.q.a) b.classList.add("is-right"); else if (o === chosen) b.classList.add("is-wrong"); else b.classList.add("dim");
+    });
+    if (chosen === undefined) { el.dataset.status = "open"; why.hidden = true; return; }
+    const ok = chosen === item.q.a;
+    el.dataset.status = ok ? "right" : "wrong";
+    why.innerHTML = `<span class="verdict ${ok ? "good" : "bad"}">${ok ? "Correct." : "Not quite."}</span> ${md(item.q.why)}`;
+    why.hidden = false;
+  }
+  let missedOnly = false;
+  function refresh() {
+    let answered = 0, right = 0; const per = {};
+    all.forEach(x => {
+      per[x.sid] = per[x.sid] || { t: 0, a: 0 }; per[x.sid].t++;
+      if (state[x.id] !== undefined) { answered++; per[x.sid].a++; if (state[x.id] === x.q.a) right++; }
+    });
+    document.getElementById("score").innerHTML = `<b>${answered}</b> of ${all.length} answered · <span class="ok">${right} correct</span>` + (answered ? ` · ${Math.round(right / answered * 100)}%` : "");
+    document.getElementById("fill").style.width = (answered / all.length * 100) + "%";
+    document.querySelectorAll("[data-st]").forEach(e => { const p = per[e.dataset.st]; e.textContent = p.a ? `${p.a}/${p.t}` : ""; });
+    let anyShown = false;
+    document.querySelectorAll("section.topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".q").forEach(q => { const hide = missedOnly && q.dataset.status !== "wrong"; q.hidden = hide; if (!hide) shown++; });
+      sec.querySelector(".learn").querySelectorAll(".part").forEach(p => { if (!p.querySelector(".q")) p.hidden = missedOnly; });
+      sec.querySelectorAll(".part").forEach(p => { if (p.querySelector(".q")) p.hidden = missedOnly && !p.querySelector('.q[data-status="wrong"]'); });
+      sec.hidden = missedOnly && shown === 0;
+      if (!sec.hidden) anyShown = true;
+    });
+    document.getElementById("empty").hidden = !(missedOnly && !anyShown);
+    document.querySelector(".toc").hidden = missedOnly;
+    document.getElementById("lab").hidden = missedOnly;
+  }
+  all.forEach(x => paint(x.id)); refresh();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !b.disabled) { const id = b.closest(".q").dataset.id; state[id] = +b.dataset.o; save(); paint(id); refresh(); return; }
+    const r = e.target.closest(".reveal");
+    if (r) { const a = r.nextElementSibling; a.hidden = !a.hidden; r.setAttribute("aria-expanded", String(!a.hidden)); r.textContent = a.hidden ? "Show what you should see" : "Hide answer"; return; }
+    const c = e.target.closest(".copy");
+    if (c) {
+      const pre = c.previousElementSibling, txt = pre.innerText;
+      const done = () => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy", 1500); };
+      const fallback = () => { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); s.removeAllRanges(); s.addRange(rg); c.textContent = "Selected"; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
+    }
+  });
+  const mBtn = document.getElementById("missed");
+  mBtn.addEventListener("click", () => { missedOnly = !missedOnly; mBtn.setAttribute("aria-pressed", String(missedOnly)); refresh(); });
+  const rBtn = document.getElementById("reset"); let armed = false, timer;
+  rBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; rBtn.classList.add("arm"); rBtn.textContent = "Tap again to clear everything"; timer = setTimeout(() => { armed = false; rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; }, 4000); return; }
+    clearTimeout(timer); armed = false; state = {}; save(); rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; all.forEach(x => paint(x.id)); refresh();
+  });
+})();
+</script>
+
+</body></html>

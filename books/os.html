@@ -1,0 +1,1413 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>OS Interview Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column. Each topic follows a fixed learning path:
+   problem → guess → how it works → step-through → run it → say it → check */
+:root {
+  --bg: #F4F5F9;
+  --surface: #FFFFFF;
+  --sunk: #EBEDF3;
+  --ink: #181B26;
+  --muted: #5A6075;
+  --line: #D9DCE6;
+  --accent: #A4501A;
+  --accent-soft: #F7EADF;
+  --good: #187A4E;
+  --good-soft: #E1F3EA;
+  --bad: #B93A33;
+  --bad-soft: #FBE7E5;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+    --accent: #F0A36E; --accent-soft: #2E2017;
+    --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+  --accent: #F0A36E; --accent-soft: #2E2017;
+  --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; max-width: 66ch; }
+
+.hero { padding-block: 28px 8px; }
+.eyebrow, .kick { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+.intro { color: var(--muted); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.path li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.path li b { font-family: var(--f-mono); color: var(--accent); margin-right: 4px; font-size: 11px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 10px; }
+.score { font-variant-numeric: tabular-nums; font-size: 15px; flex: 1 1 auto; min-width: 0; }
+.score b { font-family: var(--f-display); font-size: 18px; }
+.score .ok { color: var(--good); font-weight: 700; }
+.track { flex-basis: 100%; height: 5px; background: var(--sunk); border-radius: 3px; overflow: hidden; order: 3; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+button { font: inherit; }
+.tbtn { font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toc { padding-block: 18px 6px; }
+.toc h2 { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.toc a .n { font-family: var(--f-mono); color: var(--accent); font-size: 12px; }
+.toc a .st { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+
+/* lab */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; }
+.lab h2 { font-family: var(--f-display); font-size: 22px; margin: 4px 0 8px; }
+.lab ul { margin: 0 0 10px; padding-left: 1.15em; max-width: 66ch; }
+
+/* topics */
+section.topic { padding-block: 34px 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+.topic-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.topic-head .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+h2.t { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.part { margin-top: 26px; }
+.part > .kick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.part > .kick::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.problem p { font-size: 18px; }
+.model { padding-left: 1.15em; margin: 0; max-width: 66ch; }
+.model li { margin: 0 0 10px; }
+.model li::marker { color: var(--accent); }
+
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre .c { color: var(--muted); }
+.codebox { position: relative; }
+.copy { position: absolute; top: 6px; right: 6px; font-size: 12px; font-family: var(--f-mono); background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.st-title { font-family: var(--f-mono); font-size: 13px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.st-cap { min-height: 3.2em; margin: 0 0 12px; max-width: 66ch; }
+.st-blocks { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.blk { min-width: 0; max-width: 100%; }
+.blk-lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+table.d { border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.d th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; white-space: nowrap; }
+table.d td { padding: 4px 10px 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.d td:first-child { padding-left: 6px; }
+tr.hl td { background: var(--accent-soft); }
+tr.ok td { background: var(--good-soft); color: var(--good); font-weight: 600; }
+tr.no td { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.wait td { background: var(--sunk); font-style: italic; }
+tr.dim td { opacity: .35; }
+.tree { display: grid; gap: 10px; }
+.tlev { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlev .lvl { font-family: var(--f-mono); font-size: 10px; color: var(--muted); width: 46px; flex: none; padding-top: 5px; text-transform: uppercase; }
+.node { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.node.hl { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+.st-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.st-nav button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.st-nav button.next { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.st-nav button:disabled { opacity: .4; cursor: default; }
+.st-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+
+/* try it */
+.tasks { display: grid; gap: 12px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.task-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.task .do { margin: 4px 0 6px; }
+.reveal { font-size: 14px; border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+.ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ans .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* quiz */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.q[data-status="right"] { border-color: var(--good); }
+.q[data-status="wrong"] { border-color: var(--bad); }
+.q-num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.q-text { margin: 4px 0 10px; font-weight: 700; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 600; flex: none; padding-top: 1px; }
+.opt .v { min-width: 0; overflow-wrap: anywhere; }
+.opt.mono .v { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; }
+.opt:disabled { cursor: default; }
+.opt.is-right { background: var(--good-soft); border-color: var(--good); }
+.opt.is-right .k { color: var(--good); }
+.opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.is-wrong .k { color: var(--bad); }
+.opt.dim { opacity: .6; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); max-width: 66ch; }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
+.reset { font-size: 14px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.reset.arm { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); padding-block: 30px; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">Interview prep · Operating systems</div>
+  <h1>OS Interview Workbook</h1>
+  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem the OS is solving, shows what happens inside, lets you step through it, and gives you things to try on your own computer. The goal is to understand, so you can reason through questions you've never seen.</p>
+  <ol class="path">
+    <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Try it on your computer</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
+  </ol>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score" id="score">0 answered</div>
+    <button class="tbtn" id="missed" aria-pressed="false" type="button">Show only my mistakes</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="lab"></div>
+  <nav class="toc" aria-label="Topics">
+    <h2>Topics, in learning order</h2>
+    <ol id="toc"></ol>
+  </nav>
+  <div id="topics"></div>
+  <p class="empty" id="empty" hidden>No mistakes yet. Turn the filter off to keep going.</p>
+  <footer>
+    <p>Your quiz answers stay saved in this browser only.</p>
+    <button class="reset" id="reset" type="button">Reset all answers</button>
+  </footer>
+</main>
+
+<script>
+function T(label, cols, rows, m) { return Object.assign({ t: "table", label, cols, rows }, m || {}); }
+function TREE(label, levels, hl, names) { return { t: "tree", label, levels, hl: hl || [], names }; }
+const PAGE_ID = "os-v1";
+const TRY_LABEL = "Try it on your computer";
+const LAB = {
+  title: "What you need",
+  text: [
+    "No special setup. Most tasks use tools already on Windows: **Task Manager** (Ctrl+Shift+Esc), **Resource Monitor** (type `resmon` in Start), **PowerShell**, and the `InterviewLab` console project from the C# workbook.",
+    "Interviewers often ask about Linux. A few tasks are marked **optional** and use WSL (run `wsl --install` once) or Docker Desktop. You can skip them and still follow everything."
+  ],
+  tips: [
+    "In Task Manager, open the **Details** tab and right-click a column header → **Select columns** to add Threads, Handles, Page faults and Commit size.",
+    "For C# tasks, replace `Program.cs` with the task code and run it. Add `using System.Diagnostics;` when a task uses Stopwatch or Process."
+  ]
+};
+
+const SECTIONS = [
+/* ───────── 1 ───────── */
+{
+  id: "proc", title: "Processes and threads",
+  problem: [
+    "Your laptop runs hundreds of programs at once on a handful of CPU cores. The OS needs two things: a way to keep programs **apart**, so one bug can't corrupt another, and a way to do **many things inside one program**.",
+    "Those are processes and threads. Almost every concurrency question starts here."
+  ],
+  predict: {
+    q: "A thread in your web API has a bug that writes garbage into a static list. Who can see the corrupted list?",
+    opts: ["Every thread in the same process, but no other process", "Only that one thread", "Every process on the machine", "No one; each thread has its own copy"], a: 0,
+    why: "Threads inside one process share the same memory. Processes don't share memory with each other."
+  },
+  model: [
+    "A **process** is a running program plus its own **private memory** (address space), its OS resources (open files, sockets, handles), and at least one thread. One process can't read another's memory.",
+    "A **thread** is one path of execution inside a process. Each thread has its **own stack** and its own CPU registers (including \"which instruction am I on\"). Threads **share** the heap, static data and open handles of their process.",
+    "Creating a process is heavy: a new address space, load the program. Creating a thread is lighter.",
+    "Switching between two threads of the **same** process is cheaper than switching between processes, because the memory map stays the same.",
+    "The trade-off: threads share memory, so they talk fast but can corrupt each other (races). Processes are isolated, so they're safer but must use IPC to talk (topic 11).",
+    "Examples: Chrome uses separate processes per site, so one crashing tab doesn't kill the browser. An ASP.NET app is one process with many thread-pool threads.",
+    "In .NET, an unhandled exception on **any** thread kills the **whole process**. Other processes are unaffected.",
+    "Thread states: **running** (on a CPU now), **ready** (waiting for a CPU), **blocked** (waiting for I/O, a lock, or a timer)."
+  ],
+  steps: {
+    title: "One process with three threads, and a neighbor",
+    frames: [
+      { cap: "Process 4120 has one address space. The code, heap, static data and open handles are shared. Each thread gets its own stack.",
+        blocks: [T("Process 4120", ["Region", "Used by"], [["Code", "all threads"], ["Heap + static data", "all threads"], ["Open files, sockets", "all threads"], ["Stack of thread 1", "thread 1 only"], ["Stack of thread 2", "thread 2 only"], ["Stack of thread 3", "thread 3 only"]])] },
+      { cap: "Thread 2 adds garbage to a static list. The list is on the shared heap, so threads 1 and 3 see the change instantly.",
+        blocks: [T("Process 4120", ["Region", "Used by"], [["Code", "all threads"], ["Heap + static data", "changed by thread 2, seen by all"], ["Open files, sockets", "all threads"], ["Stack of thread 1", "thread 1 only"], ["Stack of thread 2", "thread 2 only"], ["Stack of thread 3", "thread 3 only"]], { no: [1] })] },
+      { cap: "A local variable in thread 2 lives on thread 2's stack. Nobody else can see it.",
+        blocks: [T("Process 4120", ["Region", "Used by"], [["Code", "all threads"], ["Heap + static data", "all threads"], ["Open files, sockets", "all threads"], ["Stack of thread 1", "thread 1 only"], ["Stack of thread 2", "local var x = 5"], ["Stack of thread 3", "thread 3 only"]], { hl: [4] })] },
+      { cap: "Process 7788 has a completely separate address space. It has no way to see 4120's list.",
+        blocks: [T("Process 4120", ["Region"], [["Heap (corrupted list)"]], { no: [0] }), T("Process 7788", ["Region"], [["Its own heap"], ["Its own stacks"]], { ok: [0, 1] })] },
+      { cap: "Thread 2 throws an unhandled exception. The **whole** process 4120 dies, including threads 1 and 3. Process 7788 keeps running.",
+        blocks: [T("Result", ["Process", "State"], [["4120 (all 3 threads)", "terminated"], ["7788", "still running"]], { no: [0], ok: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Open Task Manager → **Details** tab. Add the **Threads** column. Sort by it. How many threads do your browser processes and Visual Studio have? How many separate browser processes are there?",
+      ans: ["Dozens to hundreds of threads per big app, and many separate browser processes (one per site or extension, plus GPU and network processes).",
+            "Most of these threads are blocked (waiting), not running. You'll see why that's fine in topic 2."] },
+    { do: "In PowerShell, list the 5 processes with the most threads.",
+      code: `Get-Process | Sort-Object { $_.Threads.Count } -Descending |
+  Select-Object -First 5 Name, Id, @{ n = 'Threads'; e = { $_.Threads.Count } }`,
+      ans: ["Usually System, browsers, antivirus or IDEs at the top. `Id` is the PID: the OS's number for each process."] },
+    { do: "Run this program, then run a second copy at the same time (open two terminals and `dotnet run` in both). Compare the process IDs and the counters.",
+      code: `int shared = 0;
+var threads = Enumerable.Range(1, 3).Select(n => new Thread(() =>
+{
+    Interlocked.Increment(ref shared);
+    Console.WriteLine($"PID {Environment.ProcessId}, thread {Environment.CurrentManagedThreadId}, shared = {shared}");
+})).ToList();
+threads.ForEach(t => t.Start());
+threads.ForEach(t => t.Join());
+Console.ReadLine();`,
+      ans: ["Inside one run: same PID, different thread IDs, and `shared` reaches 3, because the threads share it.",
+            "The second copy has a different PID and its own `shared` that also reaches 3. The two processes can't see each other's variable."] },
+    { do: "Throw an exception on a background thread and see what happens to the program.",
+      code: `new Thread(() => throw new Exception("boom")).Start();
+Thread.Sleep(1000);
+Console.WriteLine("Main thread still alive?");`,
+      ans: ["The line never prints. The unhandled exception on the background thread terminates the whole process. One bad thread takes down everything that shares its process."] }
+  ],
+  say: "A process is an isolated address space with its own resources; threads are execution paths inside it that share the heap but each have their own stack and registers. Threads are cheaper to create and switch, and communicate through shared memory, which brings race conditions. Processes are isolated, so a crash or bug in one can't corrupt another.",
+  qs: [
+    { q: "Why is switching between two threads of the same process cheaper than switching between two processes?",
+      opts: ["Threads share the address space, so the memory mapping (and its cached translations) stays valid", "Threads have no registers to save", "Processes run on slower cores", "It isn't cheaper"], a: 0,
+      why: "A process switch means a new page table, which also makes the CPU's translation cache (TLB) useless. See topic 3." },
+    { q: "Why does Chrome run separate processes for different sites?",
+      opts: ["Isolation: a crash or exploit in one can't crash or read the others", "Processes are faster than threads", "Windows limits threads per process", "To use more memory on purpose"], a: 0,
+      why: "The cost is more memory per tab. They trade memory for safety." },
+    { q: "What does each thread have its own copy of?",
+      opts: ["Its stack and its registers", "The heap", "Open files", "Static variables"], a: 0,
+      why: "Everything else in the process is shared." }
+  ]
+},
+/* ───────── 2 ───────── */
+{
+  id: "sched", title: "CPU scheduling and context switches",
+  problem: [
+    "There are almost always more threads than CPU cores. The OS **scheduler** decides who runs, for how long, and switches between them so fast it looks like everything runs at once.",
+    "Each switch has a cost. That's why \"more threads\" doesn't mean \"faster\"."
+  ],
+  predict: {
+    q: "A 4-core machine runs a CPU-heavy job split into 4 threads, then the same job split into 400 threads. Which finishes faster?",
+    opts: ["About the same, or 400 is a bit slower: only 4 can run at once, and extra threads add switching work", "400 threads, about 100× faster", "400 threads, about 4× faster", "4 threads is 100× slower"], a: 0,
+    why: "For CPU work, cores are the limit. Threads beyond the core count just take turns."
+  },
+  model: [
+    "**Concurrency** = many tasks in progress, taking turns. **Parallelism** = tasks running at the same instant on different cores. One core gives concurrency but no parallelism.",
+    "**Preemptive scheduling**: each thread gets a **time slice** (a few to tens of milliseconds). A timer interrupt lets the OS take the CPU back and give it to another **ready** thread.",
+    "A thread also gives up the CPU early when it **blocks**: waiting for disk, network, a lock, or `Sleep`. Blocked threads use **no CPU**. That's why thousands of threads can exist on an 8-core machine.",
+    "**Context switch**: save the current thread's registers into its record, load another thread's. It takes microseconds. The bigger hidden cost: the new thread's data isn't in the CPU caches yet (topic 10).",
+    "**Priorities**: higher-priority ready threads run first. **Starvation** = low-priority work never gets the CPU. Real schedulers slowly raise the priority of waiting threads to prevent it.",
+    "CPU-bound work: use about as many threads as cores. I/O-bound work: threads mostly wait, but each thread still costs memory (a stack, about 1 MB reserved on Windows). That's why async beats one-thread-per-request.",
+    "Textbook algorithms: **FCFS** (first come, first served), **SJF** (shortest job first), **Round Robin** (equal time slices in turn), **multilevel feedback queues** (what real OSes roughly do)."
+  ],
+  steps: {
+    title: "Round robin on one core: threads A, B, C, time slice 10 ms",
+    frames: [
+      { cap: "0 ms: A runs. B and C are ready and waiting in line.",
+        blocks: [T("Scheduler", ["Time", "Running", "Ready queue", "Blocked"], [["0 ms", "A", "B, C", "—"]], { hl: [0] })] },
+      { cap: "10 ms: A's time slice is used up. A timer interrupt fires. The OS saves A's registers, loads B's, and puts A at the back of the line.",
+        blocks: [T("Scheduler", ["Time", "Running", "Ready queue", "Blocked"], [["0 ms", "A", "B, C", "—"], ["10 ms", "B", "C, A", "—"]], { hl: [1] })] },
+      { cap: "14 ms: B asks for a disk read. It can't continue until the disk answers, so it **blocks**. C runs right away. It doesn't wait for B's slice to end.",
+        blocks: [T("Scheduler", ["Time", "Running", "Ready queue", "Blocked"], [["0 ms", "A", "B, C", "—"], ["10 ms", "B", "C, A", "—"], ["14 ms", "C", "A", "B (disk)"]], { hl: [2] })] },
+      { cap: "24 ms: C's slice ends, A runs again. 30 ms: the disk finishes. An interrupt moves B from blocked back to ready.",
+        blocks: [T("Scheduler", ["Time", "Running", "Ready queue", "Blocked"], [["0 ms", "A", "B, C", "—"], ["10 ms", "B", "C, A", "—"], ["14 ms", "C", "A", "B (disk)"], ["24 ms", "A", "C", "B (disk)"], ["30 ms", "A", "C, B", "—"]], { ok: [4] })] },
+      { cap: "All three made progress on one core: **concurrency**. With 3 cores, they could run at the same moment: **parallelism**. B used no CPU while blocked.",
+        blocks: [] }
+    ]
+  },
+  tryit: [
+    { do: "Run a CPU-heavy job with 1 thread, one thread per core, and 64 threads. Compare times.",
+      code: `using System.Diagnostics;
+
+foreach (var threads in new[] { 1, Environment.ProcessorCount, 64 })
+{
+    var sw = Stopwatch.StartNew();
+    Parallel.For(0, 64, new ParallelOptions { MaxDegreeOfParallelism = threads }, _ =>
+    {
+        double x = 0;
+        for (int i = 0; i < 20_000_000; i++) x += Math.Sqrt(i);
+    });
+    Console.WriteLine($"{threads,3} threads: {sw.ElapsedMilliseconds} ms");
+}`,
+      ans: ["1 thread is slowest. One-per-core is much faster (close to N× for N cores). 64 threads is about the same as one-per-core, or slightly worse.",
+            "Once every core is busy, more threads only add switching."] },
+    { do: "Open Task Manager → **Performance** → **CPU**. Compare **Threads** (bottom) with **Logical processors**.",
+      ans: ["Thousands of threads on maybe 8 to 16 logical processors, and CPU usage probably low. Almost all of those threads are blocked, waiting for something, and cost no CPU time."] },
+    { do: "Compare a busy-waiting thread with a sleeping one. Run each version for 20 seconds and watch your program's CPU % in Task Manager.",
+      code: `// Version 1: busy wait
+new Thread(() => { while (true) { } }).Start();
+
+// Version 2: blocked
+// new Thread(() => Thread.Sleep(Timeout.Infinite)).Start();
+
+Console.ReadLine();`,
+      ans: ["Busy wait: one full core (on an 8-core machine, about 12% in Task Manager). Sleeping: 0%.",
+            "A blocked thread is taken off the CPU completely. A spinning thread looks busy to the scheduler and burns a core doing nothing."] }
+  ],
+  say: "The scheduler gives ready threads time slices and preempts them with timer interrupts; threads that block on I/O or locks leave the CPU and cost nothing until woken. A context switch saves and restores registers and also costs cache warmth. For CPU-bound work I size threads to cores; for I/O-bound work I use async rather than lots of blocked threads.",
+  qs: [
+    { q: "One core, two threads, both making progress by taking turns. Is that concurrency or parallelism?",
+      opts: ["Concurrency, not parallelism", "Parallelism", "Both", "Neither"], a: 0,
+      why: "Parallelism needs them running at the same instant, which needs two cores." },
+    { q: "Why can a machine have 3,000 threads on 8 cores and still show 5% CPU?",
+      opts: ["Most threads are blocked waiting, and blocked threads use no CPU", "Task Manager is wrong", "Threads share one core each", "Idle threads are deleted"], a: 0,
+      why: "Only ready and running threads compete for CPU." },
+    { q: "Besides saving registers, what's the hidden cost of a context switch?",
+      opts: ["The new thread's data isn't in the CPU caches, so it runs slower for a while", "The disk spins up", "The thread's heap is copied", "The process restarts"], a: 0,
+      why: "Cache misses after a switch often cost more than the switch itself." }
+  ]
+},
+/* ───────── 3 ───────── */
+{
+  id: "vm", title: "Virtual memory and paging",
+  problem: [
+    "Every process believes it has a huge private memory, starting at the same addresses, even though RAM is shared and smaller.",
+    "Virtual memory makes that work. It also explains page faults, running out of memory while RAM is free, and why a machine suddenly crawls when RAM fills up."
+  ],
+  predict: {
+    q: "Two processes each write a value at address `0x7FF0_1000`. Do they overwrite each other?",
+    opts: ["No. Each address is virtual; the OS maps them to different physical RAM", "Yes", "Only if they're the same program", "The second one crashes"], a: 0,
+    why: "The same virtual address means different things in different processes. Each has its own page table."
+  },
+  model: [
+    "Programs only ever use **virtual addresses**. The CPU's memory unit (MMU) translates each one to a **physical** RAM address using that process's **page table**.",
+    "Memory is managed in **pages**, usually **4 KB**. The page table maps \"virtual page 2 → physical frame 7\", or says \"not in RAM\".",
+    "**Isolation**: a process can only reach frames its page table points to. **Sharing**: two page tables can point to the same frame, for example a DLL's code loaded once and used by many programs.",
+    "**TLB**: a tiny cache of recent translations inside the CPU. Most lookups hit it. Switching to another process changes the page table, so the TLB's entries become useless.",
+    "**Page fault**: the program touched a page that isn't mapped to RAM right now. **Minor/soft**: the OS just needs to hand out a zeroed frame or map a page already in RAM: cheap. **Major/hard**: the page must be read from disk (the pagefile, or the file itself): milliseconds, tens of thousands of times slower than RAM.",
+    "**Lazy allocation**: asking for 1 GB reserves address space and commits it, but RAM is used only when each page is first **touched**.",
+    "When RAM is full, the OS moves rarely used pages to the pagefile (swap). **Thrashing**: the working set doesn't fit, so pages are constantly swapped in and out. The disk is busy and everything crawls.",
+    "A 32-bit process has only 2–4 GB of address space, no matter how much RAM the machine has. It can hit OutOfMemory while RAM is free."
+  ],
+  steps: {
+    title: "Translating virtual addresses",
+    frames: [
+      { cap: "Process A reads virtual address 0x2000: page 2. The TLB doesn't have it, so the CPU looks in A's page table: page 2 → frame 7. It reads RAM frame 7 and saves the translation in the TLB.",
+        blocks: [T("Page table A", ["Virtual page", "Physical frame"], [["0", "4"], ["1", "9"], ["2", "7"], ["5", "on disk"]], { hl: [2] }), T("RAM", ["Frame", "Owner"], [["3", "B"], ["4", "A"], ["7", "A"], ["12", "shared DLL"]], { hl: [2] })] },
+      { cap: "Process B reads the **same** virtual address 0x2000. B's page table says page 2 → frame 3. Different RAM. Neither can see the other's data.",
+        blocks: [T("Page table B", ["Virtual page", "Physical frame"], [["0", "12"], ["2", "3"]], { hl: [1] }), T("RAM", ["Frame", "Owner"], [["3", "B"], ["4", "A"], ["7", "A"], ["12", "shared DLL"]], { hl: [0] })] },
+      { cap: "Both processes map a page of `kernel32.dll` code to frame 12. One copy in RAM, shared read-only by everyone who loads that DLL.",
+        blocks: [T("Who maps frame 12", ["Process", "Virtual page"], [["A", "page 0 (in a full table)"], ["B", "page 0"]], { ok: [0, 1] }), T("RAM", ["Frame", "Owner"], [["12", "shared DLL"]], { ok: [0] })] },
+      { cap: "Process A touches page 5. The page table says it's **on disk**. The CPU raises a **page fault**. A's thread is paused.",
+        blocks: [T("Page table A", ["Virtual page", "Physical frame"], [["0", "4"], ["1", "9"], ["2", "7"], ["5", "on disk"]], { no: [3] })] },
+      { cap: "The OS reads the page from the pagefile into a free frame (say 10), updates A's page table, and re-runs the instruction. It works, but it took milliseconds instead of nanoseconds.",
+        blocks: [T("Page table A", ["Virtual page", "Physical frame"], [["0", "4"], ["1", "9"], ["2", "7"], ["5", "10"]], { ok: [3] })] }
+    ]
+  },
+  tryit: [
+    { do: "See lazy allocation. Ask for 1 GB, then touch it page by page. Watch **committed** memory vs **working set** (what's actually in RAM).",
+      code: `using System.Diagnostics;
+
+var p = Process.GetCurrentProcess();
+void Show(string label)
+{
+    p.Refresh();
+    Console.WriteLine($"{label,-16} committed {p.PrivateMemorySize64 / 1_000_000,5} MB   in RAM {p.WorkingSet64 / 1_000_000,5} MB");
+}
+
+Show("start");
+var big = GC.AllocateUninitializedArray<byte>(1_000_000_000);
+Show("after allocate");
+for (int i = 0; i < big.Length; i += 4096) big[i] = 1;   // touch one byte per 4 KB page
+Show("after touching");`,
+      ans: ["After allocating: committed jumps by about 1,000 MB, but \"in RAM\" barely moves. The OS promised the memory but hasn't given real pages yet.",
+            "After touching one byte per page: \"in RAM\" also grows by about 1,000 MB. Each first touch caused a (soft) page fault that mapped a real frame."] },
+    { do: "In Task Manager → Details, add the **Page faults** and **Commit size** columns next to **Memory (active private working set)**. Watch Page faults climb for your browser as you open tabs.",
+      ans: ["Page faults climb into the millions for busy apps. Most are soft faults (cheap). Commit size is often bigger than working set: memory promised but not all in RAM right now."] },
+    { do: "Open Resource Monitor → **Memory** tab. Watch the **Hard Faults/sec** column while you open several big apps at once.",
+      ans: ["Hard faults spike when pages are read from disk: loading program files, or reading back pages pushed to the pagefile. If it stays high while you do nothing new, the machine is short on RAM (heading toward thrashing)."] }
+  ],
+  say: "Each process uses virtual addresses that the MMU translates through a per-process page table into physical frames, in 4 KB pages, with the TLB caching translations. That gives isolation, sharing of DLL pages, and lazy allocation. Touching a page that isn't in RAM is a page fault; a hard fault means disk and is very slow. If the working set doesn't fit, the system thrashes.",
+  qs: [
+    { q: "A server's disk is constantly busy, CPU is low, and every app is extremely slow. Memory is at 99%. What's happening?",
+      opts: ["Thrashing: pages keep being swapped between RAM and disk", "A CPU bottleneck", "A network problem", "The disk is too fast"], a: 0,
+      why: "The fix is more RAM or using less memory, not a faster CPU." },
+    { q: "What does the TLB do?",
+      opts: ["Caches recent virtual-to-physical address translations inside the CPU", "Stores swapped pages", "Schedules threads", "Encrypts memory"], a: 0,
+      why: "Without it, every memory access would need extra memory reads just to walk the page table." },
+    { q: "A program allocates a 2 GB array but only writes to the first 10 MB. Roughly how much RAM does it use?",
+      opts: ["About 10 MB of RAM for that array, because untouched pages aren't backed by RAM yet", "2 GB", "0 bytes", "4 GB"], a: 0,
+      why: "Committed ≠ resident. Pages get real frames on first touch." }
+  ]
+},
+/* ───────── 4 ───────── */
+{
+  id: "layout", title: "Stack, heap and process memory layout",
+  problem: [
+    "Inside one process, memory is split into regions with different rules.",
+    "Those rules explain stack overflows, why recursion has a depth limit, why stack allocation is almost free, and what a memory leak means at the OS level."
+  ],
+  predict: {
+    q: "A recursive C# function has no base case. What happens?",
+    opts: ["Stack overflow: the process is killed, and you can't catch it", "An OutOfMemoryException you can catch", "It runs forever", "The GC frees old frames to make room"], a: 0,
+    why: "Each call needs a new stack frame. The thread's stack has a fixed size, and .NET can't recover safely once it's full."
+  },
+  model: [
+    "A process's address space holds: **code** (read-only, executable), **static/global data**, the **heap**, **one stack per thread**, and memory-mapped files and DLLs.",
+    "**Stack**: every call pushes a **frame** (return address, parameters, local variables). Returning pops it. Allocating is just moving a pointer, and cleanup is automatic. But the size is **fixed**: 1 MB per thread by default on Windows, often 8 MB for the main thread on Linux.",
+    "**Heap**: for data whose size or lifetime isn't known in advance. It needs bookkeeping to find space and to free it (manually in C, by the GC in .NET).",
+    "**Stack overflow**: recursion too deep or huge stack allocations. In .NET it terminates the process and can't be caught.",
+    "**Memory leak** (OS view): the heap keeps growing because nothing frees it, either unmanaged memory never freed or managed objects still referenced.",
+    "Each thread reserves its own stack, so 1,000 threads reserve about 1 GB of address space. Another reason to use thread pools and async.",
+    "Security: in C/C++, writing past a stack buffer can overwrite the return address. Defenses: ASLR (random memory layout), stack canaries, non-executable stacks. C# checks array bounds, which prevents this class of bug."
+  ],
+  steps: {
+    title: "The call stack during Factorial(3)",
+    frames: [
+      { cap: "Main is running. Its frame is on the stack.",
+        blocks: [T("Stack (top = newest)", ["Frame", "Contents"], [["Main", "locals"]])] },
+      { cap: "Main calls F(3). A new frame is pushed with n = 3 and the address to return to in Main.",
+        blocks: [T("Stack (top = newest)", ["Frame", "Contents"], [["F", "n = 3, return → Main"], ["Main", "locals"]], { hl: [0] })] },
+      { cap: "F(3) calls F(2), which calls F(1). Each call pushes another frame. The stack grows.",
+        blocks: [T("Stack (top = newest)", ["Frame", "Contents"], [["F", "n = 1, return → F(2)"], ["F", "n = 2, return → F(3)"], ["F", "n = 3, return → Main"], ["Main", "locals"]], { hl: [0, 1] })] },
+      { cap: "F(1) returns 1: its frame is popped. F(2) returns 2 × 1 = 2: popped. F(3) returns 3 × 2 = 6: popped. The memory is reused instantly, with no GC involved.",
+        blocks: [T("Stack (top = newest)", ["Frame", "Contents"], [["Main", "result = 6"]], { ok: [0] })] },
+      { cap: "With no base case, frames keep piling up until they hit the end of the 1 MB stack (a guard page). That's a **stack overflow**, and the whole process is terminated.",
+        blocks: [T("Stack (top = newest)", ["Frame", "Contents"], [["F", "… hits the guard page"], ["F", "…"], ["F", "… tens of thousands of frames"], ["Main", "locals"]], { no: [0] })] }
+    ]
+  },
+  tryit: [
+    { do: "Find your recursion limit. Run this and note the last number printed before it dies.",
+      code: `Go(0);
+
+static void Go(int depth)
+{
+    if (depth % 1000 == 0) Console.WriteLine(depth);
+    Go(depth + 1);
+}`,
+      ans: ["It prints up to some tens of thousands, then \"Stack overflow\" and the process ends. The exact number depends on frame size (more locals = bigger frames = fewer calls fit)."] },
+    { do: "Run the same recursion on a new thread with a **100 MB** stack. How much deeper does it get?",
+      code: `var t = new Thread(() => Go(0), maxStackSize: 100_000_000);
+t.Start();
+t.Join();
+
+static void Go(int depth)
+{
+    if (depth % 100_000 == 0) Console.WriteLine(depth);
+    Go(depth + 1);
+}`,
+      ans: ["About 100 times deeper. The limit is the stack size, nothing else. (Real fix for deep recursion: make it iterative with your own Stack<T> on the heap.)"] },
+    { do: "Start 1,000 threads that just sleep. Watch your program's **Commit size** and **Threads** in Task Manager before and after.",
+      code: `Console.WriteLine("Press Enter to start 1000 threads");
+Console.ReadLine();
+for (int i = 0; i < 1000; i++)
+    new Thread(() => Thread.Sleep(Timeout.Infinite)) { IsBackground = true }.Start();
+Console.WriteLine("Started. Check Task Manager, then press Enter");
+Console.ReadLine();`,
+      ans: ["Threads jumps by 1,000 and memory rises noticeably, even though the threads do nothing. Each one has a reserved stack and kernel objects. That's the cost async avoids."] }
+  ],
+  say: "Each thread has a fixed-size stack where every call pushes a frame of locals and a return address, so allocation and cleanup are nearly free but depth is limited. The heap holds data with dynamic size or lifetime and needs a GC or manual freeing. A stack overflow kills a .NET process; a leak is heap growth that's never released. Each thread's stack is also why thousands of threads are expensive.",
+  qs: [
+    { q: "Why is allocating on the stack faster than on the heap?",
+      opts: ["It's just moving the stack pointer, and freeing happens automatically on return", "The stack is in the CPU cache permanently", "The heap is on disk", "It isn't faster"], a: 0,
+      why: "Heap allocation needs bookkeeping and later collection or freeing." },
+    { q: "Can you catch a StackOverflowException in .NET?",
+      opts: ["No. The process is terminated", "Yes, with catch (Exception)", "Yes, with a finally block", "Only in Release builds"], a: 0,
+      why: "There's no stack left to safely run handler code. Prevent it instead: limit depth or use iteration." },
+    { q: "Where does a local `int` variable inside a method live (when it isn't captured by a lambda)?",
+      opts: ["In that method's stack frame", "On the heap", "In static memory", "In the page file"], a: 0,
+      why: "If a lambda captures it, the compiler moves it to a heap object instead (see the C# closures topic)." }
+  ]
+},
+/* ───────── 5 ───────── */
+{
+  id: "sync", title: "Mutexes, semaphores and condition variables",
+  problem: [
+    "Threads share memory, so they need rules for taking turns.",
+    "The OS and runtime give you a small set of tools. Picking the right one depends on **how many** may enter at once, and whether you're **waiting for something to become true**."
+  ],
+  predict: {
+    q: "A pool allows at most 10 open database connections, shared by 50 threads. Which tool fits?",
+    opts: ["A semaphore with a count of 10", "A mutex", "A spinlock", "Nothing; let the database deal with it"], a: 0,
+    why: "A semaphore is a counter: it lets N in and makes the rest wait. A mutex lets only 1 in."
+  },
+  model: [
+    "**Critical section**: code that touches shared data and must not run on two threads at the same time.",
+    "**Mutex / lock**: one owner at a time, and only the owner can release it. In .NET, `lock` is fast and works inside one process. The `Mutex` class is an OS object that can work **across processes** by name.",
+    "**Semaphore**: a counter. `Wait` takes one (and blocks if it's 0). `Release` gives one back. It lets **N** threads in at once. No owner: any thread can release.",
+    "**Condition variable** (`Monitor.Wait` / `Pulse` in .NET): \"sleep until something changes\", without wasting CPU checking in a loop. Example: a consumer sleeps until the queue isn't empty.",
+    "**Spinlock**: keep checking a flag in a tight loop instead of sleeping. Only worth it for very short waits on multi-core machines, because it avoids a context switch. Otherwise it burns CPU.",
+    "**Read-write lock**: many readers **or** one writer (`ReaderWriterLockSlim`). Good when reads are frequent and writes are rare.",
+    "Kernel objects (`Mutex`, `Semaphore`) need a system call, so they're slower. .NET's `lock` spins briefly in user mode first and only falls back to the kernel if it has to wait.",
+    "**Producer–consumer**: a bounded buffer where producers wait while it's full and consumers wait while it's empty. In .NET: `Channel<T>` or `BlockingCollection<T>`."
+  ],
+  steps: {
+    title: "SemaphoreSlim(3) with five threads",
+    frames: [
+      { cap: "The count starts at 3. T1 calls Wait: the count drops to 2 and T1 goes in.",
+        blocks: [T("Semaphore", ["Step", "Count", "Inside", "Waiting"], [["1", "2", "T1", "—"]], { hl: [0] })] },
+      { cap: "T2 and T3 go in too. The count is now 0.",
+        blocks: [T("Semaphore", ["Step", "Count", "Inside", "Waiting"], [["1", "2", "T1", "—"], ["2", "0", "T1, T2, T3", "—"]], { hl: [1] })] },
+      { cap: "T4 and T5 call Wait. The count is 0, so they **block**. They're asleep, using no CPU.",
+        blocks: [T("Semaphore", ["Step", "Count", "Inside", "Waiting"], [["1", "2", "T1", "—"], ["2", "0", "T1, T2, T3", "—"], ["3", "0", "T1, T2, T3", "T4, T5"]], { wait: [2] })] },
+      { cap: "T1 finishes and calls Release. The count goes to 1, which wakes T4. T4 takes it, so the count is 0 again. Never more than 3 inside.",
+        blocks: [T("Semaphore", ["Step", "Count", "Inside", "Waiting"], [["1", "2", "T1", "—"], ["2", "0", "T1, T2, T3", "—"], ["3", "0", "T1, T2, T3", "T4, T5"], ["4", "0", "T2, T3, T4", "T5"]], { ok: [3] })] },
+      { cap: "A mutex is the special case of \"1 at a time\", plus **ownership**: only the thread that took it may release it. That catches bugs where the wrong code releases someone else's lock.",
+        blocks: [T("Compare", ["Tool", "How many inside", "Who can release"], [["Mutex / lock", "1", "only the owner"], ["Semaphore(N)", "N", "anyone"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Run 10 tasks through a `SemaphoreSlim(3)`. Watch the timestamps: how many are ever inside at once?",
+      code: `var sem = new SemaphoreSlim(3);
+var start = DateTime.Now;
+string T() => $"{(DateTime.Now - start).TotalSeconds:F1}s";
+
+await Task.WhenAll(Enumerable.Range(1, 10).Select(async n =>
+{
+    await sem.WaitAsync();
+    try
+    {
+        Console.WriteLine($"{T()}  #{n} in");
+        await Task.Delay(1000);
+        Console.WriteLine($"{T()}  #{n} out");
+    }
+    finally { sem.Release(); }
+}));`,
+      ans: ["Tasks enter in groups of 3 about 1 second apart (0s, 1s, 2s, 3s). Never more than 3 are \"in\" at the same time. That's how connection limits and rate limiters work."] },
+    { do: "Producer–consumer with a bounded `Channel` of size 5. The producer is fast, the consumer slow. Watch when the producer has to wait.",
+      code: `using System.Threading.Channels;
+
+var ch = Channel.CreateBounded<int>(5);
+
+var producer = Task.Run(async () =>
+{
+    for (int i = 1; i <= 15; i++)
+    {
+        await ch.Writer.WriteAsync(i);          // waits while the buffer is full
+        Console.WriteLine($"produced {i}");
+    }
+    ch.Writer.Complete();
+});
+
+await foreach (var item in ch.Reader.ReadAllAsync())
+{
+    await Task.Delay(300);                      // slow consumer
+    Console.WriteLine($"   consumed {item}");
+}
+await producer;`,
+      ans: ["The producer races ahead for the first few items, then slows down to the consumer's pace: one produced per consumed. It's waiting because the buffer is full.",
+            "The bounded buffer pushes back on a fast producer, so memory can't grow without limit. This is called backpressure."] },
+    { do: "Make a single-instance app using a **named** OS mutex. Run two copies at the same time.",
+      code: `using var m = new Mutex(initiallyOwned: true, "Global\\\\InterviewLabOnlyOne", out bool createdNew);
+Console.WriteLine(createdNew ? "I am the only instance" : "Another instance is already running");
+Console.ReadLine();`,
+      ans: ["The first copy says it's the only one. The second sees `createdNew = false`. A named mutex is a kernel object visible to **all processes**, unlike `lock`, which only works inside one process."] }
+  ],
+  say: "A mutex or lock allows one owner in a critical section; a semaphore is a counter that allows N; a condition variable lets a thread sleep until some state changes, which is how producer–consumer queues avoid busy waiting. I use lock for short in-process sections, SemaphoreSlim for limits and async code, named kernel objects across processes, and Channel<T> for producer–consumer.",
+  qs: [
+    { q: "Main difference between a mutex and a semaphore?",
+      opts: ["A mutex allows 1 holder and has an owner; a semaphore allows N and anyone can release", "A semaphore is always faster", "A mutex works only across processes", "No difference"], a: 0,
+      why: "Ownership lets a mutex detect wrong releases and supports re-entrancy." },
+    { q: "When does a spinlock make sense?",
+      opts: ["When the wait is expected to be extremely short, on a multi-core machine", "When the wait might take seconds", "On a single-core machine", "Always; it's the fastest"], a: 0,
+      why: "Spinning a few nanoseconds beats a context switch. Spinning for milliseconds wastes a whole core." },
+    { q: "In a producer–consumer queue, what should the consumer do when the queue is empty?",
+      opts: ["Block on a condition (sleep) until a producer adds an item", "Loop checking the count as fast as possible", "Exit the program", "Throw an exception"], a: 0,
+      why: "Sleeping uses no CPU. Checking in a loop burns a core." }
+  ]
+},
+/* ───────── 6 ───────── */
+{
+  id: "deadlock", title: "Deadlock",
+  problem: [
+    "Locks fix race conditions but create a new failure: threads waiting for each other **forever**.",
+    "The program doesn't crash. It just stops responding, which is harder to notice and debug."
+  ],
+  predict: {
+    q: "Threads in your program sometimes need two locks. Which **one** change makes deadlock impossible?",
+    opts: ["Always take the locks in the same global order", "Use more threads", "Make the locks re-entrant", "Raise thread priority"], a: 0,
+    why: "With one fixed order, no thread can hold B while waiting for A, so a waiting cycle can't form."
+  },
+  model: [
+    "Deadlock needs **all four** of these conditions (the Coffman conditions): **mutual exclusion** (a resource is held by one at a time), **hold and wait** (holding one while waiting for another), **no preemption** (nobody can take it away by force), **circular wait** (a cycle of waiters).",
+    "Break **any one** and deadlock can't happen.",
+    "Most practical: break circular wait with a **lock ordering** (always A before B). Or avoid hold-and-wait: take everything at once, or use a timeout (`Monitor.TryEnter(lock, timeout)`), release what you hold, back off, and retry.",
+    "**Detection**: build a wait-for graph and look for a cycle. Databases do this and kill one victim (see the SQL workbook).",
+    "**Avoidance**: the Banker's algorithm checks every request against a safe state. It's mostly a textbook topic.",
+    "**Livelock**: threads keep reacting to each other and retrying, so they're busy but make no progress (two people stepping aside in a corridor the same way). **Starvation**: one thread never gets the resource.",
+    "The .NET sync-over-async deadlock (`.Result` on a single-threaded context) is the same pattern: two parties each waiting for the other."
+  ],
+  steps: {
+    title: "A wait-for graph turning into a cycle",
+    frames: [
+      { cap: "T1 takes lock A.",
+        blocks: [T("State", ["Thread", "Holds", "Waiting for"], [["T1", "A", "—"], ["T2", "—", "—"]], { hl: [0] })] },
+      { cap: "T2 takes lock B.",
+        blocks: [T("State", ["Thread", "Holds", "Waiting for"], [["T1", "A", "—"], ["T2", "B", "—"]], { hl: [1] })] },
+      { cap: "T1 now needs B. T2 has it, so T1 waits. Graph: T1 → T2.",
+        blocks: [T("State", ["Thread", "Holds", "Waiting for"], [["T1", "A", "B (held by T2)"], ["T2", "B", "—"]], { wait: [0] })] },
+      { cap: "T2 now needs A. T1 has it, so T2 waits. Graph: T2 → T1. That's a **cycle**. All four conditions hold, and neither thread can ever continue.",
+        blocks: [T("State", ["Thread", "Holds", "Waiting for"], [["T1", "A", "B (held by T2)"], ["T2", "B", "A (held by T1)"]], { no: [0, 1] })] },
+      { cap: "Each fix breaks a different condition.",
+        blocks: [T("Fixes", ["Fix", "Condition it breaks"], [["Always lock A before B", "circular wait"], ["Take both at once, or none", "hold and wait"], ["TryEnter with timeout, then release and retry", "no preemption (you give up yourself)"], ["Avoid the lock (immutable data, one owner thread)", "mutual exclusion"]], { ok: [0, 1, 2, 3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Create a deadlock. Run it in Visual Studio. When it hangs, press **Debug → Break All**, then open **Debug → Windows → Parallel Stacks**. What are the two threads doing?",
+      code: `var a = new object();
+var b = new object();
+
+var t1 = new Thread(() => { lock (a) { Thread.Sleep(100); lock (b) { } } });
+var t2 = new Thread(() => { lock (b) { Thread.Sleep(100); lock (a) { } } });
+t1.Start(); t2.Start();
+t1.Join(); t2.Join();
+Console.WriteLine("finished");   // never prints`,
+      ans: ["The program hangs and never prints \"finished\". CPU stays at 0%: both threads are blocked, not spinning.",
+            "Parallel Stacks shows both threads stopped inside `Monitor.Enter`, each waiting on the lock the other holds. This is how you diagnose a hang in a real app too (or with `dotnet-dump` in production)."] },
+    { do: "Fix it by changing **only the order** in one thread. Then fix it a different way, using `Monitor.TryEnter` with a timeout.",
+      ans: ["Order fix: make t2 also lock `a` first, then `b`. No cycle is possible.",
+            "Timeout fix: if the second lock can't be taken in time, release the first one, wait a little, and retry. This breaks hold-and-wait, at the cost of retry logic."],
+      ansCode: `void Both(object first, object second)
+{
+    while (true)
+    {
+        lock (first)
+        {
+            if (Monitor.TryEnter(second, TimeSpan.FromMilliseconds(50)))
+            {
+                try { /* work */ return; }
+                finally { Monitor.Exit(second); }
+            }
+        }
+        Thread.Sleep(Random.Shared.Next(10, 50));   // back off, then retry
+    }
+}` }
+  ],
+  say: "Deadlock needs mutual exclusion, hold-and-wait, no preemption and circular wait; breaking any one prevents it. In application code I use a consistent lock order, keep critical sections small, and use timeouts where ordering isn't possible. Databases detect cycles and kill a victim. To diagnose a hang, I take a thread dump and look for threads blocked on each other's locks.",
+  qs: [
+    { q: "Which is **not** one of the four conditions for deadlock?",
+      opts: ["High CPU usage", "Circular wait", "Hold and wait", "No preemption"], a: 0,
+      why: "A deadlocked program usually shows near 0% CPU: everyone is blocked." },
+    { q: "Two threads keep politely backing off and retrying at the same moment, forever. Nothing is blocked. What is this?",
+      opts: ["Livelock", "Deadlock", "Starvation", "A race condition"], a: 0,
+      why: "Random back-off times usually fix it, because the two stop retrying in sync." },
+    { q: "A web app hangs. CPU is near 0%, memory is fine. What's the best first step?",
+      opts: ["Take a thread dump and look at what each thread is waiting on", "Add more CPU", "Restart until it stops happening", "Increase the thread pool size"], a: 0,
+      why: "A hang with idle CPU means waiting. The dump shows on what." }
+  ]
+},
+/* ───────── 7 ───────── */
+{
+  id: "syscall", title: "System calls, user mode and kernel mode",
+  problem: [
+    "Your code can't touch the hardware directly: not the disk, not the network card, not another process's memory. It has to **ask the OS kernel**.",
+    "That boundary is why I/O costs more than you'd expect, why buffering matters, and why a bug in your app can't crash the whole machine."
+  ],
+  predict: {
+    q: "Your code calls `File.ReadAllText`. Who actually reads from the disk?",
+    opts: ["The OS kernel, through a system call; your thread waits while the CPU is in kernel mode", "Your C# code directly", "The .NET garbage collector", "The CPU cache"], a: 0,
+    why: ".NET calls the OS (ReadFile on Windows, read on Linux), which switches into kernel mode to talk to the disk driver."
+  },
+  model: [
+    "The CPU runs in two privilege levels. **User mode**: your apps. Restricted: no direct hardware access, only its own memory. **Kernel mode**: the OS core and drivers. Full access.",
+    "A **system call** is a controlled door into the kernel (a special CPU instruction). The kernel checks permissions, does the work, then returns to user mode. Examples: open/read/write a file, create a process or thread, get memory pages, send on a socket.",
+    "Each crossing costs roughly hundreds of nanoseconds to microseconds, **plus** the actual I/O. So **batching** matters: one 64 KB write beats 65,536 one-byte writes. That's what buffered streams are for.",
+    "Libraries wrap system calls: .NET `FileStream` → `ReadFile`/`WriteFile` on Windows, `read`/`write` on Linux.",
+    "**Interrupts**: hardware tells the CPU \"something happened\" (a packet arrived, the disk finished, a timer fired). The kernel handles it. Interrupts are how preemption (topic 2) and async I/O completion (topic 9) work.",
+    "**Crash isolation**: a bad access in user mode kills only that process. A bad access in kernel mode crashes the whole machine (blue screen / kernel panic). That's why buggy drivers are so dangerous."
+  ],
+  steps: {
+    title: "Writing 100,000 bytes: one at a time vs buffered",
+    frames: [
+      { cap: "Unbuffered: the app calls write for 1 byte. The CPU switches to kernel mode, the kernel copies the byte into its file cache, and returns to user mode.",
+        blocks: [T("Crossings", ["#", "User mode", "Kernel mode"], [["1", "write(1 byte) →", "copy into file cache, return"]], { hl: [0] })] },
+      { cap: "Repeat for every byte: 100,000 trips across the boundary. Each one has fixed overhead, no matter how tiny the data is.",
+        blocks: [T("Crossings", ["#", "User mode", "Kernel mode"], [["1", "write(1 byte) →", "copy, return"], ["2", "write(1 byte) →", "copy, return"], ["…", "…", "…"], ["100,000", "write(1 byte) →", "copy, return"]], { no: [0, 1, 2, 3] })] },
+      { cap: "Buffered: the bytes collect in a 4 KB buffer in **your** process's memory (no kernel involved), then go to the kernel in one call per 4 KB. 100,000 ÷ 4,096 ≈ 25 crossings.",
+        blocks: [T("Crossings", ["#", "User mode", "Kernel mode"], [["1", "write(4,096 bytes) →", "copy, return"], ["2", "write(4,096 bytes) →", "copy, return"], ["…", "…", "…"], ["25", "write(rest) →", "copy, return"]], { ok: [0, 1, 2, 3] })] },
+      { cap: "Later the kernel writes its cached pages to the physical disk. When the disk finishes, it raises an **interrupt**. Your program didn't wait for this part (topic 8 shows why that matters for durability).",
+        blocks: [T("Later", ["Who", "What"], [["Kernel", "sends dirty pages to the disk driver"], ["Disk", "finishes, raises an interrupt"], ["Kernel", "marks pages clean"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Write 1,000,000 bytes one at a time, with buffering turned off and then on. Compare times.",
+      code: `using System.Diagnostics;
+
+foreach (var bufferSize in new[] { 0, 4096 })
+{
+    var sw = Stopwatch.StartNew();
+    using (var fs = new FileStream("test.bin", FileMode.Create, FileAccess.Write, FileShare.None, bufferSize))
+    {
+        for (int i = 0; i < 1_000_000; i++) fs.WriteByte(1);
+    }
+    Console.WriteLine($"buffer {bufferSize,5}: {sw.ElapsedMilliseconds} ms");
+}`,
+      ans: ["`bufferSize 0` (no buffer): seconds, because every byte is a separate system call. `4096`: a few milliseconds.",
+            "Same data, same disk. The difference is entirely the number of user↔kernel crossings."] },
+    { do: "In Task Manager → Performance → CPU, right-click the graph and turn on **Show kernel times**. Then copy a large folder in Explorer.",
+      ans: ["The darker part of the graph is time spent in kernel mode. It rises during the copy: the kernel is doing file system and driver work on behalf of Explorer."] },
+    { do: "Optional (WSL): count the system calls a simple command makes.",
+      code: `sudo apt install -y strace
+strace -c cat /etc/hostname
+strace -e trace=openat,read,write cat /etc/hostname`,
+      ans: ["`-c` prints a table of system calls by count: dozens of calls (mmap, openat, read, write, close…) just to print one line.",
+            "The second command shows the important ones: `openat` returns a file descriptor (a number), `read` gets bytes, `write(1, …)` writes to stdout (descriptor 1)."] }
+  ],
+  say: "Apps run in user mode and must ask the kernel, through system calls, for I/O, memory and process management. Each crossing has overhead, so buffering and batching I/O matter a lot. Hardware reports events through interrupts, which drive preemption and async I/O completion. User-mode faults kill a process; kernel-mode faults crash the machine.",
+  qs: [
+    { q: "Why is writing through a buffered stream much faster than writing byte by byte?",
+      opts: ["It turns many tiny system calls into a few big ones", "Buffered streams compress data", "It skips the disk", "It uses the GPU"], a: 0,
+      why: "The fixed cost per system call dominates when each call carries one byte." },
+    { q: "A device driver has a null pointer bug. What's the likely result?",
+      opts: ["The whole OS crashes, because the driver runs in kernel mode", "Only the app using it crashes", "Nothing", "The driver restarts quietly"], a: 0,
+      why: "There's no isolation inside the kernel." },
+    { q: "Which of these is **not** done through a system call?",
+      opts: ["Adding two integers in a loop", "Opening a file", "Creating a thread", "Sending data on a socket"], a: 0,
+      why: "Pure computation stays in user mode. Only work needing OS resources crosses into the kernel." }
+  ]
+},
+/* ───────── 8 ───────── */
+{
+  id: "files", title: "Files, buffering and durability",
+  problem: [
+    "\"The write succeeded\" doesn't mean the data is on the disk. Between your `Write` call and the physical disk there are several layers of buffers.",
+    "That's great for speed and dangerous for data safety. Databases are built around this fact."
+  ],
+  predict: {
+    q: "Your app calls `File.WriteAllText` and it returns successfully. The power is cut one second later. Is the data guaranteed to be on disk?",
+    opts: ["No. It may still be in the OS cache in RAM; only a flush to disk guarantees it", "Yes, always", "Only on SSDs", "Only on Linux"], a: 0,
+    why: "Writes return once the kernel has the data in RAM. The OS writes it to the disk later, often seconds later."
+  },
+  model: [
+    "Opening a file gives you a **handle** (Windows) or **file descriptor** (Linux): a small number that points into your process's table of open files. There's a limit per process (\"too many open files\" on Linux, `ulimit -n`).",
+    "A write goes through layers: **your buffer** (BufferedStream) → **OS page cache** (RAM) → the **disk's own cache** → the physical storage. `Write` returns after the page cache.",
+    "The page cache also speeds up reads: reading the same file again comes from RAM. On servers, \"free\" memory is mostly used as page cache, and that's healthy.",
+    "**Durability**: `fsync` (Linux) or `FlushFileBuffers` (Windows; in .NET `fs.Flush(flushToDisk: true)`) forces the data all the way to disk and waits. It's slow, so databases flush only the transaction log at commit, and group several commits into one flush.",
+    "A **file system** maps names to metadata (an inode on Linux, an MFT record on NTFS: size, permissions, where the data blocks are). A directory is just a file that maps names to those records.",
+    "**Journaling** (NTFS, ext4): file system changes are logged first, so a crash can't leave the structure broken. It's the same idea as a database's write-ahead log.",
+    "**Sequential I/O is much faster than random I/O**, hugely so on hard disks (no seeking) and still noticeably on SSDs.",
+    "**Safe file replace**: write to a temp file, flush it, then rename it over the original. A rename on the same volume is atomic: readers see either the old file or the new one, never half of each."
+  ],
+  steps: {
+    title: "The journey of one write",
+    frames: [
+      { cap: "`writer.Write(\"hello\")`: the bytes sit in a buffer inside **your** process. The kernel hasn't seen them yet.",
+        blocks: [T("Where is \"hello\"?", ["Layer", "Has it?"], [["App buffer (your RAM)", "yes"], ["OS page cache (kernel RAM)", "no"], ["Disk", "no"]], { hl: [0] })] },
+      { cap: "`Flush()`: a write system call copies the bytes into the OS page cache. The page is marked **dirty**. The call returns. Your code thinks it's saved.",
+        blocks: [T("Where is \"hello\"?", ["Layer", "Has it?"], [["App buffer (your RAM)", "sent"], ["OS page cache (kernel RAM)", "yes, dirty"], ["Disk", "no"]], { hl: [1] })] },
+      { cap: "Power fails **now**. RAM is wiped. The data is gone, even though your write \"succeeded\".",
+        blocks: [T("Where is \"hello\"?", ["Layer", "Has it?"], [["App buffer (your RAM)", "lost"], ["OS page cache (kernel RAM)", "lost"], ["Disk", "no"]], { no: [0, 1, 2] })] },
+      { cap: "Normally, a few seconds later, the OS writes dirty pages to disk in the background. Fine for logs and temp files, not fine for money.",
+        blocks: [T("Where is \"hello\"?", ["Layer", "Has it?"], [["OS page cache (kernel RAM)", "clean"], ["Disk", "yes"]], { ok: [1] })] },
+      { cap: "With `Flush(flushToDisk: true)` (fsync), the call doesn't return until the disk confirms. Now a power cut after it returns can't lose the data. This is exactly what a database does at COMMIT.",
+        blocks: [T("Where is \"hello\"?", ["Layer", "Has it?"], [["OS page cache (kernel RAM)", "yes"], ["Disk", "yes, before the call returned"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Measure the cost of durability. Write 1,000 small records, forcing each to disk, then flush only once at the end.",
+      code: `using System.Diagnostics;
+
+foreach (var flushEach in new[] { true, false })
+{
+    var sw = Stopwatch.StartNew();
+    using (var fs = new FileStream("log.txt", FileMode.Create))
+    {
+        for (int i = 0; i < 1000; i++)
+        {
+            fs.Write("record\\n"u8);
+            if (flushEach) fs.Flush(flushToDisk: true);
+        }
+        fs.Flush(flushToDisk: true);
+    }
+    Console.WriteLine($"flush every record: {flushEach,-5} {sw.ElapsedMilliseconds} ms");
+}`,
+      ans: ["Flushing every record is far slower (often seconds vs a few milliseconds). Each flush waits for the storage device to confirm.",
+            "That's why databases batch commits (group commit), and why some systems let you choose \"faster but may lose the last second\"."] },
+    { do: "Find out which program has a file open. Open a Word or Excel file, then in Resource Monitor → **CPU** tab → **Associated Handles**, search for part of the file name.",
+      ans: ["You'll see the process (and PID) holding a handle to that file. This is how you answer \"why can't I delete this file? It's in use\"."] },
+    { do: "Write a safe save: write to a temp file, flush it to disk, then replace the real file in one step.",
+      ans: ["If the program crashes during the temp write, the original file is untouched. The final move/replace is atomic on the same volume."],
+      ansCode: `void SafeSave(string path, string content)
+{
+    var tmp = path + ".tmp";
+    using (var fs = new FileStream(tmp, FileMode.Create))
+    using (var w = new StreamWriter(fs))
+    {
+        w.Write(content);
+        w.Flush();
+        fs.Flush(flushToDisk: true);
+    }
+    File.Move(tmp, path, overwrite: true);
+}` }
+  ],
+  say: "A successful write usually only means the data is in the OS page cache; it reaches disk later unless you flush with fsync or FlushFileBuffers, which is slow. Databases rely on flushing the log at commit, batched for speed. The page cache also makes repeated reads fast. File systems journal their metadata for crash safety, and for safe file updates I write a temp file, flush it, and rename it over the original.",
+  qs: [
+    { q: "Why does a database flush its log to disk at COMMIT, but not every data page?",
+      opts: ["The log is small and sequential, and is enough to rebuild the data pages after a crash", "Data pages can't be flushed", "The OS flushes data pages instantly anyway", "To save memory"], a: 0,
+      why: "One sequential flush per commit is affordable. Random writes of every changed page are not." },
+    { q: "A Linux server shows only 200 MB \"free\" out of 32 GB, but apps run fine. Most likely?",
+      opts: ["Most memory is used as page cache, which is given back instantly when apps need it", "The server is about to crash", "There's a memory leak", "Swap is broken"], a: 0,
+      why: "Look at \"available\", not \"free\". Unused RAM is wasted RAM, so the OS uses it for caching." },
+    { q: "Why is sequential I/O faster than random I/O?",
+      opts: ["The device can read or write continuous ranges without seeking or extra lookups", "Random I/O is encrypted", "Sequential I/O skips the page cache", "It isn't faster"], a: 0,
+      why: "On hard disks, seeks take milliseconds. SSDs also prefer larger, sequential operations." }
+  ]
+},
+/* ───────── 9 ───────── */
+{
+  id: "io", title: "Blocking, non-blocking and async I/O",
+  problem: [
+    "A server with 10,000 open connections can't afford 10,000 threads, each sitting blocked on a socket.",
+    "Kestrel, nginx and Node.js handle huge numbers of connections with a handful of threads. The trick is **I/O multiplexing**, and it's what C#'s `async/await` sits on top of."
+  ],
+  predict: {
+    q: "nginx keeps 10,000 idle keep-alive connections open with 4 worker threads. How?",
+    opts: ["The OS tells it which sockets are ready (epoll), so each thread handles many sockets", "It quietly creates a thread per connection", "It checks every socket in a loop, nonstop", "Idle connections are closed immediately"], a: 0,
+    why: "A thread asks the OS \"wake me when any of these sockets has data\". Idle sockets cost almost nothing."
+  },
+  model: [
+    "**Blocking I/O**: `read()` puts the thread to sleep until data arrives. Simple, but one thread per waiting connection.",
+    "**Non-blocking I/O**: `read()` returns immediately with \"nothing yet\". You must ask again later, which is wasteful if you just loop.",
+    "**I/O multiplexing**: give the OS a set of sockets and ask \"wake me when any are ready\". `select`/`poll` check every socket each time (O(n)). **epoll** (Linux) and **kqueue** (macOS/BSD) only return the ready ones. A loop around this is an **event loop**.",
+    "**Completion-based I/O**: Windows **IOCP** and Linux **io_uring**. You start the operation, and the OS does the whole read and tells you when it's **done**. .NET uses IOCP on Windows and epoll on Linux.",
+    "`async/await` maps onto this: awaiting a socket read registers interest with the OS; a few I/O threads receive completions and resume your code on the thread pool. No thread is parked per connection.",
+    "**Node.js**: a single-threaded event loop. Great for I/O, but one CPU-heavy function blocks every request.",
+    "The **C10K problem** was the old challenge of serving 10,000 concurrent connections. This model is how it was solved."
+  ],
+  steps: {
+    title: "One event-loop thread, three connections",
+    frames: [
+      { cap: "The thread registers sockets A, B and C with epoll, then calls `epoll_wait`. It sleeps. No CPU is used while nothing happens.",
+        blocks: [T("Event loop", ["Time", "Loop thread", "Ready sockets"], [["0", "epoll_wait… sleeping", "—"]], { wait: [0] })] },
+      { cap: "Data arrives on B. The network card interrupts, the kernel marks B ready, and `epoll_wait` returns [B].",
+        blocks: [T("Event loop", ["Time", "Loop thread", "Ready sockets"], [["0", "epoll_wait… sleeping", "—"], ["1", "woken", "B"]], { hl: [1] })] },
+      { cap: "The thread reads from B. The data is already there, so this read doesn't block. It handles the request and writes the response.",
+        blocks: [T("Event loop", ["Time", "Loop thread", "Ready sockets"], [["0", "epoll_wait… sleeping", "—"], ["1", "woken", "B"], ["2", "read B, handle, write", "—"]], { ok: [2] })] },
+      { cap: "Back to `epoll_wait`. A and C both become ready, so it gets [A, C] and handles both. **One thread served three connections.**",
+        blocks: [T("Event loop", ["Time", "Loop thread", "Ready sockets"], [["0", "epoll_wait… sleeping", "—"], ["1", "woken", "B"], ["2", "read B, handle, write", "—"], ["3", "handle A, then C", "A, C"]], { ok: [3] })] },
+      { cap: "Thread-per-connection for comparison: three threads, each blocked in `read()`. At 10,000 connections that's 10,000 threads and 10,000 stacks, mostly doing nothing.",
+        blocks: [T("Thread per connection", ["Thread", "State"], [["T-A", "blocked in read"], ["T-B", "blocked in read"], ["T-C", "blocked in read"], ["… ×10,000", "blocked in read"]], { wait: [0, 1, 2, 3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Open 1,000 idle TCP connections to a local server. Count the threads in the process. Then switch the server to the commented-out **blocking** handler and run again.",
+      code: `using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+
+var listener = new TcpListener(IPAddress.Loopback, 5050);
+listener.Start(1000);
+_ = Task.Run(async () =>
+{
+    while (true)
+    {
+        var client = await listener.AcceptTcpClientAsync();
+        _ = HandleAsync(client);                               // async version
+        // new Thread(() => HandleBlocking(client)).Start();   // blocking version
+    }
+});
+
+var clients = new List<TcpClient>();
+for (int i = 0; i < 1000; i++)
+{
+    var c = new TcpClient();
+    await c.ConnectAsync(IPAddress.Loopback, 5050);
+    clients.Add(c);
+}
+await Task.Delay(2000);
+Console.WriteLine($"Open connections: {clients.Count}, threads: {Process.GetCurrentProcess().Threads.Count}");
+
+async Task HandleAsync(TcpClient c)
+{
+    var buf = new byte[1024];
+    var s = c.GetStream();
+    while (await s.ReadAsync(buf) > 0) { }
+}
+
+void HandleBlocking(TcpClient c)
+{
+    var buf = new byte[1024];
+    var s = c.GetStream();
+    while (s.Read(buf) > 0) { }
+}`,
+      ans: ["Async: 1,000 open connections with only a few dozen threads. Each pending `ReadAsync` is registered with the OS (IOCP), not parked on a thread.",
+            "Blocking: about 1,000 extra threads, each stuck in `Read`, each with its own stack."] },
+    { do: "In PowerShell, count your machine's open TCP connections, then compare with the thread count of your browser in Task Manager.",
+      code: `Get-NetTCPConnection -State Established | Measure-Object`,
+      ans: ["Usually hundreds of established connections, and far fewer network threads. Browsers multiplex many sockets onto a few I/O threads."] }
+  ],
+  say: "Blocking I/O parks a thread per operation. Servers instead use multiplexing (epoll, kqueue) or completion ports (IOCP, io_uring), so a few threads wait on thousands of sockets and handle whichever is ready. .NET's async/await is built on that, which is why an async ASP.NET app can hold many connections without many threads. Node uses a single event loop, so CPU-heavy code blocks everyone.",
+  qs: [
+    { q: "Why is epoll better than select for 10,000 sockets?",
+      opts: ["epoll returns only the ready sockets; select scans all of them on every call", "select can't handle TCP", "epoll uses more threads", "No difference"], a: 0,
+      why: "With 10,000 mostly idle sockets, scanning all of them each time wastes CPU." },
+    { q: "In Node.js, one request runs a 2-second CPU-heavy loop. What happens to other requests?",
+      opts: ["They all wait, because the single event-loop thread is busy", "They run on other threads", "They're rejected", "Nothing changes"], a: 0,
+      why: "Move CPU-heavy work to worker threads or another service." },
+    { q: "What does .NET use underneath `await socket.ReceiveAsync()` on Windows?",
+      opts: ["I/O completion ports (IOCP)", "A new thread per call", "A busy-wait loop", "select()"], a: 0,
+      why: "On Linux it's epoll. Either way, no thread waits per operation." }
+  ]
+},
+/* ───────── 10 ───────── */
+{
+  id: "cache", title: "CPU caches and the memory hierarchy",
+  problem: [
+    "RAM is slow compared with the CPU. Modern CPUs hide this with small, very fast caches.",
+    "Code that walks memory in the right order can run several times faster than code doing exactly the same work in a different order."
+  ],
+  predict: {
+    q: "Summing every element of a 4,000 × 4,000 `int` array, row by row vs column by column. Same number of additions. Which is faster?",
+    opts: ["Row by row, several times faster", "The same speed", "Column by column", "It depends only on the CPU's GHz"], a: 0,
+    why: "Row by row reads memory in order, so each cache line fetched is fully used. Column by column jumps around and misses the cache."
+  },
+  model: [
+    "Approximate access times (orders of magnitude, they vary by machine): CPU register ~0.3 ns · L1 cache ~1 ns · L2 ~4 ns · L3 ~10–20 ns · RAM ~100 ns · SSD ~100 µs · network round trip in a data center ~0.5 ms · hard disk seek ~10 ms · across continents ~100 ms.",
+    "From L1 to RAM is about 100× slower. From RAM to SSD is about another 1,000×. Every level is a cache for the one below.",
+    "Memory moves into the cache in **cache lines** of **64 bytes**. Reading one `int` (4 bytes) also brings in its 15 neighbors (64 ÷ 4 = 16 ints per line).",
+    "**Spatial locality**: using data near what you just used (walking an array in order). **Temporal locality**: reusing data you used recently. Code with good locality hits the cache.",
+    "C# arrays are stored **row-major**: `[0,0], [0,1], [0,2]…` sit next to each other. Walking a column jumps a whole row each step: 4,000 ints × 4 bytes = 16 KB away, a new cache line every time.",
+    "An array of structs is one block of memory. A `List<SomeClass>` is an array of **pointers** to objects scattered around the heap, so walking it causes more misses.",
+    "**False sharing**: two threads write **different** variables that happen to sit on the **same** cache line. The line bounces between cores and both slow down.",
+    "The same idea at every scale: RAM caches disk (page cache), Redis caches the database, a CDN caches the origin server."
+  ],
+  steps: {
+    title: "Walking a 4×4 array (pretend a cache line holds 4 ints)",
+    frames: [
+      { cap: "In memory, row 0 comes first, then row 1, and so on. Each row fits exactly in one cache line here.",
+        blocks: [T("Memory order", ["Cache line", "Holds"], [["line 0", "[0,0] [0,1] [0,2] [0,3]"], ["line 1", "[1,0] [1,1] [1,2] [1,3]"], ["line 2", "[2,0] [2,1] [2,2] [2,3]"], ["line 3", "[3,0] [3,1] [3,2] [3,3]"]])] },
+      { cap: "**Row walk**: read [0,0]. Miss, so line 0 is loaded. [0,1], [0,2], [0,3] are already in the cache: 3 hits.",
+        blocks: [T("Row walk", ["Read", "Result"], [["[0,0]", "miss → load line 0"], ["[0,1]", "hit"], ["[0,2]", "hit"], ["[0,3]", "hit"]], { no: [0], ok: [1, 2, 3] })] },
+      { cap: "Whole row walk: 4 misses out of 16 reads. With real 64-byte lines: 1 miss per 16 ints.",
+        blocks: [T("Row walk total", ["Reads", "Misses"], [["16", "4"]], { ok: [0] })] },
+      { cap: "**Column walk**: [0,0] miss (load line 0), [1,0] miss (line 1), [2,0] miss (line 2), [3,0] miss (line 3). Each read needs a different line.",
+        blocks: [T("Column walk", ["Read", "Result"], [["[0,0]", "miss → line 0"], ["[1,0]", "miss → line 1"], ["[2,0]", "miss → line 2"], ["[3,0]", "miss → line 3"]], { no: [0, 1, 2, 3] })] },
+      { cap: "In a tiny array, those lines might still be cached when column 1 comes around. In a 4,000 × 4,000 array (64 MB), they're long gone by then. **Every** read misses and waits ~100 ns for RAM.",
+        blocks: [T("Big array", ["Walk", "Misses per 16 reads"], [["Row by row", "about 1"], ["Column by column", "about 16"]], { ok: [0], no: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Time the row walk against the column walk. Run in **Release** mode for fair numbers.",
+      code: `using System.Diagnostics;
+
+const int N = 4000;
+var a = new int[N, N];
+long sum = 0;
+
+var sw = Stopwatch.StartNew();
+for (int r = 0; r < N; r++)
+    for (int c = 0; c < N; c++)
+        sum += a[r, c];
+Console.WriteLine($"row by row:       {sw.ElapsedMilliseconds} ms");
+
+sw.Restart();
+for (int c = 0; c < N; c++)
+    for (int r = 0; r < N; r++)
+        sum += a[r, c];
+Console.WriteLine($"column by column: {sw.ElapsedMilliseconds} ms   ({sum})");`,
+      ans: ["Column by column is usually 3 to 10 times slower, for exactly the same 16 million additions. The difference is cache misses."] },
+    { do: "See **false sharing**. Two threads each increment their **own** counter. First the counters are next to each other, then 64 bytes apart.",
+      code: `using System.Diagnostics;
+
+var counters = new long[16];   // 16 longs = 128 bytes
+foreach (var gap in new[] { 1, 8 })   // 1 long = 8 bytes apart; 8 longs = 64 bytes apart
+{
+    var sw = Stopwatch.StartNew();
+    var t1 = Task.Run(() => { for (int i = 0; i < 100_000_000; i++) counters[0]++; });
+    var t2 = Task.Run(() => { for (int i = 0; i < 100_000_000; i++) counters[gap]++; });
+    Task.WaitAll(t1, t2);
+    Console.WriteLine($"{gap * 8,3} bytes apart: {sw.ElapsedMilliseconds} ms");
+}`,
+      ans: ["8 bytes apart is noticeably slower than 64 bytes apart, even though the threads never touch each other's counter.",
+            "When they share a cache line, every write forces the other core to reload that line."] },
+    { do: "In Task Manager → Performance → **CPU**, find the L1, L2 and L3 cache sizes for your processor.",
+      ans: ["Typically: L1 tens of KB per core, L2 hundreds of KB to a few MB per core, L3 several to tens of MB shared. Your 64 MB array from task 1 doesn't fit in any of them."] }
+  ],
+  say: "Memory is a hierarchy: registers, L1/L2/L3 caches, RAM, then disk, each level much slower than the one above. Data moves in 64-byte cache lines, so sequential access with good locality is much faster than jumping around, like walking a row-major array by rows instead of columns. I also watch for false sharing when threads write neighboring data.",
+  qs: [
+    { q: "Why is iterating a `List<int>` usually faster than iterating a `List<SomeClass>` with an int field?",
+      opts: ["The ints sit together in one array; the objects are scattered across the heap behind pointers", "Classes are always slower", "Generics are slower for classes", "It isn't faster"], a: 0,
+      why: "Contiguous data uses whole cache lines. Pointer-chasing causes misses." },
+    { q: "Roughly how much slower is a RAM access than an L1 cache hit?",
+      opts: ["About 100×", "About 2×", "About 1,000,000×", "They're the same"], a: 0,
+      why: "~1 ns vs ~100 ns (approximate figures)." },
+    { q: "What is false sharing?",
+      opts: ["Threads writing different variables on the same cache line, which forces the line to bounce between cores", "Two threads sharing a lock", "A cache returning wrong data", "Sharing memory between processes"], a: 0,
+      why: "The fix is padding or spacing hot per-thread data so it lands on separate lines." }
+  ]
+},
+/* ───────── 11 ───────── */
+{
+  id: "ipc", title: "Inter-process communication",
+  problem: [
+    "Processes are isolated on purpose. But real systems are made of several processes that need to talk: your app and the database, a web server and a background worker, two microservices.",
+    "The OS offers several ways. They differ in speed, in whether they work across machines, and in whether both sides must be running at the same time."
+  ],
+  predict: {
+    q: "Two processes on the **same** machine need to exchange large amounts of data as fast as possible. Fastest option?",
+    opts: ["Shared memory (a memory-mapped file), with a lock to coordinate", "HTTP over localhost", "Writing JSON files", "A message broker in the cloud"], a: 0,
+    why: "Shared memory maps the same RAM into both processes, so no data is copied through the kernel at all."
+  },
+  model: [
+    "**Pipes**: a one-way byte stream through the kernel. Anonymous pipes connect a parent and child (`dir | findstr txt`). **Named pipes** connect unrelated processes on one machine (SQL Server can use them).",
+    "**Sockets**: two-way streams (TCP) or messages (UDP). The same API works on one machine (localhost, Unix domain sockets) or across a network. The most general option.",
+    "**Shared memory**: map the same physical pages into both processes (a memory-mapped file). No copying, so it's the fastest. But you must coordinate access yourself, for example with a named mutex.",
+    "**Message queues**: OS-level queues, or brokers like RabbitMQ, Azure Service Bus or Kafka. They decouple sender and receiver **in time**: the receiver can be down, and messages wait.",
+    "**Signals** (Unix): tiny notifications with no data. `SIGTERM` = \"please stop\" (you can handle it and shut down gracefully). `SIGKILL` = forced stop, can't be caught. `SIGINT` = Ctrl+C. `docker stop` sends SIGTERM, then SIGKILL after 10 seconds.",
+    "**Files**: the simplest and slowest. Need locking to avoid reading half-written data.",
+    "Choosing: same machine and speed → shared memory or pipes. Across machines → sockets / HTTP / gRPC. Decoupled in time, or needs to survive restarts → a queue."
+  ],
+  steps: {
+    title: "How data moves from process A to process B",
+    frames: [
+      { cap: "**Pipe**: A writes into a kernel buffer; B reads from it. Two copies (into the kernel, out of the kernel). Same machine only.",
+        blocks: [T("Pipe", ["Step", "Where the data is"], [["1", "A's memory"], ["2", "kernel pipe buffer"], ["3", "B's memory"]], { hl: [1] })] },
+      { cap: "**Socket on localhost**: the same idea, but through the network stack (TCP). A bit more overhead, and the same code works across machines.",
+        blocks: [T("Socket", ["Step", "Where the data is"], [["1", "A's memory"], ["2", "kernel TCP buffers"], ["3", "B's memory"]], { hl: [1] })] },
+      { cap: "**Shared memory**: A and B both map the same RAM pages. A writes; B reads the same bytes. Zero copies through the kernel. Coordination (who writes when) is your job.",
+        blocks: [T("Shared memory", ["Step", "Where the data is"], [["1", "shared page (seen by A and B)"]], { ok: [0] })] },
+      { cap: "**Message broker**: A sends to RabbitMQ over the network; it's stored; B picks it up later, even if B was offline when A sent it.",
+        blocks: [T("Queue", ["Step", "Where the data is"], [["1", "A's memory"], ["2", "broker (stored on disk)"], ["3", "B's memory, maybe hours later"]], { hl: [1] })] },
+      { cap: "**Signal**: no data at all, just \"event number 15 happened\" (SIGTERM). B's handler runs and starts a graceful shutdown.",
+        blocks: [T("Signal", ["From", "To", "Carries"], [["OS / docker stop", "B", "just a number (15 = SIGTERM)"]])] }
+    ]
+  },
+  tryit: [
+    { do: "Pipes on the command line. In Command Prompt, run the first line. In PowerShell, run the second. What flows through each pipe?",
+      code: `tasklist | findstr /i "chrome"
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 5`,
+      ans: ["In cmd, the pipe carries **text**: `findstr` filters lines of tasklist's output.",
+            "In PowerShell, the pipe carries **.NET objects** between commands in the same process, which is why you can sort by the CPU property directly."] },
+    { do: "Send a message through a **named pipe**. Server and client run in one program here for simplicity; in real life they'd be two processes.",
+      code: `using System.IO.Pipes;
+
+var server = Task.Run(async () =>
+{
+    using var pipe = new NamedPipeServerStream("lab-pipe");
+    await pipe.WaitForConnectionAsync();
+    using var reader = new StreamReader(pipe);
+    Console.WriteLine($"server got: {await reader.ReadLineAsync()}");
+});
+
+using (var client = new NamedPipeClientStream(".", "lab-pipe"))
+{
+    await client.ConnectAsync();
+    using var writer = new StreamWriter(client) { AutoFlush = true };
+    await writer.WriteLineAsync("hello through the kernel");
+}
+await server;`,
+      ans: ["The server prints the line. The name `lab-pipe` is how two unrelated processes find each other on the same machine."] },
+    { do: "Graceful vs forced stop. Run this, then press **Ctrl+C**. Run it again and instead kill it with Task Manager → **End task**.",
+      code: `Console.CancelKeyPress += (s, e) =>
+{
+    e.Cancel = true;
+    Console.WriteLine("Ctrl+C received: saving state, closing connections…");
+    Environment.Exit(0);
+};
+AppDomain.CurrentDomain.ProcessExit += (s, e) => Console.WriteLine("ProcessExit handler ran");
+Console.WriteLine("Running. Press Ctrl+C or kill me.");
+Thread.Sleep(Timeout.Infinite);`,
+      ans: ["Ctrl+C: your handler runs and you get a chance to clean up. That's like SIGINT/SIGTERM.",
+            "End task: the process is killed instantly. No handler runs, like SIGKILL. That's why containers must handle SIGTERM within the grace period."] }
+  ],
+  say: "Processes can't share memory by default, so they use IPC: pipes and named pipes for streams on one machine, sockets for anything that might cross machines, shared memory for maximum speed with explicit synchronization, message queues to decouple sender and receiver in time, and signals for notifications like SIGTERM for graceful shutdown.",
+  qs: [
+    { q: "Difference between SIGTERM and SIGKILL?",
+      opts: ["SIGTERM can be handled for a graceful shutdown; SIGKILL can't be caught and stops the process immediately", "They're the same", "SIGKILL can be ignored", "SIGTERM restarts the process"], a: 0,
+      why: "Orchestrators send SIGTERM first and SIGKILL after a grace period." },
+    { q: "Why does shared memory need extra synchronization, while a pipe doesn't?",
+      opts: ["Both sides read and write the same bytes directly, so nothing stops a reader from seeing a half-written value", "Shared memory is read-only", "Pipes are slower", "It doesn't"], a: 0,
+      why: "A pipe's kernel buffer orders the data for you. Shared memory is just shared RAM." },
+    { q: "An order service must hand work to an email service, even if the email service is down for an hour. Best fit?",
+      opts: ["A message queue", "A named pipe", "Shared memory", "A direct HTTP call"], a: 0,
+      why: "The queue stores messages until the receiver is back." }
+  ]
+},
+/* ───────── 12 ───────── */
+{
+  id: "containers", title: "Containers vs virtual machines",
+  problem: [
+    "\"It works on my machine.\" Containers and VMs both package an app with its environment.",
+    "They isolate at very different levels, which changes how fast they start, how many fit on a server, and how strong the isolation is."
+  ],
+  predict: {
+    q: "A Docker container on Linux runs `uname -r`, which prints the kernel version. What does it show?",
+    opts: ["The host's kernel version, because containers share the host kernel", "The image's own kernel", "Nothing; containers have no kernel", "Always the newest Linux kernel"], a: 0,
+    why: "A container is just a group of processes on the host's kernel, with a restricted view of the system."
+  },
+  model: [
+    "**Virtual machine**: a hypervisor pretends to be hardware. Each VM boots its **own full OS kernel**. Strong isolation, but heavy: gigabytes in size, tens of seconds to boot.",
+    "**Container**: ordinary processes on the **host's kernel**, made to look isolated using two kernel features.",
+    "**Namespaces** control **what a process can see**: its own process IDs (your app is PID 1 inside), its own network interfaces, its own file system mounts, its own hostname and users.",
+    "**cgroups** control **how much it can use**: CPU, memory, disk I/O. Exceed the memory limit and the kernel kills it (out-of-memory kill, exit code 137 = 128 + 9 for SIGKILL).",
+    "**Image layers**: read-only file system layers stacked on top of each other, plus a thin writable layer per container. Shared layers are stored once. The writable layer is lost when the container is removed, so persistent data goes in **volumes**.",
+    "Result: containers start in milliseconds to seconds, are megabytes in size, and many fit on one host. Isolation is weaker: a kernel bug affects every container.",
+    "On Windows and macOS, Docker Desktop runs Linux containers inside a small Linux VM (WSL 2 on Windows).",
+    "**Kubernetes** runs containers across many machines: places them on nodes, restarts failures, scales them, and gives them stable network names.",
+    ".NET in containers respects cgroup CPU and memory limits (the GC sizes itself to fit). Your app runs as PID 1, so it must handle SIGTERM to shut down gracefully."
+  ],
+  steps: {
+    title: "What sits under your app",
+    frames: [
+      { cap: "**VMs**: each app has its own complete OS kernel on top of a hypervisor.",
+        blocks: [T("Virtual machines", ["Layer", "VM 1", "VM 2", "VM 3"], [["App", "app", "app", "app"], ["Libraries", "libs", "libs", "libs"], ["Guest OS kernel", "kernel", "kernel", "kernel"], ["Hypervisor", "shared", "shared", "shared"], ["Hardware", "shared", "shared", "shared"]], { hl: [2] })] },
+      { cap: "**Containers**: no guest kernels. Each container has its own libraries and app, but they all run on one host kernel.",
+        blocks: [T("Containers", ["Layer", "C1", "C2", "C3"], [["App", "app", "app", "app"], ["Libraries", "libs", "libs", "libs"], ["Container runtime", "shared", "shared", "shared"], ["Host OS kernel", "shared", "shared", "shared"], ["Hardware", "shared", "shared", "shared"]], { hl: [3] })] },
+      { cap: "**Namespaces**: inside the container, `ps` shows your app as PID 1 and nothing else. The host sees the same process as PID 23817, among hundreds of others.",
+        blocks: [T("Same process, two views", ["View", "PID", "Sees other processes?"], [["Inside the container", "1", "no"], ["On the host", "23817", "yes, all of them"]])] },
+      { cap: "**cgroups**: the container has a 256 MB memory limit. The app grows to 300 MB. The kernel kills it. `docker ps -a` shows exit code **137**.",
+        blocks: [T("Memory limit", ["Time", "App memory", "Limit", "Result"], [["t1", "200 MB", "256 MB", "running"], ["t2", "300 MB", "256 MB", "OOM killed, exit 137"]], { ok: [0], no: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Optional (Docker Desktop). Compare the kernel version inside a container with WSL's kernel.",
+      code: `docker run --rm alpine uname -r
+wsl uname -r`,
+      ans: ["The same version. On Windows, both run on the WSL 2 Linux kernel. The container brought its own Alpine files, but not a kernel."] },
+    { do: "Optional. See the PID namespace.",
+      code: `docker run --rm alpine ps`,
+      ans: ["`ps` shows itself as **PID 1** and almost nothing else. The container can't see any other process on the machine."] },
+    { do: "Optional. Hit a memory limit on purpose, then read the exit code.",
+      code: `docker run --rm -m 64m alpine sh -c "head -c 200m /dev/zero | tail"
+echo $LASTEXITCODE`,
+      ans: ["The command is killed (`tail` tries to hold 200 MB inside a 64 MB limit), and the exit code is **137**: 128 + 9, meaning killed by SIGKILL. In Kubernetes this shows as `OOMKilled`."] },
+    { do: "No Docker? Answer this instead: you need to run 50 small .NET APIs on one server. VMs or containers, and what do you give up?",
+      ans: ["Containers: one shared kernel means much less memory and disk per service, fast startup and easy scaling. You give up some isolation: all 50 share one kernel, so a kernel exploit or kernel crash affects all of them. VMs isolate better but cost a full OS each."] }
+  ],
+  say: "A VM virtualizes hardware and runs its own kernel. A container is a group of processes on the host kernel, isolated by namespaces for what it can see and limited by cgroups for what it can use, with a layered image file system. Containers are lighter and start faster; VMs isolate more strongly. In containers I handle SIGTERM for graceful shutdown and put persistent data in volumes.",
+  qs: [
+    { q: "What do namespaces provide, and what do cgroups provide?",
+      opts: ["Namespaces limit what a process can see; cgroups limit how much CPU and memory it can use", "Both limit memory", "Namespaces encrypt data; cgroups compress it", "The opposite of the first answer"], a: 0,
+      why: "Visibility vs resources. Together they make an ordinary process look like its own machine." },
+    { q: "A container keeps restarting with exit code 137. First thing to check?",
+      opts: ["Memory usage against the container's memory limit (it was OOM killed)", "The DNS settings", "The image tag", "The CPU model"], a: 0,
+      why: "137 = 128 + 9: killed with SIGKILL, usually by the OOM killer." },
+    { q: "Data written inside a container (not in a volume) is lost when…",
+      opts: ["the container is removed, because it lived in the container's writable layer", "the container is stopped", "the image is pulled", "never"], a: 0,
+      why: "Use volumes or external storage for anything that must persist." }
+  ]
+},
+/* ───────── 13 ───────── */
+{
+  id: "debug", title: "Troubleshooting a slow server",
+  problem: [
+    "\"The server is slow\" is the most common real-world OS question, in interviews and on call.",
+    "The skill is to find **which resource** is the bottleneck (CPU, memory, disk, network, or just waiting on something) **before** guessing at fixes."
+  ],
+  predict: {
+    q: "A web server is slow. CPU is at 15%, memory is fine, the disk is idle. Requests take 5 seconds. Most likely cause?",
+    opts: ["Threads are waiting: on a slow database or API, a lock, or thread pool starvation", "The CPU is too slow", "It needs more RAM", "The disk is failing"], a: 0,
+    why: "If no resource is busy but work is slow, the time is spent waiting. Find what's being waited on."
+  },
+  model: [
+    "**USE method**: for each resource, check **U**tilization (how busy), **S**aturation (how much work is queued waiting for it), and **E**rrors.",
+    "**CPU**: high utilization → find the hot code with a profiler. On Linux, the **load average** counts runnable threads plus threads waiting on disk. A load higher than the number of cores means work is queueing.",
+    "**Memory**: high usage alone is fine (page cache). Warning signs are hard page faults or swapping, OOM kills, and in .NET a high percentage of time spent in GC.",
+    "**Disk**: long queue length or high response time. On Linux, high `iowait`.",
+    "**Network**: bandwidth maxed out, retransmits, connection errors, or slow DNS.",
+    "**Everything low but still slow** → the time is spent **waiting**: locks, a slow dependency, an exhausted connection pool, or sync-over-async thread pool starvation. Take a thread dump (`dotnet-dump`, `dotnet-stack`) and look at what threads are blocked on.",
+    "Tools on Windows: Task Manager, Resource Monitor, Performance Monitor, `dotnet-counters`. On Linux: `top`/`htop`, `vmstat`, `iostat`, `free -h`, `ss`, `dmesg` (shows OOM kills).",
+    "Look at **percentiles** (p95, p99), not averages. An average of 100 ms can hide 1% of requests taking 10 seconds."
+  ],
+  steps: {
+    title: "Narrowing down \"the server is slow\"",
+    frames: [
+      { cap: "Start with CPU. If it's near 100%, the CPU is the bottleneck: profile to find the hot code. Here it's 15%, so move on.",
+        blocks: [T("Checks", ["Resource", "Reading", "Bottleneck?"], [["CPU", "15%", "no"]], { ok: [0] })] },
+      { cap: "Memory: is it paging hard or getting OOM kills? Is GC time high? Here: no hard faults, GC normal.",
+        blocks: [T("Checks", ["Resource", "Reading", "Bottleneck?"], [["CPU", "15%", "no"], ["Memory", "no hard faults, GC normal", "no"]], { ok: [0, 1] })] },
+      { cap: "Disk: queue length and response time. Here: idle.",
+        blocks: [T("Checks", ["Resource", "Reading", "Bottleneck?"], [["CPU", "15%", "no"], ["Memory", "no hard faults, GC normal", "no"], ["Disk", "queue ~0", "no"]], { ok: [0, 1, 2] })] },
+      { cap: "Network: bandwidth, errors, retransmits. Here: normal.",
+        blocks: [T("Checks", ["Resource", "Reading", "Bottleneck?"], [["CPU", "15%", "no"], ["Memory", "no hard faults, GC normal", "no"], ["Disk", "queue ~0", "no"], ["Network", "normal", "no"]], { ok: [0, 1, 2, 3] })] },
+      { cap: "Nothing is busy, so requests are **waiting**. `dotnet-counters` shows the thread pool queue growing; a thread dump shows hundreds of threads blocked in `.Result` on database calls. Root cause: sync-over-async starving the thread pool.",
+        blocks: [T("Checks", ["Resource", "Reading", "Bottleneck?"], [["CPU", "15%", "no"], ["Memory", "normal", "no"], ["Disk", "idle", "no"], ["Network", "normal", "no"], ["Waiting", "thread pool queue length 400, threads blocked in .Result", "YES"]], { no: [4] })] }
+    ]
+  },
+  tryit: [
+    { do: "Install `dotnet-counters`. Run the thread-pool starvation program from the C# workbook (topic 8, the \"Blocking\" half) in one terminal, and watch it from another.",
+      code: `dotnet tool install -g dotnet-counters
+dotnet-counters ps
+dotnet-counters monitor -n InterviewLab --counters System.Runtime`,
+      ans: ["Watch **ThreadPool Queue Length** jump (work waiting for a thread) and **ThreadPool Thread Count** climb slowly as the pool adds threads, while CPU stays low.",
+            "That pattern (low CPU, growing queue, growing thread count) is the signature of blocked threads."] },
+    { do: "Open Resource Monitor → **Disk** tab. Copy a large folder and watch **Disk Queue Length** and the **Response Time** column.",
+      ans: ["Queue length goes above 1 and response times rise while the copy runs. That's disk **saturation**: requests waiting their turn for the disk."] },
+    { do: "Optional (WSL). Read a Linux server's vital signs.",
+      code: `free -h
+vmstat 1 5
+uptime`,
+      ans: ["`free -h`: look at **available**, not free; buff/cache is reusable memory.",
+            "`vmstat`: `r` = runnable threads (compare with your core count), `si/so` = swap in/out (should be 0), `wa` = % time waiting on I/O.",
+            "`uptime`: load averages over 1, 5 and 15 minutes. Higher than your core count means work is queueing."] }
+  ],
+  say: "I check each resource for utilization, saturation and errors: CPU, memory (hard faults, GC time, OOM kills), disk queue and latency, and network. If nothing is busy but requests are slow, the time is spent waiting, so I take a thread dump and check dependencies, locks, connection pools and thread pool starvation. I look at p95/p99 latency, not averages.",
+  qs: [
+    { q: "Linux load average is 32 on an 8-core server. What does that suggest?",
+      opts: ["About 4× more runnable (or disk-waiting) threads than cores, so work is queueing", "The server is idle", "32% CPU usage", "32 GB of memory used"], a: 0,
+      why: "Load is a queue length, not a percentage. Check whether it's CPU or I/O wait." },
+    { q: "Average response time is 120 ms and looks fine, but users complain. What should you check?",
+      opts: ["p95/p99 latency: a few requests may be very slow", "Nothing; the average is fine", "Only CPU", "The number of servers"], a: 0,
+      why: "Averages hide the tail, and the tail is what users notice." },
+    { q: "CPU is 100% on a .NET service, and dotnet-counters shows \"% Time in GC\" at 60%. Where's the problem?",
+      opts: ["Too much allocation or memory pressure, so the GC is eating the CPU", "The disk", "The network", "Thread pool starvation"], a: 0,
+      why: "Reduce allocations or fix a leak. A CPU profile would show GC as the hot spot." }
+  ]
+}
+];
+
+(function () {
+  const KEY = "iv2-" + PAGE_ID;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const codeHtml = s => esc(s.replace(/^\n+|\s+$/g, "")).replace(/(\/\/ .*|-- .*)$/gm, '<span class="c">$1</span>');
+  const codeBox = s => `<div class="codebox"><pre>${codeHtml(s)}</pre><button type="button" class="copy">Copy</button></div>`;
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function order(id, n) { const r = rng(hash(id)); const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function blockHtml(b) {
+    if (b.t === "table") {
+      const cls = i => ["hl", "ok", "no", "dim", "wait"].find(k => (b[k] || []).includes(i)) || "";
+      return `<div class="blk">${b.label ? `<div class="blk-lbl">${esc(b.label)}</div>` : ""}<div class="tscroll"><table class="d"><thead><tr>${b.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${cls(i)}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    }
+    if (b.t === "tree") {
+      return `<div class="blk"><div class="blk-lbl">${esc(b.label || "")}</div><div class="tree">${b.levels.map((lev, li) => `<div class="tlev"><span class="lvl">${esc((b.names || ["root", "middle", "leaf"])[li] || "")}</span>${lev.map((n, ni) => `<span class="node${b.hl.includes(li + "-" + ni) ? " hl" : ""}">${esc(n)}</span>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (b.t === "code") return `<div class="blk" style="flex:1 1 100%"><pre>${codeHtml(b.code)}</pre></div>`;
+    return "";
+  }
+  function quizCard(id, label, q, mono) {
+    const ord = order(id, q.opts.length);
+    let h = `<div class="q" id="q-${id}" data-id="${id}" data-status="open"><div class="q-num">${esc(label)}</div><p class="q-text">${md(q.q)}</p>`;
+    if (q.code) h += `<pre>${codeHtml(q.code)}</pre>`;
+    h += `<div class="opts" role="group" aria-label="Answers">`;
+    ord.forEach((oi, k) => { h += `<button type="button" class="opt${q.mono ? " mono" : ""}" data-o="${oi}"><span class="k">${"ABCD"[k]}</span><span class="v">${q.mono ? esc(q.opts[oi]) : md(q.opts[oi])}</span></button>`; });
+    return h + `</div><div class="why" hidden></div></div>`;
+  }
+
+  if (typeof LAB !== "undefined") {
+    document.getElementById("lab").innerHTML = `<div class="lab"><div class="kick">Before you start</div><h2>${esc(LAB.title)}</h2>${LAB.text.map(p => `<p>${md(p)}</p>`).join("")}${LAB.tips ? `<ul>${LAB.tips.map(t => `<li>${md(t)}</li>`).join("")}</ul>` : ""}${LAB.code ? codeBox(LAB.code) : ""}</div>`;
+  }
+
+  const all = [], steppers = [];
+  let html = "", tocHtml = "";
+  SECTIONS.forEach((s, si) => {
+    const n = String(si + 1).padStart(2, "0");
+    tocHtml += `<li><a href="#${s.id}"><span class="n">${n}</span>${esc(s.title)} <span class="st" data-st="${s.id}"></span></a></li>`;
+    html += `<section class="topic" id="${s.id}"><div class="topic-head"><span class="n">${n}</span><h2 class="t">${esc(s.title)}</h2></div><div class="learn">`;
+    html += `<div class="part problem"><div class="kick">1 · The problem</div>${s.problem.map(p => `<p>${md(p)}</p>`).join("")}</div>`;
+    if (s.predict) {
+      const id = s.id + "-p";
+      all.push({ id, sid: s.id, q: s.predict });
+      html += `<div class="part"><div class="kick">2 · Guess first</div><p class="intro" style="font-size:15px">Pick what you think happens. Wrong guesses are fine. They make the next part stick.</p><div class="qs">${quizCard(id, "Your guess", s.predict)}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">3 · How it works</div><ul class="model">${s.model.map(p => `<li>${md(p)}</li>`).join("")}</ul>${s.code ? `<pre>${codeHtml(s.code)}</pre>` : ""}</div>`;
+    if (s.steps) {
+      steppers.push({ id: s.id, steps: s.steps });
+      html += `<div class="part"><div class="kick">4 · Step through it</div><div class="stepper" data-stepper="${s.id}"><div class="st-title">${esc(s.steps.title)}</div><p class="st-cap"></p><div class="st-blocks"></div><div class="st-nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button><span class="dots"></span><span class="st-count"></span></div></div></div>`;
+    }
+    if (s.tryit && s.tryit.length) {
+      html += `<div class="part"><div class="kick">5 · ${esc(TRY_LABEL)}</div><div class="tasks">${s.tryit.map((t, ti) => `<div class="task"><div class="task-n">Task ${ti + 1}</div><p class="do">${md(t.do)}</p>${t.code ? codeBox(t.code) : ""}${t.look ? `<p style="font-size:15px;color:var(--muted)">${md(t.look)}</p>` : ""}<button type="button" class="reveal" aria-expanded="false">Show what you should see</button><div class="ans" hidden><span class="lbl">What you should see</span>${t.ans.map(p => `<p>${md(p)}</p>`).join("")}${t.ansCode ? `<pre>${codeHtml(t.ansCode)}</pre>` : ""}</div></div>`).join("")}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">6 · In the interview, say</div><div class="say">${md(s.say)}</div></div></div>`;
+    html += `<div class="part"><div class="kick">7 · Check your understanding</div><div class="qs">`;
+    s.qs.forEach((q, qi) => { const id = s.id + "-" + qi; all.push({ id, sid: s.id, q }); html += quizCard(id, `Q ${si + 1}.${qi + 1}`, q); });
+    html += `</div></div></section>`;
+  });
+  const host = document.getElementById("topics");
+  host.innerHTML = html;
+  document.getElementById("toc").innerHTML = tocHtml;
+
+  steppers.forEach(({ id, steps }) => {
+    const el = document.querySelector(`[data-stepper="${id}"]`);
+    let i = 0;
+    const cap = el.querySelector(".st-cap"), blocks = el.querySelector(".st-blocks"), prev = el.querySelector(".prev"), next = el.querySelector(".next"), dots = el.querySelector(".dots"), count = el.querySelector(".st-count");
+    dots.innerHTML = steps.frames.map(() => "<i></i>").join("");
+    function show() {
+      const f = steps.frames[i];
+      cap.innerHTML = md(f.cap);
+      blocks.innerHTML = (f.blocks || []).map(blockHtml).join("");
+      prev.disabled = i === 0;
+      next.textContent = i === steps.frames.length - 1 ? "Start again" : "Next";
+      count.textContent = `Step ${i + 1} of ${steps.frames.length}`;
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    }
+    prev.addEventListener("click", () => { if (i > 0) { i--; show(); } });
+    next.addEventListener("click", () => { i = i === steps.frames.length - 1 ? 0 : i + 1; show(); });
+    show();
+  });
+
+  const byId = Object.fromEntries(all.map(x => [x.id, x]));
+  function paint(id) {
+    const el = document.getElementById("q-" + id), item = byId[id], chosen = state[id], why = el.querySelector(".why");
+    el.querySelectorAll(".opt").forEach(b => {
+      b.classList.remove("is-right", "is-wrong", "dim");
+      b.disabled = chosen !== undefined;
+      if (chosen === undefined) return;
+      const o = +b.dataset.o;
+      if (o === item.q.a) b.classList.add("is-right"); else if (o === chosen) b.classList.add("is-wrong"); else b.classList.add("dim");
+    });
+    if (chosen === undefined) { el.dataset.status = "open"; why.hidden = true; return; }
+    const ok = chosen === item.q.a;
+    el.dataset.status = ok ? "right" : "wrong";
+    why.innerHTML = `<span class="verdict ${ok ? "good" : "bad"}">${ok ? "Correct." : "Not quite."}</span> ${md(item.q.why)}`;
+    why.hidden = false;
+  }
+  let missedOnly = false;
+  function refresh() {
+    let answered = 0, right = 0; const per = {};
+    all.forEach(x => {
+      per[x.sid] = per[x.sid] || { t: 0, a: 0 }; per[x.sid].t++;
+      if (state[x.id] !== undefined) { answered++; per[x.sid].a++; if (state[x.id] === x.q.a) right++; }
+    });
+    document.getElementById("score").innerHTML = `<b>${answered}</b> of ${all.length} answered · <span class="ok">${right} correct</span>` + (answered ? ` · ${Math.round(right / answered * 100)}%` : "");
+    document.getElementById("fill").style.width = (answered / all.length * 100) + "%";
+    document.querySelectorAll("[data-st]").forEach(e => { const p = per[e.dataset.st]; e.textContent = p.a ? `${p.a}/${p.t}` : ""; });
+    let anyShown = false;
+    document.querySelectorAll("section.topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".q").forEach(q => { const hide = missedOnly && q.dataset.status !== "wrong"; q.hidden = hide; if (!hide) shown++; });
+      sec.querySelector(".learn").querySelectorAll(".part").forEach(p => { if (!p.querySelector(".q")) p.hidden = missedOnly; });
+      sec.querySelectorAll(".part").forEach(p => { if (p.querySelector(".q")) p.hidden = missedOnly && !p.querySelector('.q[data-status="wrong"]'); });
+      sec.hidden = missedOnly && shown === 0;
+      if (!sec.hidden) anyShown = true;
+    });
+    document.getElementById("empty").hidden = !(missedOnly && !anyShown);
+    document.querySelector(".toc").hidden = missedOnly;
+    document.getElementById("lab").hidden = missedOnly;
+  }
+  all.forEach(x => paint(x.id)); refresh();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !b.disabled) { const id = b.closest(".q").dataset.id; state[id] = +b.dataset.o; save(); paint(id); refresh(); return; }
+    const r = e.target.closest(".reveal");
+    if (r) { const a = r.nextElementSibling; a.hidden = !a.hidden; r.setAttribute("aria-expanded", String(!a.hidden)); r.textContent = a.hidden ? "Show what you should see" : "Hide answer"; return; }
+    const c = e.target.closest(".copy");
+    if (c) {
+      const pre = c.previousElementSibling, txt = pre.innerText;
+      const done = () => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy", 1500); };
+      const fallback = () => { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); s.removeAllRanges(); s.addRange(rg); c.textContent = "Selected"; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
+    }
+  });
+  const mBtn = document.getElementById("missed");
+  mBtn.addEventListener("click", () => { missedOnly = !missedOnly; mBtn.setAttribute("aria-pressed", String(missedOnly)); refresh(); });
+  const rBtn = document.getElementById("reset"); let armed = false, timer;
+  rBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; rBtn.classList.add("arm"); rBtn.textContent = "Tap again to clear everything"; timer = setTimeout(() => { armed = false; rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; }, 4000); return; }
+    clearTimeout(timer); armed = false; state = {}; save(); rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; all.forEach(x => paint(x.id)); refresh();
+  });
+})();
+</script>
+
+</body></html>

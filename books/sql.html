@@ -1,0 +1,1437 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SQL Interview Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column. Each topic follows a fixed learning path:
+   problem → guess → how it works → step-through → run it → say it → check */
+:root {
+  --bg: #F4F5F9;
+  --surface: #FFFFFF;
+  --sunk: #EBEDF3;
+  --ink: #181B26;
+  --muted: #5A6075;
+  --line: #D9DCE6;
+  --accent: #0B6E7A;
+  --accent-soft: #E0F1F2;
+  --good: #187A4E;
+  --good-soft: #E1F3EA;
+  --bad: #B93A33;
+  --bad-soft: #FBE7E5;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+    --accent: #5FCAD6; --accent-soft: #14292C;
+    --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --sunk: #0C0E13; --ink: #E6E8F0; --muted: #9AA0B4; --line: #2C303D;
+  --accent: #5FCAD6; --accent-soft: #14292C;
+  --good: #5CCB93; --good-soft: #15291F; --bad: #F08A80; --bad-soft: #2F1816;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+p { margin: 0 0 12px; max-width: 66ch; }
+
+.hero { padding-block: 28px 8px; }
+.eyebrow, .kick { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; margin: 6px 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+.intro { color: var(--muted); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.path li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.path li b { font-family: var(--f-mono); color: var(--accent); margin-right: 4px; font-size: 11px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-block: 10px; }
+.score { font-variant-numeric: tabular-nums; font-size: 15px; flex: 1 1 auto; min-width: 0; }
+.score b { font-family: var(--f-display); font-size: 18px; }
+.score .ok { color: var(--good); font-weight: 700; }
+.track { flex-basis: 100%; height: 5px; background: var(--sunk); border-radius: 3px; overflow: hidden; order: 3; }
+.track i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+button { font: inherit; }
+.tbtn { font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toc { padding-block: 18px 6px; }
+.toc h2 { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { display: inline-flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.toc a .n { font-family: var(--f-mono); color: var(--accent); font-size: 12px; }
+.toc a .st { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+
+/* lab */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; }
+.lab h2 { font-family: var(--f-display); font-size: 22px; margin: 4px 0 8px; }
+.lab ul { margin: 0 0 10px; padding-left: 1.15em; max-width: 66ch; }
+
+/* topics */
+section.topic { padding-block: 34px 8px; border-top: 1px solid var(--line); margin-top: 28px; scroll-margin-top: 80px; }
+.topic-head { display: flex; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+.topic-head .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+h2.t { font-family: var(--f-display); font-weight: 800; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.part { margin-top: 26px; }
+.part > .kick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.part > .kick::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.problem p { font-size: 18px; }
+.model { padding-left: 1.15em; margin: 0; max-width: 66ch; }
+.model li { margin: 0 0 10px; }
+.model li::marker { color: var(--accent); }
+
+pre { font-family: var(--f-mono); font-size: 13px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; white-space: pre; }
+pre .c { color: var(--muted); }
+.codebox { position: relative; }
+.copy { position: absolute; top: 6px; right: 6px; font-size: 12px; font-family: var(--f-mono); background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.st-title { font-family: var(--f-mono); font-size: 13px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.st-cap { min-height: 3.2em; margin: 0 0 12px; max-width: 66ch; }
+.st-blocks { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.blk { min-width: 0; max-width: 100%; }
+.blk-lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+table.d { border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.d th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; white-space: nowrap; }
+table.d td { padding: 4px 10px 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.d td:first-child { padding-left: 6px; }
+tr.hl td { background: var(--accent-soft); }
+tr.ok td { background: var(--good-soft); color: var(--good); font-weight: 600; }
+tr.no td { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.wait td { background: var(--sunk); font-style: italic; }
+tr.dim td { opacity: .35; }
+.tree { display: grid; gap: 10px; }
+.tlev { display: flex; flex-wrap: wrap; gap: 6px; }
+.tlev .lvl { font-family: var(--f-mono); font-size: 10px; color: var(--muted); width: 46px; flex: none; padding-top: 5px; text-transform: uppercase; }
+.node { font-family: var(--f-mono); font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.node.hl { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+.st-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.st-nav button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+.st-nav button.next { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.st-nav button:disabled { opacity: .4; cursor: default; }
+.st-count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+
+/* try it */
+.tasks { display: grid; gap: 12px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.task-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.task .do { margin: 4px 0 6px; }
+.reveal { font-size: 14px; border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 6px; }
+.ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ans .lbl { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 66ch; }
+
+/* quiz */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+.q[data-status="right"] { border-color: var(--good); }
+.q[data-status="wrong"] { border-color: var(--bad); }
+.q-num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.q-text { margin: 4px 0 10px; font-weight: 700; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 600; flex: none; padding-top: 1px; }
+.opt .v { min-width: 0; overflow-wrap: anywhere; }
+.opt.mono .v { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; }
+.opt:disabled { cursor: default; }
+.opt.is-right { background: var(--good-soft); border-color: var(--good); }
+.opt.is-right .k { color: var(--good); }
+.opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.is-wrong .k { color: var(--bad); }
+.opt.dim { opacity: .6; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); max-width: 66ch; }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+
+footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
+.reset { font-size: 14px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.reset.arm { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); padding-block: 30px; }
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">Interview prep · SQL Server and databases</div>
+  <h1>SQL Interview Workbook</h1>
+  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem it solves, shows what the database does inside, lets you step through it, and gives you tasks to run yourself. The goal is to understand, so you can answer questions you've never seen.</p>
+  <ol class="path">
+    <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Run it in SSMS</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
+  </ol>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="score" id="score">0 answered</div>
+    <button class="tbtn" id="missed" aria-pressed="false" type="button">Show only my mistakes</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="lab"></div>
+  <nav class="toc" aria-label="Topics">
+    <h2>Topics, in learning order</h2>
+    <ol id="toc"></ol>
+  </nav>
+  <div id="topics"></div>
+  <p class="empty" id="empty" hidden>No mistakes yet. Turn the filter off to keep going.</p>
+  <footer>
+    <p>Your quiz answers stay saved in this browser only.</p>
+    <button class="reset" id="reset" type="button">Reset all answers</button>
+  </footer>
+</main>
+
+<script>
+function T(label, cols, rows, m) { return Object.assign({ t: "table", label, cols, rows }, m || {}); }
+function TREE(label, levels, hl, names) { return { t: "tree", label, levels, hl: hl || [], names }; }
+const PAGE_ID = "db-v2";
+const TRY_LABEL = "Run it in SSMS";
+const LAB = {
+  title: "Set up your practice database",
+  text: [
+    "The tasks below run on a small practice database. Run this script once in SSMS (SQL Server Management Studio). It creates `InterviewLab` with 10,000 customers, 500,000 orders, a few employees and two bank accounts.",
+    "Do the topics in order. Some tasks build on earlier ones (for example, topic 1 adds an index that later tasks use)."
+  ],
+  tips: [
+    "Press **Ctrl+M** before running a query to see the **actual execution plan**.",
+    "Run `SET STATISTICS IO ON;` once per window. The **Messages** tab then shows **logical reads** = how many 8 KB pages the query touched. Fewer is better.",
+    "Some tasks need two query windows at once, to act as two users."
+  ],
+  code: `
+CREATE DATABASE InterviewLab;
+GO
+USE InterviewLab;
+GO
+CREATE TABLE Customers (
+  Id    INT IDENTITY PRIMARY KEY,
+  Name  NVARCHAR(100) NOT NULL,
+  Email NVARCHAR(200) NOT NULL,
+  City  NVARCHAR(50)  NOT NULL
+);
+CREATE TABLE Orders (
+  Id         INT IDENTITY PRIMARY KEY,
+  CustomerId INT NOT NULL REFERENCES Customers(Id),
+  Status     VARCHAR(20) NOT NULL,
+  Amount     DECIMAL(18,2) NOT NULL,
+  CreatedAt  DATETIME2 NOT NULL
+);
+CREATE TABLE Employees (
+  Id        INT PRIMARY KEY,
+  Name      NVARCHAR(100) NOT NULL,
+  Dept      VARCHAR(20) NOT NULL,
+  Salary    INT NOT NULL,
+  ManagerId INT NULL REFERENCES Employees(Id)
+);
+CREATE TABLE Accounts (
+  Id      INT PRIMARY KEY,
+  Owner   NVARCHAR(50) NOT NULL,
+  Balance DECIMAL(18,2) NOT NULL CHECK (Balance >= 0)
+);
+GO
+-- 10,000 customers
+WITH n AS (SELECT TOP (10000) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i
+           FROM sys.all_objects a CROSS JOIN sys.all_objects b)
+INSERT Customers (Name, Email, City)
+SELECT CONCAT('Customer ', i), CONCAT('user', i, '@mail.com'),
+       CHOOSE(i % 4 + 1, 'Dhaka', 'Tokyo', 'Berlin', 'Toronto')
+FROM n;
+
+-- 500,000 orders (customers 9001-10000 never order)
+WITH n AS (SELECT TOP (500000) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i
+           FROM sys.all_objects a CROSS JOIN sys.all_objects b)
+INSERT Orders (CustomerId, Status, Amount, CreatedAt)
+SELECT i % 9000 + 1,
+       CHOOSE(i % 3 + 1, 'Paid', 'Pending', 'Cancelled'),
+       (i * 37) % 2000 + 5,
+       DATEADD(MINUTE, -i * 3, '2026-11-01')
+FROM n;
+
+INSERT Employees VALUES
+ (1, 'Rahim',  'Eng',   9000, NULL),
+ (2, 'Karim',  'Eng',   8000, 1),
+ (3, 'Nadia',  'Eng',   8000, 1),
+ (4, 'Tanvir', 'Eng',   7000, 2),
+ (5, 'Sara',   'Sales', 6000, 1),
+ (6, 'Imran',  'Sales', 6500, 5),
+ (7, 'Mitu',   'Sales', 6000, 5);
+
+INSERT Accounts VALUES (1, 'Alice', 500), (2, 'Bob', 100);`
+};
+
+const SECTIONS = [
+/* ───────────────────────── 1. KEYS ───────────────────────── */
+{
+  id: "keys", title: "Keys and constraints",
+  problem: [
+    "A table is just rows. Nothing stops two rows from describing the same customer, or an order from pointing to a customer who doesn't exist.",
+    "You could check this in C# before saving. But every app, script and person touching the database would need the same check. And two requests running at the same moment can **both** pass the check before either one saves.",
+    "Constraints move the rule into the database, where it's checked on every write, inside that write."
+  ],
+  predict: {
+    q: "Two web servers run this at the same moment, for the same new email. There is no UNIQUE constraint on Email. What happens?",
+    code: `
+if (!await db.Users.AnyAsync(u => u.Email == email))
+{
+    db.Users.Add(new User { Email = email });
+    await db.SaveChangesAsync();
+}`,
+    opts: ["Both checks see \"not there\", both insert, and you get a duplicate", "The second request waits automatically", "EF Core detects it and throws", "The database merges the two rows"], a: 0,
+    why: "Check-then-insert is two separate steps. Both requests can finish step 1 before either does step 2. Only a UNIQUE constraint makes the database reject the second insert."
+  },
+  model: [
+    "**Primary key** = the row's identity. The database builds a unique index on it, so \"does Id 42 exist?\" is a quick lookup, not a scan of the table.",
+    "**Foreign key** = \"this value must exist over there\". On every insert into Orders, the database looks up `CustomerId` in the Customers primary key. On every delete from Customers, it checks Orders for child rows.",
+    "That second check is the hidden cost: if `Orders.CustomerId` has no index, deleting one customer scans the whole Orders table. **SQL Server does not create that index for you.**",
+    "**Unique** works like the primary key check without being the row's identity. **Check** is a rule on one row, like `Balance >= 0`.",
+    "These checks run inside the same write. Two concurrent inserts can't both sneak past, because the second one sees the first one's row (or waits for it).",
+    "**Why a surrogate key** (auto `Id`) instead of email: the primary key is copied into every child row and every other index on the table. If it's an email and the email changes, all those copies must change. An `int` never changes and is only 4 bytes."
+  ],
+  steps: {
+    title: "INSERT INTO Orders (CustomerId, Amount) VALUES (999, 50)",
+    frames: [
+      { cap: "You insert an order for customer 999. Before writing anything, the database has to check the foreign key.",
+        blocks: [T("Orders (new row)", ["Id", "CustomerId", "Amount"], [["501", "999", "50"]], { hl: [0] }), T("Customers PK index", ["Id"], [["1"], ["2"], ["3"], ["…"], ["10000"]])] },
+      { cap: "It looks up 999 in the Customers primary key index. That's a fast seek, not a scan. 999 is not there.",
+        blocks: [T("Orders (new row)", ["Id", "CustomerId", "Amount"], [["501", "999", "50"]], { hl: [0] }), T("Customers PK index", ["Id"], [["1"], ["2"], ["3"], ["…"], ["10000"]], { dim: [0, 1, 2, 3, 4] })] },
+      { cap: "No match, so the whole statement fails with error 547. Nothing is written. Your C# code didn't have to check anything.",
+        blocks: [T("Orders (new row)", ["Id", "CustomerId", "Amount"], [["501", "999", "50"]], { no: [0] })] },
+      { cap: "Now insert with `CustomerId = 2`. The lookup finds it, so the row is written.",
+        blocks: [T("Orders (new row)", ["Id", "CustomerId", "Amount"], [["501", "2", "50"]], { ok: [0] }), T("Customers PK index", ["Id"], [["1"], ["2"], ["3"], ["…"], ["10000"]], { ok: [1], dim: [0, 2, 3, 4] })] },
+      { cap: "The other direction: `DELETE FROM Customers WHERE Id = 2`. The database must check that no order still points to 2. Without an index on `Orders.CustomerId`, that means reading all 500,000 orders.",
+        blocks: [T("Orders (no index on CustomerId)", ["Id", "CustomerId"], [["1", "2"], ["2", "3"], ["3", "4"], ["…", "…"], ["500000", "5"]], { hl: [0, 1, 2, 3, 4] })] }
+    ]
+  },
+  tryit: [
+    { do: "Try to insert an order for a customer that doesn't exist. Read the error message.",
+      code: `INSERT Orders (CustomerId, Status, Amount, CreatedAt)
+VALUES (999999, 'Paid', 10, SYSDATETIME());`,
+      ans: ["Error 547: the INSERT conflicted with the FOREIGN KEY constraint. Nothing was inserted."] },
+    { do: "Try to give an account a negative balance.",
+      code: `INSERT Accounts VALUES (3, 'Carol', -5);`,
+      ans: ["Error 547 again, this time from the CHECK constraint `Balance >= 0`. The rule lives in the database, so no app can break it."] },
+    { do: "See the hidden cost of an un-indexed foreign key. Run this, then look at the **Messages** tab: how many logical reads on `Orders`?",
+      code: `SET STATISTICS IO ON;
+INSERT Customers (Name, Email, City) VALUES ('Temp', 'temp@mail.com', 'Dhaka');
+DELETE FROM Customers WHERE Id = SCOPE_IDENTITY();`,
+      look: "Then add the index and run the same three lines again. Compare the reads on Orders.",
+      ans: ["Before the index: a few thousand logical reads on Orders. To delete one customer with no orders, SQL Server scanned the whole Orders table to prove nobody points to it.",
+            "After `CREATE INDEX IX_Orders_CustomerId ON Orders(CustomerId);` it's only a handful of reads, because it can seek straight to that CustomerId.",
+            "Lesson: always index foreign key columns. Joins on them get faster too. (Keep this index; later tasks use it.)"],
+      ansCode: `CREATE INDEX IX_Orders_CustomerId ON Orders(CustomerId);` }
+  ],
+  say: "Constraints are the only check that's safe under concurrency, because the database enforces them inside the write itself. I use small surrogate keys, and I always index foreign key columns, since SQL Server doesn't do it and deletes or joins on them would scan.",
+  qs: [
+    { q: "Why is a UNIQUE constraint safer than checking for duplicates in C# first?",
+      opts: ["The database checks it inside the write, so two concurrent requests can't both pass", "It's quicker to write", "C# can't compare strings reliably", "There's no real difference"], a: 0,
+      why: "A C# check and the insert are two separate steps with a gap between them. The constraint has no gap." },
+    { q: "Deleting one customer takes 3 seconds. Orders has 5 million rows and a foreign key to Customers. Most likely cause?",
+      opts: ["No index on `Orders.CustomerId`, so the foreign key check scans Orders", "The Customers primary key is missing", "There are too many customers", "Deletes are always slow"], a: 0,
+      why: "To allow the delete, the database must prove no order points to that customer. Without an index, that proof means reading every order." },
+    { q: "Why is a 4-byte int a better clustered primary key than a 200-character email?",
+      opts: ["The key is copied into every other index and every child row, so a small key that never changes keeps all of them small and stable", "Ints are unique and strings aren't", "SQL Server doesn't allow text primary keys", "Emails can't be indexed"], a: 0,
+      why: "In SQL Server, every non-clustered index stores the clustered key as the row's address. A wide or changing key makes every index bigger and every update more work." }
+  ]
+},
+/* ───────────────────────── 2. NORMALIZATION ───────────────────────── */
+{
+  id: "normal", title: "Normalization",
+  problem: [
+    "If the same fact is stored in two places, sooner or later the two copies disagree. Then nobody knows which one is right.",
+    "Normalization is one idea: **store each fact in exactly one place, and point to it** from everywhere else. The normal forms (1NF, 2NF, 3NF) are just checklists for spotting facts stored in the wrong place."
+  ],
+  predict: {
+    q: "`OrderLines` stores a `UnitPrice` for each product sold. Later, the product's price goes up in `Products`. Should the old order lines change too?",
+    opts: ["No. The price at the time of sale is its own fact, so storing it on the order line is correct", "Yes. It's duplicated data and must stay in sync", "Remove the column and always join to Products", "Only if the table is in 3NF"], a: 0,
+    why: "\"Current price\" and \"price the customer paid\" are two different facts. An invoice must not change when the catalog changes. This isn't duplication; it's a snapshot."
+  },
+  model: [
+    "For every column, ask: **what is this a fact about?** `CustomerName` is a fact about the customer, not about the order. So it belongs in Customers, and Orders keeps only `CustomerId`.",
+    "**1NF**: one value per cell. A cell like `'sql,csharp'` can't be indexed, joined or constrained, and `LIKE '%sql%'` also matches `'nosql'`. Put each value in its own row.",
+    "**2NF**: matters when the key has two columns. In `OrderLines(OrderId, ProductId)`, `ProductName` depends only on `ProductId`, half of the key. So it repeats on every order line for that product.",
+    "**3NF**: a column depends on another non-key column. `City` next to `ZipCode`: the city is a fact about the zip code, not the customer.",
+    "All three are the same question: is this column a fact about **this row's key**, the **whole key**, and **nothing but the key**?",
+    "The cost is more tables and more joins. Joins on indexed keys are cheap, so for normal app data this is the right default.",
+    "**Denormalize** only when you've measured slow reads, and you have a plan to keep the copy correct (an event, a trigger, or a scheduled rebuild). A reporting table is a good example."
+  ],
+  steps: {
+    title: "One rename, two designs",
+    frames: [
+      { cap: "Design A: the customer's name is copied into every order. Rahim's name is stored 3 times.",
+        blocks: [T("Orders", ["Id", "CustomerId", "CustomerName", "Amount"], [["101", "7", "Rahim", "50"], ["102", "7", "Rahim", "20"], ["103", "7", "Rahim", "90"]])] },
+      { cap: "Rahim changes his name. A developer updates order 101 only (`WHERE Id = 101`). Now the same customer has two names. This is an **update anomaly**.",
+        blocks: [T("Orders", ["Id", "CustomerId", "CustomerName", "Amount"], [["101", "7", "Rahim Khan", "50"], ["102", "7", "Rahim", "20"], ["103", "7", "Rahim", "90"]], { ok: [0], no: [1, 2] })] },
+      { cap: "Design B (normalized): the name lives in one row in Customers. Orders only points to it.",
+        blocks: [T("Customers", ["Id", "Name"], [["7", "Rahim"]], { hl: [0] }), T("Orders", ["Id", "CustomerId", "Amount"], [["101", "7", "50"], ["102", "7", "20"], ["103", "7", "90"]])] },
+      { cap: "`UPDATE Customers SET Name = 'Rahim Khan' WHERE Id = 7`. One write. Every order shows the new name through the join. There is nothing to miss.",
+        blocks: [T("Customers", ["Id", "Name"], [["7", "Rahim Khan"]], { ok: [0] }), T("Orders", ["Id", "CustomerId", "Amount"], [["101", "7", "50"], ["102", "7", "20"], ["103", "7", "90"]], { ok: [0, 1, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "In the lab, `Customers.City` is stored as text in 10,000 rows. Count customers per city, then design how you'd normalize it: write the `CREATE TABLE` for a `Cities` table and say what changes in `Customers`.",
+      code: `SELECT City, COUNT(*) AS Customers FROM Customers GROUP BY City;`,
+      ans: ["Four cities, about 2,500 customers each. \"Dhaka\" is stored 2,500 times.",
+            "Normalized: a `Cities` table, and `Customers` keeps a `CityId` that points to it. Renaming a city is then one UPDATE.",
+            "Whether a city really needs its own table is a judgment call. It does if you rename cities or store facts about them (country, time zone). If it's only a label you never change, text is fine."],
+      ansCode: `CREATE TABLE Cities (
+  Id   INT IDENTITY PRIMARY KEY,
+  Name NVARCHAR(50) NOT NULL UNIQUE
+);
+-- Customers: replace City NVARCHAR(50)
+--            with   CityId INT NOT NULL REFERENCES Cities(Id)` },
+    { do: "Look at `Employees.Dept` (text like 'Eng', 'Sales'). Is it a normalization problem? Think about what other facts you might need about a department.",
+      ans: ["If departments have their own facts (full name, budget, head of department), those facts need a `Departments` table, and Employees should hold `DeptId`.",
+            "If Dept is only a short label, keeping it as text is fine. Normalization follows the facts you actually need to store."] }
+  ],
+  say: "For each column I ask what it's a fact about. If it describes something other than this row's key, it moves to that thing's table. I keep historical values like the sale price on purpose, because they're different facts. I denormalize only for measured read problems, with a plan to keep the copy in sync.",
+  qs: [
+    { q: "`OrderLines(OrderId, ProductId, Quantity, ProductName)` with the key `(OrderId, ProductId)`. Which form does `ProductName` break?",
+      opts: ["2NF", "1NF", "3NF", "None"], a: 0,
+      why: "`ProductName` depends on only part of the key (`ProductId`). That's exactly what 2NF forbids." },
+    { q: "Why not store tags as `'sql,csharp'` and search with LIKE?",
+      opts: ["You can't index, join or validate the values, and `LIKE '%sql%'` also matches 'nosql'", "LIKE isn't allowed on text", "Commas are illegal in SQL strings", "It's actually a good design"], a: 0,
+      why: "One value per cell (1NF) is what lets the database index and constrain the data." },
+    { q: "A dashboard joins 8 tables and is slow. What's a reasonable fix?",
+      opts: ["A denormalized reporting table, refreshed on a schedule", "Denormalize the main tables the app writes to", "Remove the foreign keys", "Add NOLOCK to every table"], a: 0,
+      why: "Keep the app's tables normalized for correct writes. Build a separate read-optimized copy for the report." }
+  ]
+},
+/* ───────────────────────── 3. JOINS ───────────────────────── */
+{
+  id: "joins", title: "Joins",
+  problem: [
+    "Normalized data is split across tables. To show \"each customer with their orders\", you have to put the pieces back together. That's a join.",
+    "Most join bugs come from one of two things: rows getting **multiplied**, or rows **disappearing** without you noticing."
+  ],
+  predict: {
+    q: "Customer 1 has 3 orders and 2 payments of 100 each (200 total). What does this return?",
+    code: `
+SELECT SUM(p.Amount)
+FROM Customers c
+JOIN Orders   o ON o.CustomerId = c.Id
+JOIN Payments p ON p.CustomerId = c.Id
+WHERE c.Id = 1;`,
+    opts: ["600", "200", "500", "An error"], a: 0,
+    why: "Each of the 2 payments is paired with each of the 3 orders: 3 orders × 2 payments = 6 rows. 6 rows × 100 = 600. Fix: sum payments per customer first, then join."
+  },
+  model: [
+    "Think of a join as: **for each row on the left, find the rows on the right where the ON condition is true.**",
+    "**INNER JOIN** keeps only left rows that found a match. **LEFT JOIN** also keeps left rows that found nothing, and fills the right side with NULL.",
+    "One left row can match many right rows. One customer with 3 orders becomes 3 output rows. Join two child tables at once (orders and payments) and they multiply each other.",
+    "**ON** decides which rows match. **WHERE** runs after the join and removes rows. In a LEFT JOIN, unmatched rows have NULL on the right side, and `NULL > 30` is not true, so a WHERE on a right-side column throws them away.",
+    "How the database physically joins (you'll see these names in plans): **Nested Loops** (for each left row, seek the right side; great when the left side is small and the right is indexed), **Hash Match** (build a lookup table from one side; good for big unsorted inputs), **Merge Join** (both sides already sorted on the key; walk them together)."
+  ],
+  steps: {
+    title: "Customers LEFT JOIN Orders, one row at a time",
+    frames: [
+      { cap: "Two tables. Nadia has no orders.",
+        blocks: [T("Customers", ["Id", "Name"], [["1", "Rahim"], ["2", "Nadia"], ["3", "Sara"]]), T("Orders", ["Id", "CustomerId", "Amount"], [["10", "1", "50"], ["11", "1", "70"], ["12", "3", "20"]])] },
+      { cap: "Take Rahim. Look for orders with CustomerId = 1. Two match, so Rahim produces **two** result rows.",
+        blocks: [T("Customers", ["Id", "Name"], [["1", "Rahim"], ["2", "Nadia"], ["3", "Sara"]], { hl: [0] }), T("Orders", ["Id", "CustomerId", "Amount"], [["10", "1", "50"], ["11", "1", "70"], ["12", "3", "20"]], { ok: [0, 1], dim: [2] }), T("Result", ["Name", "OrderId", "Amount"], [["Rahim", "10", "50"], ["Rahim", "11", "70"]])] },
+      { cap: "Take Nadia. No order matches. Because it's a **LEFT** join, she's kept with NULLs. An INNER JOIN would drop her here.",
+        blocks: [T("Customers", ["Id", "Name"], [["1", "Rahim"], ["2", "Nadia"], ["3", "Sara"]], { hl: [1] }), T("Orders", ["Id", "CustomerId", "Amount"], [["10", "1", "50"], ["11", "1", "70"], ["12", "3", "20"]], { dim: [0, 1, 2] }), T("Result", ["Name", "OrderId", "Amount"], [["Rahim", "10", "50"], ["Rahim", "11", "70"], ["Nadia", "NULL", "NULL"]], { hl: [2] })] },
+      { cap: "Take Sara. One match. The join is done: 4 rows.",
+        blocks: [T("Customers", ["Id", "Name"], [["1", "Rahim"], ["2", "Nadia"], ["3", "Sara"]], { hl: [2] }), T("Result", ["Name", "OrderId", "Amount"], [["Rahim", "10", "50"], ["Rahim", "11", "70"], ["Nadia", "NULL", "NULL"], ["Sara", "12", "20"]], { hl: [3] })] },
+      { cap: "Now add `WHERE o.Amount > 30`. WHERE runs **after** the join. Nadia's Amount is NULL, and `NULL > 30` isn't true, so she's removed. The LEFT JOIN now acts like an INNER JOIN.",
+        blocks: [T("Result after WHERE", ["Name", "OrderId", "Amount"], [["Rahim", "10", "50"], ["Rahim", "11", "70"], ["Nadia", "NULL", "NULL"], ["Sara", "12", "20"]], { ok: [0, 1], no: [2, 3] })] },
+      { cap: "Put it in ON instead: `ON o.CustomerId = c.Id AND o.Amount > 30`. Now the condition only decides which orders match. Customers with no matching order are still kept.",
+        blocks: [T("Result", ["Name", "OrderId", "Amount"], [["Rahim", "10", "50"], ["Rahim", "11", "70"], ["Nadia", "NULL", "NULL"], ["Sara", "NULL", "NULL"]], { ok: [0, 1], hl: [2, 3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Count customers who never ordered. Write it with `LEFT JOIN ... WHERE o.Id IS NULL`, then again with `NOT EXISTS`. Do both give the same number?",
+      ans: ["Both return 1,000 (customers 9001 to 10000 never order).",
+            "NOT EXISTS says the intent directly (\"no order exists for this customer\") and can stop at the first order it finds."],
+      ansCode: `SELECT COUNT(*) FROM Customers c
+LEFT JOIN Orders o ON o.CustomerId = c.Id
+WHERE o.Id IS NULL;
+
+SELECT COUNT(*) FROM Customers c
+WHERE NOT EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerId = c.Id);` },
+    { do: "Run these three counts. Before running, guess which is biggest and which is smallest. Then explain each number.",
+      code: `-- 1
+SELECT COUNT(*) FROM Customers c LEFT JOIN Orders o ON o.CustomerId = c.Id;
+-- 2
+SELECT COUNT(*) FROM Customers c LEFT JOIN Orders o ON o.CustomerId = c.Id
+WHERE o.Status = 'Paid';
+-- 3
+SELECT COUNT(*) FROM Customers c LEFT JOIN Orders o ON o.CustomerId = c.Id
+ AND o.Status = 'Paid';`,
+      ans: ["**1 = 501,000**: 500,000 order rows + 1,000 customers with no orders (one NULL row each).",
+            "**2 = 166,666**: only paid order rows survive. The WHERE removed every NULL row, so customers without a paid order vanished.",
+            "**3 = 173,666**: the 166,666 paid rows + one NULL row for each customer with no paid order (7,000 of them). The filter only changed what counts as a match.",
+            "In this data each customer happens to get orders of only one status, which is why 7,000 customers have no paid order."] },
+    { do: "List every employee with their manager's name. Rahim has no manager. Make sure he still appears.",
+      ans: ["A self join: the same table twice, with two aliases. It must be a LEFT JOIN, or Rahim disappears because his ManagerId is NULL."],
+      ansCode: `SELECT e.Name, m.Name AS Manager
+FROM Employees e
+LEFT JOIN Employees m ON e.ManagerId = m.Id;` }
+  ],
+  say: "A join pairs each row with every row that matches the ON condition. I watch for row multiplication when joining two child tables, and in a LEFT JOIN I keep right-side filters in ON so unmatched rows aren't silently dropped.",
+  qs: [
+    { q: "Customers has 10 rows; 7 of them have orders. `Customers LEFT JOIN Orders`. What's the **minimum** number of result rows?",
+      opts: ["10", "7", "3", "17"], a: 0,
+      why: "Every customer appears at least once (the 3 without orders get NULLs). Customers with several orders add more rows. So 10 is the minimum." },
+    { q: "The plan shows Nested Loops: 5 customers on the outer side, and an Index Seek into Orders for each one. Is that a good plan?",
+      opts: ["Yes. Few outer rows, and each one is a cheap seek", "No, nested loops are always slow", "No, it should always be a hash match", "You can't tell"], a: 0,
+      why: "Nested loops cost roughly (outer rows × cost of one seek). 5 × a few page reads is tiny. It becomes bad when the outer side has hundreds of thousands of rows." },
+    { q: "Totals doubled after adding a second JOIN to Payments. Best fix?",
+      opts: ["Aggregate payments per customer in a subquery or CTE first, then join that", "Change SUM to SUM(DISTINCT)", "Use RIGHT JOIN", "Use CROSS JOIN"], a: 0,
+      why: "Pre-aggregating gives one row per customer, so nothing multiplies. SUM(DISTINCT) would wrongly merge two real payments with the same amount." }
+  ]
+},
+/* ───────────────────────── 4. GROUPING / ORDER ───────────────────────── */
+{
+  id: "grouping", title: "GROUP BY, HAVING and query order",
+  problem: [
+    "SQL is written starting with SELECT, but it doesn't **run** in that order. Many confusing errors (\"invalid column name\" for an alias you just defined, \"not contained in GROUP BY\") make sense once you know the real order."
+  ],
+  predict: {
+    q: "The `Salary` column has three rows: 10, NULL, 20. What does `AVG(Salary)` return?",
+    opts: ["15", "10", "NULL", "An error"], a: 0,
+    why: "Aggregates skip NULLs. AVG = (10 + 20) ÷ 2 rows that have a value = 15. Only `COUNT(*)` counts NULL rows."
+  },
+  model: [
+    "The logical order: **FROM/JOIN** builds rows → **WHERE** removes rows → **GROUP BY** folds rows into groups → **HAVING** removes groups → **SELECT** computes the output columns → **DISTINCT** → **ORDER BY** → **TOP/OFFSET**.",
+    "Each step only sees what earlier steps produced. An alias is created in SELECT, so WHERE (earlier) can't see it, but ORDER BY (later) can.",
+    "After GROUP BY, each row **is a whole group**. A column that's not in GROUP BY has many different values inside one group, and the database can't pick one. So it must be grouped or wrapped in an aggregate.",
+    "WHERE filters rows, HAVING filters groups. If a condition is about single rows (`Status = 'Paid'`), put it in WHERE: fewer rows to group means less work.",
+    "This is the **logical** order. The optimizer may do the work differently on the inside, but the result is always as if it followed these steps."
+  ],
+  code: `
+SELECT CustomerId, SUM(Amount) AS Total   -- 5
+FROM Orders                               -- 1
+WHERE Status = 'Paid'                     -- 2
+GROUP BY CustomerId                       -- 3
+HAVING SUM(Amount) > 100                  -- 4
+ORDER BY Total DESC;                      -- 6`,
+  steps: {
+    title: "The query above, one step at a time",
+    frames: [
+      { cap: "**1. FROM**: start with every row of Orders.",
+        blocks: [T("Rows", ["Id", "Customer", "Status", "Amount"], [["1", "c1", "Paid", "80"], ["2", "c1", "Paid", "40"], ["3", "c2", "Pending", "500"], ["4", "c2", "Paid", "30"], ["5", "c3", "Paid", "150"], ["6", "c3", "Cancelled", "20"]])] },
+      { cap: "**2. WHERE Status = 'Paid'**: remove single rows. c2's 500 is gone before any grouping happens.",
+        blocks: [T("Rows", ["Id", "Customer", "Status", "Amount"], [["1", "c1", "Paid", "80"], ["2", "c1", "Paid", "40"], ["3", "c2", "Pending", "500"], ["4", "c2", "Paid", "30"], ["5", "c3", "Paid", "150"], ["6", "c3", "Cancelled", "20"]], { no: [2, 5] })] },
+      { cap: "**3. GROUP BY CustomerId**: fold rows into one row per customer. From now on, each row is a group.",
+        blocks: [T("Groups", ["Customer", "Amounts inside", "SUM"], [["c1", "80, 40", "120"], ["c2", "30", "30"], ["c3", "150", "150"]])] },
+      { cap: "**4. HAVING SUM(Amount) > 100**: remove whole groups. c2 is out.",
+        blocks: [T("Groups", ["Customer", "Amounts inside", "SUM"], [["c1", "80, 40", "120"], ["c2", "30", "30"], ["c3", "150", "150"]], { ok: [0, 2], no: [1] })] },
+      { cap: "**5. SELECT**: compute the output columns. The alias `Total` is born **here**. That's why WHERE couldn't use it.",
+        blocks: [T("Output", ["CustomerId", "Total"], [["c1", "120"], ["c3", "150"]], { hl: [0, 1] })] },
+      { cap: "**6. ORDER BY Total DESC**: sorting happens after SELECT, so the alias works.",
+        blocks: [T("Final result", ["CustomerId", "Total"], [["c3", "150"], ["c1", "120"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Run this. Read the error. Then fix it in two different ways.",
+      code: `SELECT Status, COUNT(*) AS Cnt
+FROM Orders
+WHERE Cnt > 1000
+GROUP BY Status;`,
+      ans: ["Error: Invalid column name 'Cnt'. WHERE runs before SELECT, so the alias doesn't exist yet. And a count is about groups, not rows.",
+            "Fix 1: use HAVING with the expression. Fix 2: compute it in an inner query, then filter outside."],
+      ansCode: `-- Fix 1
+SELECT Status, COUNT(*) AS Cnt FROM Orders
+GROUP BY Status HAVING COUNT(*) > 1000;
+
+-- Fix 2
+SELECT * FROM (
+  SELECT Status, COUNT(*) AS Cnt FROM Orders GROUP BY Status
+) t
+WHERE Cnt > 1000;` },
+    { do: "Run this and read the error. In your own words: why can't the database answer?",
+      code: `SELECT CustomerId, Status, SUM(Amount)
+FROM Orders
+GROUP BY CustomerId;`,
+      ans: ["Error: Status is not in the GROUP BY or an aggregate.",
+            "After grouping, one row = one customer. A customer's group could hold Paid, Pending and Cancelled orders, so there's no single Status to show. Either group by Status too, or aggregate it (like `MAX(Status)` or `COUNT(DISTINCT Status)`)."] },
+    { do: "Count customers per city, but skip Tokyo. Write it once with the Tokyo filter in WHERE and once in HAVING. Both work. Which is better, and why?",
+      ans: ["WHERE is better. It removes Tokyo's rows **before** grouping, so there are fewer rows to group. HAVING groups all four cities, then throws one group away.",
+            "Rule: if a condition is about single rows, it goes in WHERE."],
+      ansCode: `SELECT City, COUNT(*) FROM Customers
+WHERE City <> 'Tokyo'
+GROUP BY City;` }
+  ],
+  say: "SQL runs FROM, WHERE, GROUP BY, HAVING, SELECT, then ORDER BY. That explains why an alias fails in WHERE but works in ORDER BY, and why every selected column must be grouped or aggregated. I filter rows in WHERE so less data gets grouped.",
+  qs: [
+    { q: "Can you write `ORDER BY Total` when `Total` is an alias from SELECT?",
+      opts: ["Yes, ORDER BY runs after SELECT", "No, aliases never work outside SELECT", "Only with GROUP BY", "Only in Postgres"], a: 0,
+      why: "By the time ORDER BY runs, SELECT has already created the alias." },
+    { q: "`GROUP BY CustomerId HAVING Status = 'Paid'` fails. Why?",
+      opts: ["At HAVING time each row is a whole group, and Status isn't grouped, so it has no single value", "HAVING can't compare text", "HAVING must come before GROUP BY", "It needs an index on Status"], a: 0,
+      why: "Move it to WHERE. It's a condition about single rows, not about groups." },
+    { q: "`Phone` has 3 NULLs in 10 rows. What are `COUNT(*)` and `COUNT(Phone)`?",
+      opts: ["10 and 7", "7 and 10", "10 and 10", "7 and 7"], a: 0,
+      why: "`COUNT(*)` counts all 10 rows. `COUNT(Phone)` skips the 3 NULLs: 10 − 3 = 7." }
+  ]
+},
+/* ───────────────────────── 5. INDEXES ───────────────────────── */
+{
+  id: "indexes", title: "Indexes",
+  problem: [
+    "The database stores rows in **8 KB pages**. The cost of a query is mostly how many pages it has to read.",
+    "The lab's Orders table is a few thousand pages. Without help, finding one order means reading all of them and checking every row. An index exists to make the database read **fewer pages**."
+  ],
+  predict: {
+    q: "Orders has 500,000 rows and an index on `Status`. Status has only 3 values. Will `SELECT * FROM Orders WHERE Status = 'Paid'` (about a third of the rows) use that index?",
+    opts: ["Probably not. 166,000 trips back to the table cost more than just scanning it", "Yes, indexes are always used when they exist", "Yes, a seek is always fast", "Only if you add NOLOCK"], a: 0,
+    why: "For each matching row, the index only knows the Id. Getting the other columns means a separate lookup per row. For a third of the table, scanning once is cheaper, so the optimizer ignores the index."
+  },
+  model: [
+    "**The phone-book idea**: a phone book is sorted by last name, so you can jump to \"Kh…\" instead of reading every page. **Sorted means you can jump.** That's all an index is.",
+    "**B-tree**: the index is a tree of pages. The root page says which middle page covers which key range; middle pages point to leaf pages. Finding one key among millions takes about **3–4 page reads** instead of thousands.",
+    "**Clustered index**: the leaf pages **are** the table's rows, stored sorted by the key. That's why a table has only one: rows can be physically sorted only one way.",
+    "**Non-clustered index**: a separate tree holding the key + the clustered key (the row's \"address\"). If the query needs other columns, the database goes back into the clustered index for each row. That's a **Key Lookup**. 10 lookups are cheap. 50,000 are not.",
+    "**Covering index**: add the extra columns with `INCLUDE`, so the index alone answers the query and no lookups are needed.",
+    "**Composite index (A, B)**: sorted by A, then by B within each A. Like a phone book by last name, then first name: easy to find \"Khan, Nadia\", impossible to find every \"Nadia\" without reading it all. This is the **leftmost rule**.",
+    "**Sargable**: the index is sorted by the column's raw value. `YEAR(CreatedAt)` is a different value that isn't sorted anywhere, so the database can't jump. A range on the raw column can jump.",
+    "**Cost**: every INSERT, UPDATE and DELETE must also update every index on the table. Indexes speed up reads and slow down writes."
+  ],
+  steps: {
+    title: "Find the order with Id = 7,342",
+    frames: [
+      { cap: "**No index**: read every page and check every row. Here that's thousands of page reads to find one row.",
+        blocks: [T("Table pages, read one by one", ["Page", "Ids on page"], [["1", "1 – 150"], ["2", "151 – 300"], ["3", "301 – 450"], ["…", "…"], ["49", "7,201 – 7,350"], ["…", "…"], ["3,300", "… – 500,000"]], { hl: [0, 1, 2, 3, 4, 5, 6] })] },
+      { cap: "**With the clustered index**: start at the root page. 7,342 is in the \"≤ 250,000\" range. Go left.",
+        blocks: [TREE("Clustered index on Id (B-tree)", [["≤ 250,000", "> 250,000"], ["≤ 5,000", "5,001 – 10,000", "…"], ["…", "7,201 – 7,350", "7,351 – 7,500", "…"]], ["0-0"])] },
+      { cap: "Read one middle page: 7,342 is in \"5,001 – 10,000\".",
+        blocks: [TREE("Clustered index on Id (B-tree)", [["≤ 250,000", "> 250,000"], ["≤ 5,000", "5,001 – 10,000", "…"], ["…", "7,201 – 7,350", "7,351 – 7,500", "…"]], ["0-0", "1-1"])] },
+      { cap: "Read the leaf page \"7,201 – 7,350\". The full row is right here. **3 page reads in total**, not thousands.",
+        blocks: [TREE("Clustered index on Id (B-tree)", [["≤ 250,000", "> 250,000"], ["≤ 5,000", "5,001 – 10,000", "…"], ["…", "7,201 – 7,350", "7,351 – 7,500", "…"]], ["0-0", "1-1", "2-1"])] },
+      { cap: "**Non-clustered index on CreatedAt**: its own tree, sorted by date. Its leaf holds only the date and the Id. Finding a date takes ~3 reads and gives you Id = 7,342.",
+        blocks: [TREE("Index on CreatedAt", [["< 2026-06", "≥ 2026-06"], ["…", "2026-09 – 2026-11", "…"], ["…", "2026-10-16 → Id 7,342", "…"]], ["0-1", "1-1", "2-1"])] },
+      { cap: "But the query wants `Amount` too, which isn't in that index. So the database does a **Key Lookup**: it walks the clustered tree again for Id 7,342. 3 more reads. For one row that's fine. For 50,000 rows it's 150,000 reads, and a scan becomes cheaper.",
+        blocks: [TREE("Index on CreatedAt", [["< 2026-06", "≥ 2026-06"], ["…", "2026-09 – 2026-11", "…"], ["…", "2026-10-16 → Id 7,342", "…"]], ["2-1"]), TREE("Key Lookup into the clustered index", [["≤ 250,000", "> 250,000"], ["≤ 5,000", "5,001 – 10,000", "…"], ["…", "7,201 – 7,350", "…"]], ["0-0", "1-1", "2-1"])] },
+      { cap: "**Covering index**: `ON Orders(CreatedAt) INCLUDE (Amount)`. Now Amount is stored in the index leaf. No lookup needed.",
+        blocks: [TREE("Index on CreatedAt INCLUDE (Amount)", [["< 2026-06", "≥ 2026-06"], ["…", "2026-09 – 2026-11", "…"], ["…", "2026-10-16 → Id 7,342, Amount 1,659", "…"]], ["0-1", "1-1", "2-1"])] }
+    ]
+  },
+  tryit: [
+    { do: "Run with the actual plan on (Ctrl+M). Note the plan operator and the logical reads on Orders.",
+      code: `SET STATISTICS IO ON;
+SELECT Id, CreatedAt FROM Orders
+WHERE CreatedAt >= '2026-01-01' AND CreatedAt < '2026-01-02';`,
+      ans: ["Clustered Index **Scan**, a few thousand logical reads. It read the whole table to return about 480 rows (one day = 1,440 minutes, one order every 3 minutes)."] },
+    { do: "Add an index on CreatedAt and run the same query again. Then run it with `SELECT *` instead. Compare plan and reads for both.",
+      code: `CREATE INDEX IX_Orders_CreatedAt ON Orders(CreatedAt);`,
+      ans: ["`SELECT Id, CreatedAt`: **Index Seek** only, just a few reads. Id comes free, because every non-clustered index stores the clustered key.",
+            "`SELECT *`: Index Seek + **Key Lookup**, roughly 3 reads per row × 480 rows, so around 1,500 reads. Still better than the scan, but every extra column you ask for can force a trip back to the table."] },
+    { do: "Now change the filter to `WHERE YEAR(CreatedAt) = 2025` (keep `SELECT Id, CreatedAt`). What does the plan do? Then rewrite the filter so it can seek.",
+      ans: ["Index **Scan**: it reads the whole CreatedAt index and calculates YEAR() on every row, because the index is sorted by CreatedAt, not by YEAR(CreatedAt).",
+            "The rewrite below gives an Index **Seek** again, reading only the 2025 part."],
+      ansCode: `WHERE CreatedAt >= '2025-01-01' AND CreatedAt < '2026-01-01'` },
+    { do: "Make this query run with **no** Key Lookup. Write the index change.",
+      code: `SELECT CustomerId, Amount FROM Orders
+WHERE CreatedAt >= '2026-01-01' AND CreatedAt < '2026-01-02';`,
+      ans: ["Rebuild the index to include the two extra columns. The plan becomes a single Index Seek."],
+      ansCode: `CREATE INDEX IX_Orders_CreatedAt ON Orders(CreatedAt)
+INCLUDE (CustomerId, Amount)
+WITH (DROP_EXISTING = ON);` }
+  ],
+  say: "An index is a sorted copy that lets the database jump instead of scanning. I design it around how queries filter, with the most-filtered column first, keep filters sargable, add INCLUDE columns to avoid key lookups on hot queries, and remember every index costs something on writes.",
+  qs: [
+    { q: "Index on `(CustomerId, CreatedAt)`. Which query can **seek** on it?",
+      opts: ["`WHERE CustomerId = 5 AND CreatedAt > '2026-01-01'`", "`WHERE CreatedAt > '2026-01-01'` only", "`WHERE Amount > 100`", "`WHERE YEAR(CreatedAt) = 2026`"], a: 0,
+      why: "The index is sorted by CustomerId first. Without a CustomerId value, the dates are scattered across every customer's section." },
+    { q: "Index on `(LastName, FirstName)`. Can `WHERE FirstName = 'Nadia'` seek?",
+      opts: ["No. Like a phone book, the Nadias are spread across every last name", "Yes, both columns are in the index", "Yes, if you add ORDER BY", "Only with a covering index"], a: 0,
+      why: "It may still scan the index (smaller than the table), but it can't jump to the Nadias." },
+    { q: "A query returns 3 rows with Index Seek + Key Lookup. Should you add INCLUDE columns?",
+      opts: ["Probably not. 3 lookups are cheap; covering matters when lookups are many", "Yes, always", "A lookup means the index is broken", "Drop the index"], a: 0,
+      why: "Every included column makes the index bigger and writes slower. Spend that only where lookups are actually expensive." },
+    { q: "Why not put an index on every column?",
+      opts: ["Every write must update every index, so writes slow down and storage grows", "Indexes expire after a while", "SQL Server allows only 3", "It makes reads slower"], a: 0,
+      why: "An insert into a table with 10 indexes is 11 tree updates." }
+  ]
+},
+/* ───────────────────────── 6. PERFORMANCE ───────────────────────── */
+{
+  id: "perf", title: "Query performance",
+  problem: [
+    "A slow query usually reads far more data than it returns. Your job is to find **where** the extra reading comes from. The execution plan shows you."
+  ],
+  predict: {
+    q: "Column `Code` is `VARCHAR` and indexed. Your C# code sends the parameter as `NVARCHAR` (EF Core's default for strings). What can happen?",
+    opts: ["SQL Server has to convert the column's values to compare them, so it may scan instead of seek", "Nothing, types don't matter", "A C# compile error", "The index gets rebuilt"], a: 0,
+    why: "When types don't match, the database converts one side. If it has to convert the column, it can't use the sorted index directly. Fix in EF: `.IsUnicode(false)` on that property."
+  },
+  model: [
+    "The optimizer picks a plan by **estimating** how many rows each step will return. It uses **statistics**: a histogram of each indexed column's values. Good estimates lead to good plans.",
+    "Many slow queries come from bad estimates: stale statistics, functions on columns, or mismatched data types.",
+    "Plans are **cached and reused**. With **parameter sniffing**, the first call's value shapes the plan. If the first customer had 3 orders, the plan uses seek + lookups. When a customer with 200,000 orders reuses that plan, it does 200,000 lookups.",
+    "`OFFSET 200000` still reads and throws away 200,000 rows. **Keyset pagination** (`WHERE Id > @lastId`) seeks straight to the starting row.",
+    "`SELECT *` drags every column: more pages, more network, and no index can cover it.",
+    "What to look for in a plan: **scans** on big tables, **Key Lookups** with big row counts, a big gap between **estimated and actual rows**, thick arrows, and warning triangles (implicit conversion, spills to tempdb)."
+  ],
+  steps: {
+    title: "OFFSET vs keyset: page 3 with 3 rows per page",
+    frames: [
+      { cap: "`ORDER BY Id OFFSET 6 ROWS FETCH NEXT 3 ROWS ONLY`. The database can't jump to \"the 7th row\". It has to count: it reads rows 1–6 and throws them away.",
+        blocks: [T("Rows read", ["Id", ""], [["1", "read, skipped"], ["2", "read, skipped"], ["3", "read, skipped"], ["4", "read, skipped"], ["5", "read, skipped"], ["6", "read, skipped"], ["7", "returned"], ["8", "returned"], ["9", "returned"]], { no: [0, 1, 2, 3, 4, 5], ok: [6, 7, 8] })] },
+      { cap: "That's fine for page 3. For page 10,000 with 20 rows per page, it reads 200,000 rows to return 20. Every next page is slower than the last.",
+        blocks: [T("Cost per page (20 rows per page)", ["Page", "Rows read", "Rows returned"], [["1", "20", "20"], ["100", "2,000", "20"], ["10,000", "200,000", "20"]], { no: [2] })] },
+      { cap: "Keyset: the app remembers the last Id it showed (6) and asks `WHERE Id > 6 ORDER BY Id`. The index seeks straight to 7. It reads only what it returns, on every page.",
+        blocks: [T("Rows read", ["Id", ""], [["1", "not touched"], ["2", "not touched"], ["3", "not touched"], ["4", "not touched"], ["5", "not touched"], ["6", "not touched"], ["7", "returned"], ["8", "returned"], ["9", "returned"]], { dim: [0, 1, 2, 3, 4, 5], ok: [6, 7, 8] })] },
+      { cap: "The trade-off: keyset can't jump to \"page 537\". It works for \"next page\" and infinite scroll, which is most real feeds.",
+        blocks: [] }
+    ]
+  },
+  tryit: [
+    { do: "Compare deep OFFSET with keyset. Look at the logical reads for each.",
+      code: `SET STATISTICS IO ON;
+SELECT Id, Amount FROM Orders
+ORDER BY Id OFFSET 400000 ROWS FETCH NEXT 20 ROWS ONLY;
+
+SELECT TOP 20 Id, Amount FROM Orders
+WHERE Id > 400000 ORDER BY Id;`,
+      ans: ["OFFSET: thousands of reads. It walked through 400,020 rows.",
+            "Keyset: a handful of reads. It seeked to Id 400,001 and read 20 rows."] },
+    { do: "Compare these two. Look at the plan and reads. (They use the CustomerId index from topic 1.)",
+      code: `SELECT *  FROM Orders WHERE CustomerId = 5;
+SELECT Id FROM Orders WHERE CustomerId = 5;`,
+      ans: ["`SELECT *`: Index Seek + Key Lookup for each of the ~56 orders, roughly 3 reads each, so around 170 reads.",
+            "`SELECT Id`: Index Seek only, a few reads. Id is stored in the index already.",
+            "Asking only for the columns you need is a performance decision, not just style."] },
+    { do: "Look at what the optimizer knows about CreatedAt.",
+      code: `DBCC SHOW_STATISTICS ('Orders', 'IX_Orders_CreatedAt') WITH HISTOGRAM;`,
+      ans: ["Up to 200 rows. Each one is a step: `RANGE_HI_KEY` (the step's upper value), `EQ_ROWS` (rows equal to it), `RANGE_ROWS` (rows between it and the previous step).",
+            "This is how the optimizer guesses \"this date range returns about 480 rows\" before running anything. When data changes a lot and statistics are old, these guesses go wrong."] }
+  ],
+  say: "I read the actual plan and look for big scans, key lookups with large counts, and big gaps between estimated and actual rows. Then I check statistics, sargable filters, data type mismatches and parameter sniffing before rewriting the query.",
+  qs: [
+    { q: "A feed's page 5,000 is slow with OFFSET. Better approach?",
+      opts: ["Keyset pagination: `WHERE Id > @lastSeenId`", "A bigger page size", "Add NOLOCK", "Copy to a temp table first"], a: 0,
+      why: "OFFSET's cost grows with the page number. Keyset's cost stays the same on every page." },
+    { q: "The same stored procedure is fast for most customers and very slow for one huge customer. The code didn't change. Likely cause?",
+      opts: ["Parameter sniffing: the cached plan was built for a small customer", "A deadlock", "Network latency", "The customer's name is too long"], a: 0,
+      why: "One plan doesn't fit both 3 rows and 200,000 rows. Options: `OPTION (RECOMPILE)`, a better covering index, or separate code paths." },
+    { q: "Plan says estimated rows: 1. Actual rows: 300,000. What does that tell you?",
+      opts: ["The estimate was badly wrong (stale statistics, a non-sargable filter…) so the plan was chosen for the wrong amount of data", "The query is optimal", "The index is covering", "Nothing useful"], a: 0,
+      why: "A plan built for 1 row (like nested loops with lookups) is terrible for 300,000. Fix the estimate and the plan usually fixes itself." }
+  ]
+},
+/* ───────────────────────── 7. ACID ───────────────────────── */
+{
+  id: "acid", title: "Transactions and ACID",
+  problem: [
+    "A money transfer is two updates: take 100 from Alice, give 100 to Bob. If the server crashes between them, 100 disappears.",
+    "A **transaction** makes a group of changes act like one step: either all of it happens, or none of it does."
+  ],
+  predict: {
+    q: "No BEGIN TRAN. Statement 1 takes 100 from account A. Statement 2 (give to B) fails with an error. What's in the database now?",
+    opts: ["A lost 100, B got nothing. Each statement was its own transaction", "Both changes were rolled back", "Both changes were applied", "The database retries statement 2"], a: 0,
+    why: "In SQL Server each statement is its own transaction by default (autocommit). Statement 1 already committed. Wrap both in one transaction."
+  },
+  model: [
+    "**Atomicity** comes from the **transaction log**. Before changing a data page, the database writes what it's about to change into the log (**write-ahead logging**). If the transaction rolls back or the server crashes, the log is used to **undo** unfinished work.",
+    "**Durability**: COMMIT returns only after the log record is safely on disk. The data pages can be written later. After a crash, the log is **replayed** for committed work.",
+    "**Consistency**: constraints are checked, so a transaction can't leave data breaking a rule (like a negative balance).",
+    "**Isolation**: what others see while your transaction is still running. That's the next topic.",
+    "**SQL Server trap**: many errors (like a constraint violation) stop only that one **statement**. The transaction stays open and the next statement still runs. `SET XACT_ABORT ON` makes any error roll back the whole transaction.",
+    "Locks are held until COMMIT. A transaction that waits on a user or an HTTP call blocks everyone who needs those rows. Keep transactions short.",
+    "Across services with separate databases, there is no shared transaction. Use the **Outbox pattern** (save the event in the same local transaction, publish it later) or a **Saga** (a chain of local steps with undo steps)."
+  ],
+  steps: {
+    title: "A transfer, and a crash in the middle",
+    frames: [
+      { cap: "Alice has 500, Bob has 100. `BEGIN TRAN` starts. The log records it.",
+        blocks: [T("Accounts", ["Id", "Owner", "Balance"], [["1", "Alice", "500"], ["2", "Bob", "100"]]), T("Transaction log", ["Entry"], [["T1 begin"]], { hl: [0] })] },
+      { cap: "`UPDATE` Alice −100. **First** the log records \"Alice 500 → 400\". **Then** the data page changes.",
+        blocks: [T("Accounts", ["Id", "Owner", "Balance"], [["1", "Alice", "400"], ["2", "Bob", "100"]], { hl: [0] }), T("Transaction log", ["Entry"], [["T1 begin"], ["T1: Alice 500 → 400"]], { hl: [1] })] },
+      { cap: "The server crashes before Bob's update. Right now 100 is missing.",
+        blocks: [T("Accounts", ["Id", "Owner", "Balance"], [["1", "Alice", "400"], ["2", "Bob", "100"]], { no: [0] }), T("Transaction log", ["Entry"], [["T1 begin"], ["T1: Alice 500 → 400"], ["(no commit)"]], { no: [2] })] },
+      { cap: "On restart, the database reads the log. T1 never committed, so it **undoes** it using the logged old value. Alice is back to 500. **Atomicity**: as if it never happened.",
+        blocks: [T("Accounts", ["Id", "Owner", "Balance"], [["1", "Alice", "500"], ["2", "Bob", "100"]], { ok: [0] }), T("Transaction log", ["Entry"], [["T1 begin"], ["T1: Alice 500 → 400"], ["T1 undone"]], { ok: [2] })] },
+      { cap: "Run it again with no crash. COMMIT writes \"T1 commit\" to the log **on disk**, then returns. If power fails a second later, the restart replays the log and the transfer is still there. **Durability**.",
+        blocks: [T("Accounts", ["Id", "Owner", "Balance"], [["1", "Alice", "400"], ["2", "Bob", "200"]], { ok: [0, 1] }), T("Transaction log", ["Entry"], [["T1 begin"], ["T1: Alice 500 → 400"], ["T1: Bob 100 → 200"], ["T1 commit (on disk)"]], { ok: [3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Run this. Bob only has 100, so the first UPDATE breaks the CHECK constraint. Then look at the balances. What happened to Alice?",
+      code: `BEGIN TRAN;
+UPDATE Accounts SET Balance = Balance - 300 WHERE Id = 2;  -- Bob
+UPDATE Accounts SET Balance = Balance + 300 WHERE Id = 1;  -- Alice
+COMMIT;
+SELECT * FROM Accounts;`,
+      ans: ["Bob's UPDATE failed, but SQL Server only stopped that one statement. The transaction stayed open, Alice's UPDATE ran, and COMMIT saved it.",
+            "Alice now has 800. 300 was created out of nothing. This is the classic SQL Server transaction trap."] },
+    { do: "Reset Alice to 500, then run the same transfer with `SET XACT_ABORT ON;` as the first line. What changes?",
+      code: `UPDATE Accounts SET Balance = 500 WHERE Id = 1;`,
+      ans: ["The error now aborts and rolls back the **whole** transaction. The batch stops. Balances stay Alice 500, Bob 100.",
+            "In real code, use `SET XACT_ABORT ON` with `BEGIN TRY ... END TRY BEGIN CATCH ... END CATCH` so you can log the error too. In C#, EF Core's `SaveChanges()` already uses one transaction for its changes."] },
+    { do: "Open **two** query windows. In window 1, start a transaction and don't commit. In window 2, read the same row. What happens? Then run `ROLLBACK;` in window 1.",
+      code: `-- Window 1
+BEGIN TRAN;
+UPDATE Accounts SET Balance = 0 WHERE Id = 1;
+
+-- Window 2
+SELECT * FROM Accounts WHERE Id = 1;`,
+      ans: ["Window 2 **waits** (it keeps spinning). Under the default level it isn't allowed to read a change that isn't committed yet.",
+            "After ROLLBACK in window 1, window 2 instantly returns Balance 500. This waiting is what the next topic is about."] }
+  ],
+  say: "A transaction is all-or-nothing because of the write-ahead log: changes are logged first, so unfinished work can be undone and committed work replayed after a crash. In SQL Server I use SET XACT_ABORT ON with TRY/CATCH, keep transactions short, and never call external services inside one.",
+  qs: [
+    { q: "Money left account 1, then the server crashed before account 2 was credited. Which property prevents a half transfer?",
+      opts: ["Atomicity", "Durability", "Isolation", "Consistency"], a: 0,
+      why: "On restart, the unfinished transaction is undone from the log." },
+    { q: "Why shouldn't you call a payment API inside a database transaction?",
+      opts: ["Locks stay held while waiting on the network, and the API call can't be rolled back with the database", "C# can't call APIs during a transaction", "Transactions time out after 1 second", "It makes the API slower"], a: 0,
+      why: "If the DB later rolls back, the payment still happened. Do the DB work, commit, then call out (or use an outbox)." },
+    { q: "Order service and Payment service have separate databases. How do you keep them consistent?",
+      opts: ["Outbox pattern or a Saga, using events", "One BEGIN TRAN across both databases", "A longer timeout", "NOLOCK on both"], a: 0,
+      why: "Outbox: save the event row in the same local transaction as the order, and a background worker publishes it. The event is never lost, even if the app crashes right after commit." }
+  ]
+},
+/* ───────────────────────── 8. ISOLATION ───────────────────────── */
+{
+  id: "isolation", title: "Isolation levels",
+  problem: [
+    "Hundreds of transactions run at the same time. If each one waited for all others to finish, the database would crawl. If they all saw each other's half-done work, the data would be wrong.",
+    "**Isolation levels** set the trade-off: how much of other people's work can leak into yours, versus how much waiting you accept."
+  ],
+  predict: {
+    q: "Default settings in SQL Server. Transaction A updated a row and hasn't committed. Transaction B reads that row. What happens?",
+    opts: ["B waits until A commits or rolls back", "B sees A's uncommitted value", "B immediately sees the old value", "B gets an error"], a: 0,
+    why: "Default Read Committed (locking version) won't show uncommitted data, so B waits. With snapshot reads turned on, B would get the old committed value without waiting."
+  },
+  model: [
+    "Three ways a read can go wrong: a **dirty read** (you see a change that later gets rolled back), a **non-repeatable read** (a row you already read changes before you finish), and a **phantom** (new rows appear that match your filter).",
+    "**Locking approach** (SQL Server's default): readers take short shared locks. **Read Committed**: wait for writers, release each read lock right after reading. **Repeatable Read**: keep read locks until commit, so nobody can change rows you've read. **Serializable**: also lock the key **range**, so nobody can insert into it.",
+    "**Versioning approach** (Snapshot / RCSI in SQL Server, MVCC in Postgres): writers keep the old version of a row. Readers see the last committed version, so readers and writers don't wait for each other. Cost: version storage in tempdb, and conflicts if two snapshot transactions update the same row.",
+    "Stronger level = fewer read problems, but more waiting. Choose per need. Most apps run fine on Read Committed, ideally with RCSI turned on.",
+    "`NOLOCK` (Read Uncommitted) ignores locks entirely. You can read half-done changes, and during page splits you can miss rows or count them twice."
+  ],
+  steps: {
+    title: "A report reads the same row twice",
+    frames: [
+      { cap: "**Read Committed.** Time 1: the report (A) reads order 5's amount: 100.",
+        blocks: [T("Timeline", ["Time", "A: report", "B: update", "Row value"], [["1", "SELECT → 100", "", "100"]], { hl: [0] })] },
+      { cap: "Time 2: B updates it to 150 and commits. Read Committed allows this, because A released its read lock right after reading.",
+        blocks: [T("Timeline", ["Time", "A: report", "B: update", "Row value"], [["1", "SELECT → 100", "", "100"], ["2", "", "UPDATE → 150, COMMIT", "150"]], { hl: [1] })] },
+      { cap: "Time 3: A reads again inside the same transaction and gets 150. Same row, different answer. That's a **non-repeatable read**. The report's numbers may not add up.",
+        blocks: [T("Timeline", ["Time", "A: report", "B: update", "Row value"], [["1", "SELECT → 100", "", "100"], ["2", "", "UPDATE → 150, COMMIT", "150"], ["3", "SELECT → 150", "", "150"]], { no: [2] })] },
+      { cap: "**Repeatable Read.** A keeps its shared lock until it commits. B's UPDATE has to **wait**. A sees 100 both times, but B is blocked.",
+        blocks: [T("Timeline", ["Time", "A: report", "B: update", "Row value"], [["1", "SELECT → 100 (keeps lock)", "", "100"], ["2", "", "UPDATE … waiting", "100"], ["3", "SELECT → 100", "still waiting", "100"], ["4", "COMMIT", "UPDATE runs → 150", "150"]], { ok: [2], wait: [1] })] },
+      { cap: "**Snapshot.** B updates freely and keeps the old version. A keeps reading its snapshot (100). Correct report, and **nobody waits**.",
+        blocks: [T("Timeline", ["Time", "A: report (snapshot)", "B: update", "Row value"], [["1", "SELECT → 100", "", "100"], ["2", "", "UPDATE → 150, COMMIT", "150 (old 100 kept)"], ["3", "SELECT → 100", "", "150"]], { ok: [0, 2] })] }
+    ]
+  },
+  tryit: [
+    { do: "See a **dirty read**. Use two windows.",
+      code: `-- Window 1
+BEGIN TRAN;
+UPDATE Accounts SET Balance = 999 WHERE Id = 2;
+
+-- Window 2
+SELECT * FROM Accounts WITH (NOLOCK) WHERE Id = 2;
+
+-- Window 1
+ROLLBACK;
+
+-- Window 2 (again)
+SELECT * FROM Accounts WITH (NOLOCK) WHERE Id = 2;`,
+      ans: ["Window 2 first shows **999**, a value that was never committed and now never existed. After the rollback it shows 100.",
+            "That's why NOLOCK isn't a free speed-up: a report could print numbers that were never real."] },
+    { do: "Turn on snapshot reads, then repeat the test **without** NOLOCK. Does window 2 wait now? (Turn it back off at the end, because later tasks need the default behavior.)",
+      code: `ALTER DATABASE InterviewLab SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;
+-- … repeat: window 1 updates without committing, window 2 runs a normal SELECT …
+ALTER DATABASE InterviewLab SET READ_COMMITTED_SNAPSHOT OFF WITH ROLLBACK IMMEDIATE;`,
+      ans: ["Window 2 returns **immediately** with Balance 100, the last committed value. Readers no longer wait for writers, and they still never see uncommitted data.",
+            "This is usually the right fix when someone wants NOLOCK."] },
+    { do: "See a **phantom**. Run window 1's first part, then window 2, then the rest of window 1.",
+      code: `-- Window 1
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+BEGIN TRAN;
+SELECT COUNT(*) FROM Employees WHERE Dept = 'Sales';
+
+-- Window 2
+INSERT Employees VALUES (8, 'Rafi', 'Sales', 5000, 5);
+
+-- Window 1
+SELECT COUNT(*) FROM Employees WHERE Dept = 'Sales';
+COMMIT;`,
+      look: "Then repeat with `SERIALIZABLE` and Id 9. At the end, clean up: `DELETE Employees WHERE Id IN (8, 9);`",
+      ans: ["**Repeatable Read**: window 2's insert goes through right away. Window 1's count goes from 3 to 4 inside one transaction. A phantom: it protects rows you read, not rows that don't exist yet.",
+            "**Serializable**: window 2's insert **waits** until window 1 commits. Window 1 sees 3 both times. It locked the range, not just the rows."] }
+  ],
+  say: "Isolation is a trade between correct reads and waiting. I know which problem each level prevents: dirty, non-repeatable, phantom. In SQL Server I'd turn on READ_COMMITTED_SNAPSHOT so readers and writers stop blocking each other, instead of using NOLOCK.",
+  qs: [
+    { q: "A report reads a row, someone else changes and commits it, the report reads again and gets a new value. What is this?",
+      opts: ["Non-repeatable read", "Dirty read", "Phantom read", "Deadlock"], a: 0,
+      why: "The change was committed, so it's not dirty. Same row, two different values = non-repeatable." },
+    { q: "RCSI is on. A report runs while a big UPDATE is in progress. What does the report see?",
+      opts: ["The last committed version of each row, without waiting", "The half-updated rows", "It waits for the UPDATE to finish", "An error"], a: 0,
+      why: "The writer keeps old versions in tempdb. Readers use them." },
+    { q: "Which level stops phantom reads in SQL Server?",
+      opts: ["Serializable", "Read Committed", "Read Uncommitted", "Repeatable Read"], a: 0,
+      why: "Only Serializable locks the key range, so new matching rows can't be inserted. (Snapshot also avoids phantoms by reading a fixed version.)" }
+  ]
+},
+/* ───────────────────────── 9. LOCKS ───────────────────────── */
+{
+  id: "locks", title: "Locks and deadlocks",
+  problem: [
+    "Isolation is enforced with locks (and versions). Locks prevent wrong data, but they create waiting.",
+    "**Blocking** = one transaction waits for another. **Deadlock** = two transactions wait for **each other**, forever, unless the database steps in."
+  ],
+  predict: {
+    q: "Transaction A is reading a row and holds a **shared** lock on it. Transaction B wants to read the same row. What happens?",
+    opts: ["B reads right away. Shared locks are compatible with each other", "B waits", "Deadlock", "B gets an error"], a: 0,
+    why: "Many readers can share. Only a writer's exclusive lock forces others to wait."
+  },
+  model: [
+    "**Shared (S)** locks are for reading; many transactions can hold them at once. **Exclusive (X)** locks are for writing; nobody else can lock the row. **Update (U)** locks are taken while searching for the row to update, to prevent a common deadlock.",
+    "Compatibility: S + S = fine. S + X = wait. X + X = wait.",
+    "Lock size: row → page → table. When one statement takes about 5,000 row locks, SQL Server may **escalate** to one table lock: less memory, but more blocking.",
+    "Indexes matter here too: to update one row by an un-indexed column, the database scans and locks rows along the way, so it blocks far more than it needs to.",
+    "**Deadlock**: A holds row 1 and wants row 2; B holds row 2 and wants row 1. A background monitor checks every few seconds, finds the cycle, and kills the cheaper transaction (error **1205**, \"deadlock victim\").",
+    "Prevent: touch tables and rows **in the same order** everywhere, keep transactions short, add good indexes. Handle: retry the victim (EF Core: `EnableRetryOnFailure`)."
+  ],
+  steps: {
+    title: "A deadlock forming",
+    frames: [
+      { cap: "A transfers from Alice to Bob. It updates Alice first and takes an X lock on row 1.",
+        blocks: [T("Timeline", ["Step", "Transaction A", "Transaction B", "Locks held"], [["1", "UPDATE Alice (row 1)", "", "A: X on row 1"]], { hl: [0] })] },
+      { cap: "At the same time B transfers from Bob to Alice. It updates Bob first: X lock on row 2.",
+        blocks: [T("Timeline", ["Step", "Transaction A", "Transaction B", "Locks held"], [["1", "UPDATE Alice (row 1)", "", "A: X on row 1"], ["2", "", "UPDATE Bob (row 2)", "B: X on row 2"]], { hl: [1] })] },
+      { cap: "A now wants row 2. B holds it, so A waits.",
+        blocks: [T("Timeline", ["Step", "Transaction A", "Transaction B", "Locks held"], [["1", "UPDATE Alice (row 1)", "", "A: X on row 1"], ["2", "", "UPDATE Bob (row 2)", "B: X on row 2"], ["3", "UPDATE Bob … waits for B", "", ""]], { wait: [2] })] },
+      { cap: "B now wants row 1. A holds it, so B waits. A waits for B, B waits for A. Neither can ever finish. **Deadlock.**",
+        blocks: [T("Timeline", ["Step", "Transaction A", "Transaction B", "Locks held"], [["1", "UPDATE Alice (row 1)", "", "A: X on row 1"], ["2", "", "UPDATE Bob (row 2)", "B: X on row 2"], ["3", "UPDATE Bob … waits for B", "", ""], ["4", "", "UPDATE Alice … waits for A", "cycle"]], { no: [2, 3] })] },
+      { cap: "The lock monitor finds the cycle and picks B as the victim. B is rolled back with error 1205, its lock on row 2 is released, and A finishes. The app should retry B.",
+        blocks: [T("Timeline", ["Step", "Transaction A", "Transaction B", "Locks held"], [["5", "UPDATE Bob runs", "ERROR 1205, rolled back", "A: X on rows 1, 2"], ["6", "COMMIT", "retry later", "none"]], { ok: [0, 1] })] },
+      { cap: "The fix: always lock in the same order, for example lowest Id first. Now B starts by asking for row 1, waits for A at its **first** step while holding nothing, and no cycle can form.",
+        blocks: [T("Timeline", ["Step", "Transaction A", "Transaction B", "Locks held"], [["1", "UPDATE row 1", "", "A: row 1"], ["2", "", "UPDATE row 1 … waits", "B: nothing"], ["3", "UPDATE row 2", "", "A: rows 1, 2"], ["4", "COMMIT", "now runs row 1, then row 2", "B: rows 1, 2"]], { wait: [1], ok: [3] })] }
+    ]
+  },
+  tryit: [
+    { do: "Make a deadlock yourself. Use two windows and run the steps in this exact order.",
+      code: `-- Window 1, step 1
+BEGIN TRAN;
+UPDATE Accounts SET Balance += 1 WHERE Id = 1;
+
+-- Window 2, step 2
+BEGIN TRAN;
+UPDATE Accounts SET Balance += 1 WHERE Id = 2;
+
+-- Window 1, step 3 (this one will wait)
+UPDATE Accounts SET Balance += 1 WHERE Id = 2;
+
+-- Window 2, step 4
+UPDATE Accounts SET Balance += 1 WHERE Id = 1;`,
+      look: "Wait about 5 seconds. Then run `COMMIT;` in whichever window survived.",
+      ans: ["One window gets **error 1205**: \"Transaction was deadlocked … and has been chosen as the deadlock victim.\" Its transaction is rolled back.",
+            "The other window's waiting UPDATE completes right away."] },
+    { do: "See the locks. In window 1, open a transaction and update a row (don't commit). In a third window, run the query below. Find the X lock.",
+      code: `-- Window 1
+BEGIN TRAN;
+UPDATE Accounts SET Balance += 1 WHERE Id = 1;
+
+-- Window 3
+SELECT request_session_id, resource_type, request_mode, request_status
+FROM sys.dm_tran_locks
+WHERE resource_database_id = DB_ID('InterviewLab');`,
+      look: "Run `ROLLBACK;` in window 1 when done.",
+      ans: ["A **KEY** lock with mode **X**, status GRANT: that's the row. Also **IX** (intent exclusive) on the PAGE and the OBJECT: they tell others \"someone has an X lock below here\", so a table lock request knows to wait.",
+            "If another window tried to read that row, you'd also see a row with status **WAIT**."] },
+    { do: "Change the four steps of task 1 so a deadlock can't happen. What did you change?",
+      ans: ["Make both transactions update Id 1 first, then Id 2. Window 2 then waits at its first UPDATE while holding no locks, so there's no cycle. It just waits its turn."] }
+  ],
+  say: "Locks protect correctness; blocking is the price. Deadlocks come from two transactions taking locks in opposite order. I prevent them with a consistent order, short transactions and good indexes, and the app retries when it's chosen as the victim.",
+  qs: [
+    { q: "Two transactions each hold a lock the other needs. What does SQL Server do?",
+      opts: ["Picks one as the deadlock victim and rolls it back with error 1205", "Waits forever", "Merges both transactions", "Restarts the service"], a: 0,
+      why: "The lock monitor detects the cycle and chooses the one that's cheaper to roll back." },
+    { q: "Best way to reduce deadlocks?",
+      opts: ["Access tables and rows in the same order, and keep transactions short", "Add NOLOCK everywhere", "Make transactions bigger", "Remove primary keys"], a: 0,
+      why: "Same order means a cycle can't form. Short means locks are held briefly." },
+    { q: "Why can a missing index cause more blocking?",
+      opts: ["An UPDATE without an index scans, and locks far more rows than the one it changes", "Indexes hold locks forever", "It can't; indexes don't affect locking", "Indexes turn off locking"], a: 0,
+      why: "To find 1 row without an index, the database reads (and briefly locks) many rows on the way, colliding with other users." }
+  ]
+},
+/* ───────────────────────── 10. WINDOW ───────────────────────── */
+{
+  id: "window", title: "Window functions",
+  problem: [
+    "GROUP BY gives one row per group, so you lose the detail rows.",
+    "Often you need both: **each** employee **and** their rank in their department, **each** month **and** last month's number. Window functions add a calculated column while keeping every row."
+  ],
+  predict: {
+    q: "Can you write `WHERE ROW_NUMBER() OVER (ORDER BY Salary DESC) = 1`?",
+    opts: ["No. Window functions are calculated in SELECT, after WHERE. Wrap the query in a CTE and filter outside", "Yes", "Only with PARTITION BY", "Only in Postgres"], a: 0,
+    why: "Same rule as aliases in topic 4: WHERE runs before SELECT, so the number doesn't exist yet."
+  },
+  model: [
+    "`OVER( )` defines the **window**: which rows the function looks at for the current row.",
+    "`PARTITION BY` splits rows into groups, like GROUP BY, but the rows stay separate. `ORDER BY` inside OVER sets the order within each group.",
+    "Ranking: `ROW_NUMBER` is always 1, 2, 3, 4. `RANK` gives ties the same number and then **skips**: 1, 2, 2, 4. `DENSE_RANK` gives ties the same number **without** skipping: 1, 2, 2, 3. Choose based on how ties should count.",
+    "`LAG` / `LEAD` read a value from the previous / next row in the window.",
+    "Running total: `SUM(x) OVER (ORDER BY d ROWS UNBOUNDED PRECEDING)` adds every row from the start up to the current one. (Without `ROWS`, the default treats rows with equal `d` together.)",
+    "They run in the SELECT step, after WHERE and GROUP BY. To filter on them, put the query in a CTE first."
+  ],
+  code: `
+SELECT Name, Dept, Salary,
+  DENSE_RANK() OVER (PARTITION BY Dept ORDER BY Salary DESC) AS Rnk
+FROM Employees;`,
+  steps: {
+    title: "DENSE_RANK() OVER (PARTITION BY Dept ORDER BY Salary DESC)",
+    frames: [
+      { cap: "Start with the employees, in no particular order.",
+        blocks: [T("Employees", ["Name", "Dept", "Salary"], [["Karim", "Eng", "8000"], ["Imran", "Sales", "6500"], ["Rahim", "Eng", "9000"], ["Mitu", "Sales", "6000"], ["Tanvir", "Eng", "7000"], ["Sara", "Sales", "6000"], ["Nadia", "Eng", "8000"]])] },
+      { cap: "**PARTITION BY Dept**: split into two groups. Unlike GROUP BY, nothing is merged. Every row stays.",
+        blocks: [T("Eng", ["Name", "Salary"], [["Karim", "8000"], ["Rahim", "9000"], ["Tanvir", "7000"], ["Nadia", "8000"]], { hl: [0, 1, 2, 3] }), T("Sales", ["Name", "Salary"], [["Imran", "6500"], ["Mitu", "6000"], ["Sara", "6000"]])] },
+      { cap: "**ORDER BY Salary DESC** inside each group.",
+        blocks: [T("Eng", ["Name", "Salary"], [["Rahim", "9000"], ["Karim", "8000"], ["Nadia", "8000"], ["Tanvir", "7000"]]), T("Sales", ["Name", "Salary"], [["Imran", "6500"], ["Mitu", "6000"], ["Sara", "6000"]])] },
+      { cap: "**Number the rows.** All three functions, side by side. Look at the ties: Karim/Nadia and Mitu/Sara.",
+        blocks: [T("Eng", ["Name", "Salary", "ROW_NUMBER", "RANK", "DENSE_RANK"], [["Rahim", "9000", "1", "1", "1"], ["Karim", "8000", "2", "2", "2"], ["Nadia", "8000", "3", "2", "2"], ["Tanvir", "7000", "4", "4", "3"]], { hl: [1, 2] }), T("Sales", ["Name", "Salary", "ROW_NUMBER", "RANK", "DENSE_RANK"], [["Imran", "6500", "1", "1", "1"], ["Mitu", "6000", "2", "2", "2"], ["Sara", "6000", "3", "2", "2"]], { hl: [1, 2] })] },
+      { cap: "ROW_NUMBER breaks the tie arbitrarily (Karim could be 3 next time). RANK skips 3 because two people took rank 2. DENSE_RANK doesn't skip.",
+        blocks: [T("Tanvir's rank", ["Function", "Result", "Why"], [["ROW_NUMBER", "4", "4th row"], ["RANK", "4", "3 people ahead of him"], ["DENSE_RANK", "3", "2 distinct salaries ahead"]])] },
+      { cap: "To get the top earner per department, put it in a CTE, then `WHERE Rnk = 1`. Result: Rahim and Imran.",
+        blocks: [{ t: "code", code: `WITH r AS (
+  SELECT Name, Dept, Salary,
+    DENSE_RANK() OVER (PARTITION BY Dept ORDER BY Salary DESC) AS Rnk
+  FROM Employees
+)
+SELECT Name, Dept FROM r WHERE Rnk = 1;` }, T("Result", ["Name", "Dept"], [["Rahim", "Eng"], ["Imran", "Sales"]], { ok: [0, 1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Show each employee with ROW_NUMBER, RANK and DENSE_RANK by salary within their department, as three columns. Check that the tie behaves like the step-through.",
+      ans: ["Your numbers should match step 4 above."],
+      ansCode: `SELECT Name, Dept, Salary,
+  ROW_NUMBER() OVER (PARTITION BY Dept ORDER BY Salary DESC) AS RowNum,
+  RANK()       OVER (PARTITION BY Dept ORDER BY Salary DESC) AS Rnk,
+  DENSE_RANK() OVER (PARTITION BY Dept ORDER BY Salary DESC) AS DenseRnk
+FROM Employees;` },
+    { do: "Show each employee's salary next to their department's average salary, **without** GROUP BY.",
+      ans: ["`AVG` with `OVER (PARTITION BY Dept)` and no ORDER BY averages the whole department, but keeps every row. Eng average = (9000 + 8000 + 8000 + 7000) ÷ 4 = 8000."],
+      ansCode: `SELECT Name, Dept, Salary,
+  AVG(Salary) OVER (PARTITION BY Dept) AS DeptAvg
+FROM Employees;` },
+    { do: "Show paid revenue per month, with last month's revenue next to it and the change. Hint: group by month in a CTE first, then use LAG.",
+      ans: ["The first month has NULL for last month (there's no row before it)."],
+      ansCode: `WITH m AS (
+  SELECT DATEFROMPARTS(YEAR(CreatedAt), MONTH(CreatedAt), 1) AS Month,
+         SUM(Amount) AS Revenue
+  FROM Orders
+  WHERE Status = 'Paid'
+  GROUP BY DATEFROMPARTS(YEAR(CreatedAt), MONTH(CreatedAt), 1)
+)
+SELECT Month, Revenue,
+  LAG(Revenue) OVER (ORDER BY Month) AS LastMonth,
+  Revenue - LAG(Revenue) OVER (ORDER BY Month) AS Change
+FROM m
+ORDER BY Month;` }
+  ],
+  say: "Window functions add a calculation across related rows without merging them. I use ROW_NUMBER for top-N per group and removing duplicates, DENSE_RANK or RANK depending on how ties should count, and LAG for period comparisons. They run after WHERE, so I filter on them through a CTE.",
+  qs: [
+    { q: "Salaries 900, 800, 800, 700. With `DENSE_RANK() OVER (ORDER BY Salary DESC)`, what does 700 get?",
+      opts: ["3", "4", "2", "1"], a: 0,
+      why: "900 → 1, both 800s → 2, 700 → 3. Two distinct salaries are ahead of it." },
+    { q: "Same salaries with `RANK()`. What does 700 get?",
+      opts: ["4", "3", "2", "1"], a: 0,
+      why: "Three people are ahead of it, so it's 4th. RANK skips 3." },
+    { q: "Compare each month's sales with the month before. Which function?",
+      opts: ["LAG", "LEAD", "RANK", "NTILE"], a: 0,
+      why: "LAG looks back one row. LEAD looks forward." }
+  ]
+},
+/* ───────────────────────── 11. OBJECTS ───────────────────────── */
+{
+  id: "objects", title: "CTEs, views, procedures and NULL",
+  problem: [
+    "As queries grow, you need ways to name parts, reuse logic and walk tree-shaped data. Each tool fits a different job.",
+    "And one thing trips up almost everyone: **NULL** doesn't behave like a normal value."
+  ],
+  predict: {
+    q: "`SELECT * FROM Employees WHERE ManagerId = NULL;` How many rows does it return?",
+    opts: ["0. Comparing with NULL gives UNKNOWN, not TRUE. Use IS NULL", "1 (Rahim)", "An error", "All rows"], a: 0,
+    why: "NULL means \"unknown\". Is unknown equal to unknown? Unknown. WHERE only keeps rows where the condition is TRUE."
+  },
+  model: [
+    "**Three-valued logic**: SQL conditions can be TRUE, FALSE or **UNKNOWN**. Any comparison with NULL is UNKNOWN. WHERE keeps only TRUE. That's why you write `IS NULL`, and why `NOT IN` breaks when the list contains a NULL.",
+    "**CTE** (`WITH x AS (...)`): a named subquery that lives for one statement. It's for readability. It isn't stored or cached, and if you use it twice, it may run twice.",
+    "**Recursive CTE**: an **anchor** part (the starting rows) `UNION ALL` a **recursive** part (rows joined to the previous level). It repeats until the recursive part returns nothing. By default it stops after 100 levels (`MAXRECURSION`) to protect you from loops.",
+    "**View**: a saved SELECT. When you query it, its text is merged into your query. No data is stored, unless it's an indexed view.",
+    "**Stored procedure**: a saved batch with parameters. Can change data, run transactions, return results. **Function**: calculates a value or a table inside a query, and can't change data.",
+    "`UNION` must remove duplicates (an extra sort or hash step). `UNION ALL` just appends.",
+    "`DELETE` logs every row and fires triggers. `TRUNCATE` drops whole pages at once: very fast, resets the identity, no WHERE, and it's not allowed if a foreign key points at the table."
+  ],
+  steps: {
+    title: "A recursive CTE walking the org chart",
+    frames: [
+      { cap: "The query. The anchor finds the top; the recursive part repeatedly finds people whose manager was found in the last round.",
+        blocks: [{ t: "code", code: `WITH Org AS (
+  SELECT Id, Name, 0 AS Lvl
+  FROM Employees WHERE ManagerId IS NULL      -- anchor
+  UNION ALL
+  SELECT e.Id, e.Name, o.Lvl + 1
+  FROM Employees e
+  JOIN Org o ON e.ManagerId = o.Id            -- recursive part
+)
+SELECT * FROM Org;` }] },
+      { cap: "**Anchor**: rows with no manager. Only Rahim. Level 0.",
+        blocks: [T("Org so far", ["Name", "Lvl", "Found in"], [["Rahim", "0", "anchor"]], { hl: [0] })] },
+      { cap: "**Round 1**: who reports to someone found last round (Rahim)? Karim, Nadia, Sara. Level 1.",
+        blocks: [T("Org so far", ["Name", "Lvl", "Found in"], [["Rahim", "0", "anchor"], ["Karim", "1", "round 1"], ["Nadia", "1", "round 1"], ["Sara", "1", "round 1"]], { hl: [1, 2, 3] })] },
+      { cap: "**Round 2**: who reports to Karim, Nadia or Sara? Tanvir (Karim), Imran and Mitu (Sara). Level 2.",
+        blocks: [T("Org so far", ["Name", "Lvl", "Found in"], [["Rahim", "0", "anchor"], ["Karim", "1", "round 1"], ["Nadia", "1", "round 1"], ["Sara", "1", "round 1"], ["Tanvir", "2", "round 2"], ["Imran", "2", "round 2"], ["Mitu", "2", "round 2"]], { hl: [4, 5, 6] })] },
+      { cap: "**Round 3**: who reports to Tanvir, Imran or Mitu? Nobody. The recursive part returned 0 rows, so it stops. 7 rows total.",
+        blocks: [T("Org (final)", ["Name", "Lvl"], [["Rahim", "0"], ["Karim", "1"], ["Nadia", "1"], ["Sara", "1"], ["Tanvir", "2"], ["Imran", "2"], ["Mitu", "2"]], { ok: [0, 1, 2, 3, 4, 5, 6] })] }
+    ]
+  },
+  tryit: [
+    { do: "Write the org chart CTE so it also shows each person's full path, like `Rahim > Sara > Imran`.",
+      ans: ["Carry a growing string through the recursion. The CAST is needed because both parts of a recursive CTE must return the same type."],
+      ansCode: `WITH Org AS (
+  SELECT Id, Name, 0 AS Lvl, CAST(Name AS NVARCHAR(400)) AS Path
+  FROM Employees WHERE ManagerId IS NULL
+  UNION ALL
+  SELECT e.Id, e.Name, o.Lvl + 1,
+         CAST(o.Path + N' > ' + e.Name AS NVARCHAR(400))
+  FROM Employees e JOIN Org o ON e.ManagerId = o.Id
+)
+SELECT Path, Lvl FROM Org ORDER BY Path;` },
+    { do: "Find employees who manage nobody. Run the NOT IN version first. Why does it return nothing? Then write a version that works.",
+      code: `SELECT Name FROM Employees
+WHERE Id NOT IN (SELECT ManagerId FROM Employees);`,
+      ans: ["0 rows, because the ManagerId list contains NULL (Rahim's). `x NOT IN (1, 2, 5, NULL)` means `x <> 1 AND x <> 2 AND x <> 5 AND x <> NULL`. The last part is UNKNOWN, so the whole thing is never TRUE.",
+            "NOT EXISTS doesn't have this problem. It returns Nadia, Tanvir, Imran and Mitu."],
+      ansCode: `SELECT e.Name FROM Employees e
+WHERE NOT EXISTS (SELECT 1 FROM Employees r WHERE r.ManagerId = e.Id);` },
+    { do: "Try `TRUNCATE TABLE Customers;` and read the error. (Don't worry, it won't run.)",
+      ans: ["\"Cannot truncate table 'Customers' because it is being referenced by a FOREIGN KEY constraint.\"",
+            "TRUNCATE skips row-by-row checks, so SQL Server refuses it whenever another table points at this one. DELETE would check each row (and fail too, because customers have orders)."] }
+  ],
+  say: "I pick by job: a CTE for readability or recursion inside one query, a view for a reusable read, a procedure for a unit of work with parameters, and a function for a calculation inside a query. I treat NULL as unknown, which is why I use IS NULL and NOT EXISTS instead of NOT IN.",
+  qs: [
+    { q: "UNION vs UNION ALL?",
+      opts: ["UNION removes duplicates (extra work); UNION ALL keeps every row", "They're the same", "UNION ALL removes duplicates", "UNION works only with two tables"], a: 0,
+      why: "Use UNION ALL unless you actually need duplicates removed." },
+    { q: "`TRUNCATE TABLE Customers` fails, but `DELETE FROM Customers WHERE Id = 10001` works. Why?",
+      opts: ["TRUNCATE isn't allowed when a foreign key references the table; DELETE checks each row instead", "TRUNCATE needs a WHERE", "DELETE is always allowed", "The table is too big"], a: 0,
+      why: "TRUNCATE drops whole pages without checking rows, so it can't verify that no order points to them." },
+    { q: "Walk a category tree of unknown depth. Which tool?",
+      opts: ["A recursive CTE", "A view", "A cross join", "GROUP BY"], a: 0,
+      why: "It keeps joining the next level until no new rows appear." }
+  ]
+},
+/* ───────────────────────── 12. CLASSIC ───────────────────────── */
+{
+  id: "classic", title: "Classic SQL problems",
+  problem: [
+    "Interviewers ask the same few problems: Nth highest salary, find duplicates, delete duplicates, employee vs manager.",
+    "They're not testing if you memorized the query. They're testing if you can turn a sentence into steps. A simple method handles almost all of them."
+  ],
+  predict: {
+    q: "Salaries: 9000, 9000, 8000. What does this return?",
+    code: `
+SELECT Salary FROM Employees
+ORDER BY Salary DESC
+OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY;`,
+    opts: ["9000", "8000", "Nothing", "An error"], a: 0,
+    why: "It skips one **row**, not one **value**. The second row is the other 9000. This is why you ask \"how should ties count?\" before writing."
+  },
+  model: [
+    "**1. Grain**: what is one row of the answer? One per customer? One per email? One number?",
+    "**2. Source rows**: which tables? If you compare rows of the **same** table (employee vs manager), that's a **self join**.",
+    "**3. Filter, group, or rank?** \"More than one\" → GROUP BY + HAVING. \"Top N per group\" or \"Nth highest\" → a window function. \"Has none\" → NOT EXISTS.",
+    "**4. Edge cases**: ask about **ties**, **NULLs** and the **empty** case before you write. This alone signals experience."
+  ],
+  steps: {
+    title: "Second-highest salary, three ways, with a tie at the top",
+    frames: [
+      { cap: "The data. The top salary is shared by two people. The correct answer is 8000.",
+        blocks: [T("Employees", ["Name", "Salary"], [["A", "9000"], ["B", "9000"], ["C", "8000"], ["D", "7000"]])] },
+      { cap: "**OFFSET 1**: sort, skip one row, take one row. It returns the second 9000. **Wrong** when there's a tie.",
+        blocks: [T("Sorted", ["Name", "Salary", ""], [["A", "9000", "skipped"], ["B", "9000", "returned"], ["C", "8000", ""], ["D", "7000", ""]], { dim: [0], no: [1] })] },
+      { cap: "**MAX below MAX**: the top is 9000; the largest salary below 9000 is 8000. Correct, but awkward to change to \"3rd highest\".",
+        blocks: [T("Salary < 9000", ["Name", "Salary"], [["A", "9000"], ["B", "9000"], ["C", "8000"], ["D", "7000"]], { dim: [0, 1], ok: [2] })] },
+      { cap: "**DENSE_RANK**: ties share a rank, with no gaps. Keep rank 2 → 8000. Correct, and changing to the Nth highest is just changing the number.",
+        blocks: [T("Ranked", ["Name", "Salary", "DENSE_RANK"], [["A", "9000", "1"], ["B", "9000", "1"], ["C", "8000", "2"], ["D", "7000", "3"]], { ok: [2] })] }
+    ]
+  },
+  tryit: [
+    { do: "Find employees who earn more than their own manager. Use the method: grain = one row per employee; source = the same table twice.",
+      ans: ["Imran (6,500) earns more than his manager Sara (6,000)."],
+      ansCode: `SELECT e.Name, e.Salary, m.Name AS Manager, m.Salary AS ManagerSalary
+FROM Employees e
+JOIN Employees m ON e.ManagerId = m.Id
+WHERE e.Salary > m.Salary;` },
+    { do: "Find customers whose total **paid** amount is above the average customer's total paid amount. Hint: first make one row per customer, then compare.",
+      ans: ["Step 1 (grain = one row per customer): total paid per customer. Step 2: compare each total with the average of those totals."],
+      ansCode: `WITH t AS (
+  SELECT CustomerId, SUM(Amount) AS Paid
+  FROM Orders WHERE Status = 'Paid'
+  GROUP BY CustomerId
+)
+SELECT CustomerId, Paid FROM t
+WHERE Paid > (SELECT AVG(Paid) FROM t);` },
+    { do: "Make some duplicates, then delete them, keeping the row with the lowest Id for each email.",
+      code: `INSERT Customers (Name, Email, City)
+SELECT TOP 5 Name, Email, City FROM Customers ORDER BY Id;`,
+      ans: ["ROW_NUMBER gives 1 to the lowest Id per email and 2 to the copy. Deleting through the CTE removes the copies. You should see \"5 rows affected\"."],
+      ansCode: `WITH d AS (
+  SELECT Id, ROW_NUMBER() OVER (PARTITION BY Email ORDER BY Id) AS rn
+  FROM Customers
+)
+DELETE FROM d WHERE rn > 1;` }
+  ],
+  say: "Before writing I say the grain of the answer, which rows I need, and whether it's a filter, a group or a rank. I ask how ties and NULLs should be handled. Then I write the simple version and offer a window-function version.",
+  qs: [
+    { q: "Which query finds duplicate emails?", mono: true,
+      opts: ["SELECT Email, COUNT(*) FROM Users\nGROUP BY Email\nHAVING COUNT(*) > 1", "SELECT Email FROM Users\nWHERE COUNT(*) > 1\nGROUP BY Email", "SELECT DISTINCT Email FROM Users", "SELECT Email FROM Users ORDER BY Email"], a: 0,
+      why: "\"More than one\" is a question about groups → GROUP BY + HAVING. COUNT can't go in WHERE." },
+    { q: "Which query lists employees who earn more than their manager?", mono: true,
+      opts: ["SELECT e.Name FROM Employees e\nJOIN Employees m ON e.ManagerId = m.Id\nWHERE e.Salary > m.Salary", "SELECT Name FROM Employees\nWHERE Salary > ManagerId", "SELECT e.Name FROM Employees e\nCROSS JOIN Employees m\nWHERE e.Salary > m.Salary", "SELECT Name FROM Employees\nGROUP BY ManagerId\nHAVING Salary > MAX(Salary)"], a: 0,
+      why: "The self join pairs each employee with **their own** manager. The CROSS JOIN compares with everyone." },
+    { q: "Delete duplicate users, keeping the lowest Id. Which works in SQL Server?", mono: true,
+      opts: ["WITH d AS (\n  SELECT ROW_NUMBER() OVER (\n    PARTITION BY Email ORDER BY Id) AS rn\n  FROM Users)\nDELETE FROM d WHERE rn > 1", "DELETE FROM Users WHERE COUNT(Email) > 1", "DELETE DISTINCT FROM Users", "TRUNCATE Users WHERE Email IS DUPLICATE"], a: 0,
+      why: "rn = 1 is the keeper in each email group; everything else goes." }
+  ]
+},
+/* ───────────────────────── 13. SCALING ───────────────────────── */
+{
+  id: "scaling", title: "SQL vs NoSQL and scaling",
+  problem: [
+    "One database server has limits: CPU, memory, disk speed, connections. When traffic grows past them, you either make the server bigger or spread the work out.",
+    "Every way of spreading the work gives something up. Interviews test whether you know **what** each option costs."
+  ],
+  predict: {
+    q: "You cache `GetProduct(id)` in Redis for 1 hour. An admin changes the price. What do users see?",
+    opts: ["The old price for up to an hour, unless the code updates or deletes the cache entry on save", "The new price immediately", "An error", "Redis reloads it from SQL by itself"], a: 0,
+    why: "A cache is a copy. Copies go stale. The hard part of caching is invalidation: deciding when the copy must be thrown away."
+  },
+  model: [
+    "**Cheapest first**: fix slow queries and indexes. Many \"we need to scale\" problems are a few bad queries.",
+    "**Vertical scaling**: a bigger machine. No code changes, but there's a ceiling and the price grows fast.",
+    "**Read replicas**: the main server sends its log to copies, and reads are spread across them. Copies are slightly behind (**replication lag**), so a user may not see their own change right away. Fix: read from the main server for a short time after a user writes.",
+    "**Caching** (Redis or in-memory): keep hot results close. **Cache-aside**: read cache → if missing, read DB and store it with an expiry. On update, delete the cache entry.",
+    "**Sharding**: split rows across several databases by a key. A good key appears in most queries and spreads load evenly (like `TenantId`). A bad key like `CreatedAt` sends every new write to the same shard. Costs: joins and transactions across shards get hard.",
+    "**CAP**: when the network between servers breaks, a distributed system must choose: refuse some requests (stay **consistent**) or answer with possibly old data (stay **available**).",
+    "**SQL vs NoSQL** is about access patterns. Relational: many relationships, flexible queries, strong transactions. Document (MongoDB, Cosmos DB): read or write a whole object by key, shape can vary. Key-value (Redis): fastest lookups by key. NoSQL tables are designed around your queries, not your entities."
+  ],
+  steps: {
+    title: "Why the user sees their old name",
+    frames: [
+      { cap: "The user's name is 'Sam' on both the main server and the read replica.",
+        blocks: [T("Timeline", ["Time", "Main server", "Replica", "User sees"], [["0", "Sam", "Sam", "Sam"]])] },
+      { cap: "The user changes their name. Writes go to the main server: now 'Samiul'. The change is on its way to the replica, but not there yet.",
+        blocks: [T("Timeline", ["Time", "Main server", "Replica", "User sees"], [["0", "Sam", "Sam", "Sam"], ["1", "Samiul", "Sam (catching up)", ""]], { hl: [1] })] },
+      { cap: "The page reloads. Reads go to the replica, which still says 'Sam'. The user thinks the save failed.",
+        blocks: [T("Timeline", ["Time", "Main server", "Replica", "User sees"], [["0", "Sam", "Sam", "Sam"], ["1", "Samiul", "Sam (catching up)", ""], ["2", "Samiul", "Sam", "Sam ✗"]], { no: [2] })] },
+      { cap: "A moment later the replica applies the change. Everything matches. This is **eventual consistency**.",
+        blocks: [T("Timeline", ["Time", "Main server", "Replica", "User sees"], [["0", "Sam", "Sam", "Sam"], ["1", "Samiul", "Sam (catching up)", ""], ["2", "Samiul", "Sam", "Sam ✗"], ["3", "Samiul", "Samiul", "Samiul"]], { ok: [3] })] },
+      { cap: "Fix (**read your own writes**): for a few seconds after a user saves, send **that user's** reads to the main server. Everyone else keeps using the replica.",
+        blocks: [T("Timeline", ["Time", "Main server", "Replica", "User sees"], [["1", "Samiul", "Sam (catching up)", ""], ["2", "Samiul ← read here", "Sam", "Samiul ✓"]], { ok: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Design question (no SSMS). A SaaS app where each company (tenant) has its own invoices outgrows one server. Which shard key would you pick? Which query becomes hard after sharding?",
+      ans: ["**TenantId**. Almost every query is \"invoices for this company\", so it hits one shard, and tenants spread the load.",
+            "Hard afterwards: anything **across** tenants, like \"total revenue of all companies this month\". You'd answer it from a separate reporting store fed by events, not by querying every shard live."] },
+    { do: "Design question. Sketch cache-aside for `GetCustomer(id)` in C#: what happens on a read, and what happens when the customer is updated?",
+      ans: ["Read: try the cache first; if it's missing, load from the database, store it with an expiry, then return it. Update: write to the database, then **delete** the cache key so the next read reloads it.",
+            "Delete instead of updating the cache: it avoids two concurrent saves leaving the older value in the cache."],
+      ansCode: `async Task<Customer> GetCustomer(int id)
+{
+    var key = $"customer:{id}";
+    var cached = await cache.GetAsync<Customer>(key);
+    if (cached != null) return cached;
+
+    var c = await db.Customers.FindAsync(id);
+    await cache.SetAsync(key, c, TimeSpan.FromMinutes(10));
+    return c;
+}
+
+async Task UpdateCustomer(Customer c)
+{
+    db.Update(c);
+    await db.SaveChangesAsync();
+    await cache.RemoveAsync($"customer:{c.Id}");
+}` }
+  ],
+  say: "I scale in order: fix queries and indexes, add caching, add read replicas, and shard by a key most queries include only when one server isn't enough. Each step costs something: stale reads, cache invalidation work, or cross-shard complexity.",
+  qs: [
+    { q: "A user updates their profile, refreshes, and sees old data. Reads go to a replica. Why?",
+      opts: ["Replication lag: the replica hasn't received the change yet", "A deadlock", "A missing index", "Normalization"], a: 0,
+      why: "Fix: read-your-own-writes from the main server for a short time after a save." },
+    { q: "A multi-tenant SaaS outgrows one database. Most natural shard key?",
+      opts: ["TenantId", "CreatedAt", "First letter of the email", "A random value per request"], a: 0,
+      why: "Most queries stay inside one tenant, so they hit one shard. CreatedAt would send all new writes to the newest shard." },
+    { q: "Best fit for session data and caching hot lookups?",
+      opts: ["Redis (key-value)", "A graph database", "A relational table with triggers", "A data warehouse"], a: 0,
+      why: "In-memory lookups by key, with built-in expiry." }
+  ]
+}
+];
+
+(function () {
+  const KEY = "iv2-" + PAGE_ID;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const codeHtml = s => esc(s.replace(/^\n+|\s+$/g, "")).replace(/(\/\/ .*|-- .*)$/gm, '<span class="c">$1</span>');
+  const codeBox = s => `<div class="codebox"><pre>${codeHtml(s)}</pre><button type="button" class="copy">Copy</button></div>`;
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function order(id, n) { const r = rng(hash(id)); const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  function blockHtml(b) {
+    if (b.t === "table") {
+      const cls = i => ["hl", "ok", "no", "dim", "wait"].find(k => (b[k] || []).includes(i)) || "";
+      return `<div class="blk">${b.label ? `<div class="blk-lbl">${esc(b.label)}</div>` : ""}<div class="tscroll"><table class="d"><thead><tr>${b.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${cls(i)}">${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    }
+    if (b.t === "tree") {
+      return `<div class="blk"><div class="blk-lbl">${esc(b.label || "")}</div><div class="tree">${b.levels.map((lev, li) => `<div class="tlev"><span class="lvl">${esc((b.names || ["root", "middle", "leaf"])[li] || "")}</span>${lev.map((n, ni) => `<span class="node${b.hl.includes(li + "-" + ni) ? " hl" : ""}">${esc(n)}</span>`).join("")}</div>`).join("")}</div></div>`;
+    }
+    if (b.t === "code") return `<div class="blk" style="flex:1 1 100%"><pre>${codeHtml(b.code)}</pre></div>`;
+    return "";
+  }
+  function quizCard(id, label, q, mono) {
+    const ord = order(id, q.opts.length);
+    let h = `<div class="q" id="q-${id}" data-id="${id}" data-status="open"><div class="q-num">${esc(label)}</div><p class="q-text">${md(q.q)}</p>`;
+    if (q.code) h += `<pre>${codeHtml(q.code)}</pre>`;
+    h += `<div class="opts" role="group" aria-label="Answers">`;
+    ord.forEach((oi, k) => { h += `<button type="button" class="opt${q.mono ? " mono" : ""}" data-o="${oi}"><span class="k">${"ABCD"[k]}</span><span class="v">${q.mono ? esc(q.opts[oi]) : md(q.opts[oi])}</span></button>`; });
+    return h + `</div><div class="why" hidden></div></div>`;
+  }
+
+  if (typeof LAB !== "undefined") {
+    document.getElementById("lab").innerHTML = `<div class="lab"><div class="kick">Before you start</div><h2>${esc(LAB.title)}</h2>${LAB.text.map(p => `<p>${md(p)}</p>`).join("")}${LAB.tips ? `<ul>${LAB.tips.map(t => `<li>${md(t)}</li>`).join("")}</ul>` : ""}${LAB.code ? codeBox(LAB.code) : ""}</div>`;
+  }
+
+  const all = [], steppers = [];
+  let html = "", tocHtml = "";
+  SECTIONS.forEach((s, si) => {
+    const n = String(si + 1).padStart(2, "0");
+    tocHtml += `<li><a href="#${s.id}"><span class="n">${n}</span>${esc(s.title)} <span class="st" data-st="${s.id}"></span></a></li>`;
+    html += `<section class="topic" id="${s.id}"><div class="topic-head"><span class="n">${n}</span><h2 class="t">${esc(s.title)}</h2></div><div class="learn">`;
+    html += `<div class="part problem"><div class="kick">1 · The problem</div>${s.problem.map(p => `<p>${md(p)}</p>`).join("")}</div>`;
+    if (s.predict) {
+      const id = s.id + "-p";
+      all.push({ id, sid: s.id, q: s.predict });
+      html += `<div class="part"><div class="kick">2 · Guess first</div><p class="intro" style="font-size:15px">Pick what you think happens. Wrong guesses are fine. They make the next part stick.</p><div class="qs">${quizCard(id, "Your guess", s.predict)}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">3 · How it works</div><ul class="model">${s.model.map(p => `<li>${md(p)}</li>`).join("")}</ul>${s.code ? `<pre>${codeHtml(s.code)}</pre>` : ""}</div>`;
+    if (s.steps) {
+      steppers.push({ id: s.id, steps: s.steps });
+      html += `<div class="part"><div class="kick">4 · Step through it</div><div class="stepper" data-stepper="${s.id}"><div class="st-title">${esc(s.steps.title)}</div><p class="st-cap"></p><div class="st-blocks"></div><div class="st-nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button><span class="dots"></span><span class="st-count"></span></div></div></div>`;
+    }
+    if (s.tryit && s.tryit.length) {
+      html += `<div class="part"><div class="kick">5 · ${esc(TRY_LABEL)}</div><div class="tasks">${s.tryit.map((t, ti) => `<div class="task"><div class="task-n">Task ${ti + 1}</div><p class="do">${md(t.do)}</p>${t.code ? codeBox(t.code) : ""}${t.look ? `<p style="font-size:15px;color:var(--muted)">${md(t.look)}</p>` : ""}<button type="button" class="reveal" aria-expanded="false">Show what you should see</button><div class="ans" hidden><span class="lbl">What you should see</span>${t.ans.map(p => `<p>${md(p)}</p>`).join("")}${t.ansCode ? `<pre>${codeHtml(t.ansCode)}</pre>` : ""}</div></div>`).join("")}</div></div>`;
+    }
+    html += `<div class="part"><div class="kick">6 · In the interview, say</div><div class="say">${md(s.say)}</div></div></div>`;
+    html += `<div class="part"><div class="kick">7 · Check your understanding</div><div class="qs">`;
+    s.qs.forEach((q, qi) => { const id = s.id + "-" + qi; all.push({ id, sid: s.id, q }); html += quizCard(id, `Q ${si + 1}.${qi + 1}`, q); });
+    html += `</div></div></section>`;
+  });
+  const host = document.getElementById("topics");
+  host.innerHTML = html;
+  document.getElementById("toc").innerHTML = tocHtml;
+
+  steppers.forEach(({ id, steps }) => {
+    const el = document.querySelector(`[data-stepper="${id}"]`);
+    let i = 0;
+    const cap = el.querySelector(".st-cap"), blocks = el.querySelector(".st-blocks"), prev = el.querySelector(".prev"), next = el.querySelector(".next"), dots = el.querySelector(".dots"), count = el.querySelector(".st-count");
+    dots.innerHTML = steps.frames.map(() => "<i></i>").join("");
+    function show() {
+      const f = steps.frames[i];
+      cap.innerHTML = md(f.cap);
+      blocks.innerHTML = (f.blocks || []).map(blockHtml).join("");
+      prev.disabled = i === 0;
+      next.textContent = i === steps.frames.length - 1 ? "Start again" : "Next";
+      count.textContent = `Step ${i + 1} of ${steps.frames.length}`;
+      [...dots.children].forEach((d, k) => d.classList.toggle("on", k <= i));
+    }
+    prev.addEventListener("click", () => { if (i > 0) { i--; show(); } });
+    next.addEventListener("click", () => { i = i === steps.frames.length - 1 ? 0 : i + 1; show(); });
+    show();
+  });
+
+  const byId = Object.fromEntries(all.map(x => [x.id, x]));
+  function paint(id) {
+    const el = document.getElementById("q-" + id), item = byId[id], chosen = state[id], why = el.querySelector(".why");
+    el.querySelectorAll(".opt").forEach(b => {
+      b.classList.remove("is-right", "is-wrong", "dim");
+      b.disabled = chosen !== undefined;
+      if (chosen === undefined) return;
+      const o = +b.dataset.o;
+      if (o === item.q.a) b.classList.add("is-right"); else if (o === chosen) b.classList.add("is-wrong"); else b.classList.add("dim");
+    });
+    if (chosen === undefined) { el.dataset.status = "open"; why.hidden = true; return; }
+    const ok = chosen === item.q.a;
+    el.dataset.status = ok ? "right" : "wrong";
+    why.innerHTML = `<span class="verdict ${ok ? "good" : "bad"}">${ok ? "Correct." : "Not quite."}</span> ${md(item.q.why)}`;
+    why.hidden = false;
+  }
+  let missedOnly = false;
+  function refresh() {
+    let answered = 0, right = 0; const per = {};
+    all.forEach(x => {
+      per[x.sid] = per[x.sid] || { t: 0, a: 0 }; per[x.sid].t++;
+      if (state[x.id] !== undefined) { answered++; per[x.sid].a++; if (state[x.id] === x.q.a) right++; }
+    });
+    document.getElementById("score").innerHTML = `<b>${answered}</b> of ${all.length} answered · <span class="ok">${right} correct</span>` + (answered ? ` · ${Math.round(right / answered * 100)}%` : "");
+    document.getElementById("fill").style.width = (answered / all.length * 100) + "%";
+    document.querySelectorAll("[data-st]").forEach(e => { const p = per[e.dataset.st]; e.textContent = p.a ? `${p.a}/${p.t}` : ""; });
+    let anyShown = false;
+    document.querySelectorAll("section.topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".q").forEach(q => { const hide = missedOnly && q.dataset.status !== "wrong"; q.hidden = hide; if (!hide) shown++; });
+      sec.querySelector(".learn").querySelectorAll(".part").forEach(p => { if (!p.querySelector(".q")) p.hidden = missedOnly; });
+      sec.querySelectorAll(".part").forEach(p => { if (p.querySelector(".q")) p.hidden = missedOnly && !p.querySelector('.q[data-status="wrong"]'); });
+      sec.hidden = missedOnly && shown === 0;
+      if (!sec.hidden) anyShown = true;
+    });
+    document.getElementById("empty").hidden = !(missedOnly && !anyShown);
+    document.querySelector(".toc").hidden = missedOnly;
+    document.getElementById("lab").hidden = missedOnly;
+  }
+  all.forEach(x => paint(x.id)); refresh();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !b.disabled) { const id = b.closest(".q").dataset.id; state[id] = +b.dataset.o; save(); paint(id); refresh(); return; }
+    const r = e.target.closest(".reveal");
+    if (r) { const a = r.nextElementSibling; a.hidden = !a.hidden; r.setAttribute("aria-expanded", String(!a.hidden)); r.textContent = a.hidden ? "Show what you should see" : "Hide answer"; return; }
+    const c = e.target.closest(".copy");
+    if (c) {
+      const pre = c.previousElementSibling, txt = pre.innerText;
+      const done = () => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy", 1500); };
+      const fallback = () => { const s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(pre); s.removeAllRanges(); s.addRange(rg); c.textContent = "Selected"; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
+    }
+  });
+  const mBtn = document.getElementById("missed");
+  mBtn.addEventListener("click", () => { missedOnly = !missedOnly; mBtn.setAttribute("aria-pressed", String(missedOnly)); refresh(); });
+  const rBtn = document.getElementById("reset"); let armed = false, timer;
+  rBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; rBtn.classList.add("arm"); rBtn.textContent = "Tap again to clear everything"; timer = setTimeout(() => { armed = false; rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; }, 4000); return; }
+    clearTimeout(timer); armed = false; state = {}; save(); rBtn.classList.remove("arm"); rBtn.textContent = "Reset all answers"; all.forEach(x => paint(x.id)); refresh();
+  });
+})();
+</script>
+
+</body></html>
