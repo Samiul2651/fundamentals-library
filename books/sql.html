@@ -171,7 +171,7 @@ footer { color: var(--muted); font-size: 14px; padding-block: 40px 48px; }
 <div class="wrap hero">
   <div class="eyebrow">Interview prep · SQL Server and databases</div>
   <h1>SQL Interview Workbook</h1>
-  <p class="intro">13 topics, explained from the ground up. Each one starts with the problem it solves, shows what the database does inside, lets you step through it, and gives you tasks to run yourself. The goal is to understand, so you can answer questions you've never seen.</p>
+  <p class="intro">14 topics, explained from the ground up. Each one starts with the problem it solves, shows what the database does inside, lets you step through it, and gives you tasks to run yourself. The goal is to understand, so you can answer questions you've never seen.</p>
   <ol class="path">
     <li><b>1</b>The problem</li><li><b>2</b>Guess first</li><li><b>3</b>How it works</li><li><b>4</b>Step through</li><li><b>5</b>Run it in SSMS</li><li><b>6</b>Say it</li><li><b>7</b>Check</li>
   </ol>
@@ -659,6 +659,110 @@ WITH (DROP_EXISTING = ON);` }
     { q: "Why not put an index on every column?",
       opts: ["Every write must update every index, so writes slow down and storage grows", "Indexes expire after a while", "SQL Server allows only 3", "It makes reads slower"], a: 0,
       why: "An insert into a table with 10 indexes is 11 tree updates." }
+  ]
+},
+/* ───────────────────────── BLOOM FILTERS ───────────────────────── */
+{
+  id: "bloom", title: "Bloom filters",
+  problem: [
+    "Many systems must answer \"is this key here?\" millions of times a second. Checking the disk or the network for every key is slow, and most of those checks come back \"no\".",
+    "A **Bloom filter** answers that question from a small bit array in memory. It can say **\"definitely not here\"** (always true) or **\"maybe here\"** (go and check for real). That one trick lets databases skip most useless disk reads."
+  ],
+  predict: {
+    q: "A Bloom filter says a key is **not** in the set. How sure can you be?",
+    opts: ["100% sure: a Bloom filter never gives a false \"no\"", "About 99% sure, depending on its size", "50% sure", "Not sure at all; you must check the disk anyway"], a: 0,
+    why: "Adding a key sets its bits to 1, and bits never go back to 0. So if any of a key's bits is 0, the key was never added. Only \"maybe yes\" answers can be wrong."
+  },
+  model: [
+    "**The parts**: a bit array of **m** bits, all 0 at the start, and **k** different hash functions. Each hash turns a key into one bit position (0 to m−1).",
+    "**Add a key**: run all k hashes and set those k bits to 1.",
+    "**Check a key**: run the same k hashes. If **any** bit is 0 → **definitely not** in the set. If **all** are 1 → **maybe** in the set, because other keys may have set those bits. That wrong \"maybe\" is a **false positive**.",
+    "**No false negatives, some false positives.** You trade a small, known error rate for a lot of saved memory. It never stores the keys themselves.",
+    "**You can't delete** from a normal Bloom filter: turning a bit back to 0 might also \"remove\" other keys that share it. A **counting Bloom filter** keeps small counters instead of bits so deletes work, at about 3–4× the memory. **Cuckoo filters** also support deletes.",
+    "**Sizing**, for n keys and a target false positive rate p: bits needed m = −n·ln(p) / (ln 2)², and the best number of hashes k = (m/n)·ln 2. In practice: **about 9.6 bits per key and 7 hashes for 1%**, about 14.4 bits per key and 10 hashes for 0.1%. Every extra ~4.8 bits per key cuts the error rate by 10×.",
+    "**Example**: 10 million keys at 1% → 10,000,000 × 9.585 ≈ 95.9 million bits ≈ **12 MB**. Storing the keys themselves would usually take hundreds of MB.",
+    "If you add more keys than you sized it for, the false positive rate climbs quickly. Size it for the final count, or rebuild it.",
+    "**Where databases use it**: LSM-tree stores (**Cassandra, RocksDB, LevelDB, HBase, ScyllaDB**) keep a Bloom filter for each on-disk file (SSTable). A read checks the filters first and opens only the files that say \"maybe\". RocksDB's usual setting is 10 bits per key (about 1% false positives). Cassandra lets you set the rate per table with `bloom_filter_fp_chance`.",
+    "**More places**: PostgreSQL has a `bloom` index extension for equality checks across many columns, and BRIN indexes support a Bloom option (PG 14+). Distributed and parallel hash joins send a Bloom or bitmap filter to the other side to drop rows that can't match early; SQL Server's Bitmap operator in parallel hash joins uses the same idea. Redis Stack has `BF.ADD` / `BF.EXISTS`. Caches and CDNs use one to skip caching \"one-hit wonders\", and sign-up pages use one for a quick \"is this username taken?\" pre-check."
+  ],
+  steps: {
+    title: "A 10-bit Bloom filter with 2 hash functions",
+    frames: [
+      { cap: "Start: 10 bits, all 0. Two hash functions h1 and h2 each map a key to a bit from 0 to 9.",
+        blocks: [T("Bit array", ["Bit", "Value", "Set by"], [["0","0",""],["1","0",""],["2","0",""],["3","0",""],["4","0",""],["5","0",""],["6","0",""],["7","0",""],["8","0",""],["9","0",""]])] },
+      { cap: "**Add \"cat\"**: h1(cat) = 3, h2(cat) = 7. Set bits 3 and 7 to 1.",
+        blocks: [T("Bit array", ["Bit", "Value", "Set by"], [["0","0",""],["1","0",""],["2","0",""],["3","1","cat"],["4","0",""],["5","0",""],["6","0",""],["7","1","cat"],["8","0",""],["9","0",""]], { hl: [3, 7] })] },
+      { cap: "**Add \"dog\"**: h1(dog) = 1, h2(dog) = 3. Bit 3 is already 1, which is fine: bits are shared. Now bits 1, 3 and 7 are set.",
+        blocks: [T("Bit array", ["Bit", "Value", "Set by"], [["0","0",""],["1","1","dog"],["2","0",""],["3","1","cat, dog"],["4","0",""],["5","0",""],["6","0",""],["7","1","cat"],["8","0",""],["9","0",""]], { hl: [1, 3] })] },
+      { cap: "**Check \"cow\"**: h1(cow) = 1, h2(cow) = 5. Bit 5 is 0, so \"cow\" was **definitely never added**. No disk read needed.",
+        blocks: [T("Bit array", ["Bit", "Value", "Set by"], [["0","0",""],["1","1","dog"],["2","0",""],["3","1","cat, dog"],["4","0",""],["5","0","← cow needs this"],["6","0",""],["7","1","cat"],["8","0",""],["9","0",""]], { ok: [1], no: [5] })] },
+      { cap: "**Check \"fox\"**: h1(fox) = 7, h2(fox) = 1. Both bits are 1 (set by cat and dog), so the filter says **\"maybe\"**. We never added fox: this is a **false positive**. The database does one wasted disk read and finds nothing.",
+        blocks: [T("Bit array", ["Bit", "Value", "Set by"], [["0","0",""],["1","1","dog ← fox"],["2","0",""],["3","1","cat, dog"],["4","0",""],["5","0",""],["6","0",""],["7","1","cat ← fox"],["8","0",""],["9","0",""]], { wait: [1, 7] })] },
+      { cap: "How likely was that? 3 of the 10 bits are 1. A new key needs both of its 2 bits to be 1: about 3/10 × 3/10 = **9%**. Real filters use about 10 bits per key instead of 5 per key, so the rate drops to about 1%.",
+        blocks: [T("Error rate", ["Bits per key (m/n)", "Best k", "False positive rate"], [["5 (this toy)", "about 3", "about 9–10%"], ["9.6", "7", "1%"], ["14.4", "10", "0.1%"]], { hl: [1] })] }
+    ]
+  },
+  tryit: [
+    { do: "Calculation (no SSMS). You will store 50 million user ids and want a 1% false positive rate. Work out: bits per key, total bits, size in MB, and the number of hash functions. Use bits per key = −ln(p) / (ln 2)².",
+      ans: ["Bits per key: −ln(0.01) / (ln 2)² = 4.605 / 0.4805 ≈ **9.585 bits**.",
+            "Total bits: 50,000,000 × 9.585 ≈ **479 million bits**.",
+            "Size: 479,000,000 ÷ 8 ≈ 59.9 million bytes ≈ **60 MB**.",
+            "Hash functions: k = 9.585 × ln 2 = 9.585 × 0.693 ≈ 6.6 → **7**."] },
+    { do: "Code it in Visual Studio. Write a small `BloomFilter` class in C# with a `bool[]` (or `BitArray`) of size m, a constructor taking m and k, `Add(string key)` and `MightContain(string key)`. Make k bit positions from two hash values. Add 1,000 words, then check 10,000 words you did NOT add and count how many say \"maybe\". Try m = 5,000, then m = 10,000.",
+      ans: ["A common trick: compute two hashes h1 and h2 once, then position i = (h1 + i × h2) mod m for i = 0 … k−1. This is called double hashing.",
+            "With 1,000 words, m = 10,000 (10 bits per key) and k = 7, about 0.8% of the 10,000 unseen words should say \"maybe\" (roughly 80). With m = 5,000 (5 bits per key, best k ≈ 3) it rises to about 9–10%.",
+            "You should never see a word you added come back as \"not present\"."],
+      ansCode: `using System.Collections;
+using System.Text;
+
+class BloomFilter
+{
+    private readonly BitArray bits;
+    private readonly int m, k;
+
+    public BloomFilter(int m, int k) { this.m = m; this.k = k; bits = new BitArray(m); }
+
+    private (uint, uint) Hashes(string key)
+    {
+        // FNV-1a gives h1; a different seed gives h2
+        uint h1 = 2166136261, h2 = 0x9747b28c;
+        foreach (byte b in Encoding.UTF8.GetBytes(key))
+        {
+            h1 = (h1 ^ b) * 16777619;
+            h2 = (h2 ^ b) * 0x5bd1e995;
+        }
+        return (h1, h2 | 1);   // make h2 odd so steps differ
+    }
+
+    public void Add(string key)
+    {
+        var (h1, h2) = Hashes(key);
+        for (int i = 0; i < k; i++) bits[(int)((h1 + (uint)i * h2) % (uint)m)] = true;
+    }
+
+    public bool MightContain(string key)
+    {
+        var (h1, h2) = Hashes(key);
+        for (int i = 0; i < k; i++)
+            if (!bits[(int)((h1 + (uint)i * h2) % (uint)m)]) return false;   // definitely not
+        return true;                                                       // maybe
+    }
+}` }
+  ],
+  say: "A Bloom filter is a bit array plus k hash functions that tests set membership in very little memory. To add a key you set its k bits; to check one, if any bit is 0 it's definitely absent, and if all are 1 it's only maybe present. So it has false positives but never false negatives, and you can't delete from a plain one. About 10 bits per key gives roughly a 1% false positive rate. LSM databases like Cassandra and RocksDB keep one per SSTable so a read can skip files that can't contain the key.",
+  qs: [
+    { q: "Which errors can a standard Bloom filter make?",
+      opts: ["False positives only (\"maybe\" when the key is absent)", "False negatives only", "Both false positives and false negatives", "No errors at all"], a: 0,
+      why: "Bits only go from 0 to 1, so an added key's bits are always 1. Only \"maybe\" answers can be wrong." },
+    { q: "Why can't you remove a key from a normal Bloom filter?",
+      opts: ["Its bits may be shared with other keys, so clearing them could make those keys look absent", "Hash functions can't be reversed", "The bit array is read-only after creation", "Deleting would make the filter bigger"], a: 0,
+      why: "Clearing a shared bit would cause false negatives. A counting Bloom filter (counters instead of bits) or a cuckoo filter supports deletes." },
+    { q: "In Cassandra or RocksDB, what does the Bloom filter on each SSTable save?",
+      opts: ["Disk reads of files that cannot contain the key", "CPU time for sorting", "Network calls between replicas", "Write-ahead log space"], a: 0,
+      why: "A read only opens the SSTables whose filters say \"maybe\", instead of searching every file on disk." },
+    { q: "You need about a 1% false positive rate. Roughly how much memory per key?",
+      opts: ["About 10 bits", "About 1 bit", "About 10 bytes", "The full size of the key"], a: 0,
+      why: "−ln(0.01) / (ln 2)² ≈ 9.6 bits per key, with about 7 hash functions. It never stores the keys themselves." }
   ]
 },
 /* ───────────────────────── 6. PERFORMANCE ───────────────────────── */
