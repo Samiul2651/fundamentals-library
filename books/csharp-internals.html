@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# Internals Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study handbook — plain words, short sentences, one idea per paragraph.
+   IDEA: a field manual for the runtime — every chapter ends with "say this in the interview" and a self-test.
+   PICTURE: a live memory map — stack frame, managed heap, a boxed int and an object header, labelled.
+   COLOUR and TYPE: white ground, ink #101418, slate, one warm yellow slab for "say this" boxes; Manrope + JetBrains Mono for code.
+   LAYOUT: title + memory map, then a single wrapping row of chapter links, then chapters in one readable column. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mute:light-dark(#4a5560,#a3adb8);--line:light-dark(#dfe3e8,#2a323b);--soft:light-dark(#f4f6f8,#171d23);--y:#ffd84a;--yink:#101418;--code:light-dark(#f6f7f9,#0b0f13);--blue:light-dark(#0a5cff,#6aa0ff);--red:light-dark(#c62a1f,#ff7b70);--green:light-dark(#00875a,#4fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.col{max-width:820px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:28px 0 8px;font-weight:700}
+p{margin:0 0 12px}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0}
+.stats b{font-size:26px;display:block;line-height:1}
+.stats span{color:var(--mute);font-size:14px}
+.prog{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;max-width:420px;border:1px solid var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
+nav.toc{border-block:1px solid var(--line);background:var(--bg);z-index:5}
+nav.toc .scroll{display:flex;flex-wrap:wrap;gap:6px;padding:10px max(5vw,16px);max-width:1340px;margin:0 auto;align-items:center}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--soft)}
+nav.toc a.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{font:16px Manrope,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px;width:220px;max-width:100%}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+section.ch{border-top:1px solid var(--line)}
+.num{color:var(--mute);font-weight:700;font-size:15px}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0 16px;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;position:relative}
+pre .c{color:var(--green)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--soft);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+.cp{position:absolute;top:8px;right:8px;font:600 12px Manrope,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:4px 8px;cursor:pointer}
+ul{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+.say{background:var(--y);color:var(--yink);border-radius:12px;padding:16px 18px;margin:18px 0}
+.say b{display:block;margin-bottom:4px}
+.say code{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.15);color:var(--yink)}
+.warn{border-left:4px solid var(--red);padding:8px 14px;background:var(--soft);border-radius:0 10px 10px 0;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0 18px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--soft)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.quiz{margin-top:24px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--soft)}
+.quiz h3{margin-top:0}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;min-height:28px;list-style-position:outside}
+summary:focus-visible,.cp:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ans{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.ask{display:block;margin:6px 0 2px;color:var(--mute);font-size:14px}
+.check{display:flex;align-items:center;gap:10px;margin-top:20px;font-weight:700;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;accent-color:#101418}
+.hidden{display:none}
+.grade{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute)}
+.grade button{min-height:40px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Manrope,sans-serif;cursor:pointer}
+.grade button.on.g{background:var(--green);border-color:var(--green);color:#fff}
+.grade button.on.m{background:var(--red);border-color:var(--red);color:#fff}
+summary .mk{font-size:13px;font-weight:700;margin-left:8px;padding:1px 8px;border-radius:20px;white-space:nowrap}
+summary .mk.g{color:var(--green);border:1px solid var(--green)}
+summary .mk.m{color:var(--red);border:1px solid var(--red)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}#q{width:100%}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>C# internals, from the type system to async/await</h1>
+   <p class="lead">One guide for interview prep. Each chapter explains how things really work, gives you a short answer to say out loud, and ends with self-test questions. The answers stay hidden until you open them.</p>
+   <div class="stats">
+    <div><b id="doneN">0 / 18</b><span>chapters you can explain</span></div>
+    <div><b id="ansN">0 / 113</b><span>questions answered</span></div>
+    <div><b id="okN">0</b><span>you got right</span></div>
+   </div>
+   <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+  <div class="fig" aria-label="Diagram: memory map of a running C# method">
+   <svg id="mem" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet" role="img">
+    <defs>
+     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+    </defs>
+    <g font-family="Manrope,sans-serif" font-size="13" fill="currentColor" style="color:var(--ink)">
+     <text x="20" y="24" font-weight="800" font-size="15">Stack (one per thread)</text>
+     <rect x="20" y="36" width="230" height="300" rx="10" fill="var(--soft)" stroke="var(--line)"/>
+     <text x="34" y="60" fill="var(--mute)" font-size="12">frame: Main()</text>
+     <rect x="34" y="70" width="202" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/>
+     <text x="46" y="94" font-family="JetBrains Mono,monospace" font-size="12.5">int x = 5</text><text x="200" y="94" font-weight="800">5</text>
+     <rect x="34" y="118" width="202" height="50" rx="6" fill="var(--bg)" stroke="var(--line)"/>
+     <text x="46" y="138" font-family="JetBrains Mono,monospace" font-size="12.5">Point p (struct)</text>
+     <text x="46" y="158" font-size="12" fill="var(--mute)">X=1  Y=2  stored inline</text>
+     <rect x="34" y="178" width="202" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/>
+     <text x="46" y="202" font-family="JetBrains Mono,monospace" font-size="12.5">Person c</text><circle cx="222" cy="197" r="5" fill="var(--blue)"/>
+     <rect x="34" y="226" width="202" height="38" rx="6" fill="var(--bg)" stroke="var(--line)"/>
+     <text x="46" y="250" font-family="JetBrains Mono,monospace" font-size="12.5">object o = x</text><circle cx="222" cy="245" r="5" fill="var(--blue)"/>
+     <text x="34" y="292" font-size="12" fill="var(--mute)">Popped when the method returns.</text>
+     <text x="34" y="310" font-size="12" fill="var(--mute)">No GC needed here.</text>
+
+     <text x="330" y="24" font-weight="800" font-size="15">Managed heap (GC owns it)</text>
+     <rect x="330" y="36" width="250" height="300" rx="10" fill="var(--soft)" stroke="var(--line)"/>
+     <rect x="346" y="60" width="218" height="122" rx="8" fill="var(--bg)" stroke="var(--line)"/>
+     <text x="358" y="80" font-weight="700">Person object</text>
+     <rect x="358" y="90" width="194" height="24" fill="var(--y)" rx="4"/><text x="366" y="107" fill="#101418" font-size="12">object header (8 bytes)</text>
+     <rect x="358" y="118" width="194" height="24" fill="#dfe8ff" rx="4"/><text x="366" y="135" fill="#101418" font-size="12">method table pointer (8 bytes)</text>
+     <rect x="358" y="146" width="194" height="24" fill="var(--soft)" stroke="var(--line)" rx="4"/><text x="366" y="163" font-size="12">fields: Name, Age</text>
+     <rect x="346" y="204" width="218" height="96" rx="8" fill="var(--bg)" stroke="var(--line)"/>
+     <text x="358" y="224" font-weight="700">Boxed int</text>
+     <rect x="358" y="234" width="194" height="20" fill="var(--y)" rx="4"/><text x="366" y="249" fill="#101418" font-size="11.5">header</text>
+     <rect x="358" y="256" width="194" height="20" fill="#dfe8ff" rx="4"/><text x="366" y="271" fill="#101418" font-size="11.5">method table (Int32)</text>
+     <text x="366" y="292" font-size="12">value: 5 (a copy)</text>
+     <path d="M227 197 C 280 197, 290 120, 344 120" fill="none" stroke="var(--blue)" stroke-width="2.2" marker-end="url(#ar)" style="color:var(--blue)"/>
+     <path d="M227 245 C 280 245, 290 250, 344 250" fill="none" stroke="var(--blue)" stroke-width="2.2" marker-end="url(#ar)" style="color:var(--blue)"/>
+     <text x="346" y="324" font-size="12" fill="var(--mute)">Freed later by the garbage collector.</text>
+    </g>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<nav class="toc bar" aria-label="Chapters">
+ <div class="scroll" id="toc">
+  <input id="q" type="search" placeholder="Filter chapters…" aria-label="Filter chapters">
+ </div>
+</nav>
+
+<main>
+
+<!-- 1 -->
+<section class="ch band" id="runtime" data-t="How C# runs">
+<div class="wrap col">
+<span class="num">Chapter 1</span>
+<h2>How C# code actually runs</h2>
+<p>C# is not turned straight into machine code. It goes through two steps.</p>
+<ul>
+ <li><b>Step 1, compile time.</b> The C# compiler (called Roslyn) turns your <code>.cs</code> files into <b>IL</b> (Intermediate Language) plus <b>metadata</b>. Both are stored in an <b>assembly</b>: a <code>.dll</code> or <code>.exe</code>.</li>
+ <li><b>Step 2, run time.</b> The <b>CLR</b> (Common Language Runtime) loads the assembly. The first time a method is called, the <b>JIT</b> (Just-In-Time compiler) turns that method's IL into real machine code for your CPU. The result is cached, so later calls are fast.</li>
+</ul>
+<h3>Words you should know</h3>
+<table class="stack">
+<thead><tr><th>Term</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>IL / CIL / MSIL</td><td>The CPU-independent bytecode the C# compiler produces. Same idea as Java bytecode.</td></tr>
+<tr><td>Metadata</td><td>Tables inside the assembly that describe every type, method, field and reference. Reflection reads this.</td></tr>
+<tr><td>CLR</td><td>The runtime: loads assemblies, runs the JIT, runs the garbage collector, checks type safety, handles exceptions and threads.</td></tr>
+<tr><td>JIT</td><td>Compiles IL to machine code, one method at a time, on first call.</td></tr>
+<tr><td>Tiered compilation</td><td>Default since .NET Core 3. Tier 0: compile fast with few optimizations. After a method is called about 30 times, recompile it at Tier 1 with full optimizations. Dynamic PGO (on by default from .NET 8) uses data from real runs to optimize better.</td></tr>
+<tr><td>ReadyToRun (R2R)</td><td>Ship pre-compiled machine code inside the dll so start-up is faster. The JIT can still replace it later.</td></tr>
+<tr><td>Native AOT</td><td>Compile the whole app to native code ahead of time. No JIT at run time, fast start, small memory. Limits: heavy reflection and runtime code generation do not work well.</td></tr>
+<tr><td>CTS / CLS</td><td>Common Type System: the rules for types all .NET languages share. Common Language Specification: the subset that every .NET language must support.</td></tr>
+<tr><td>BCL</td><td>Base Class Library: <code>System.*</code> namespaces like collections, IO, threading.</td></tr>
+<tr><td>Managed code</td><td>Code run by the CLR, with GC and type safety. Unmanaged code (C, C++, OS APIs) runs outside it.</td></tr>
+<tr><td>.NET Framework vs .NET</td><td>.NET Framework (up to 4.8.1) is Windows-only and in maintenance. .NET (Core, 5, 6, 7, 8, 9, 10) is cross-platform and the current one. .NET Standard was a shared API spec for both.</td></tr>
+</tbody></table>
+<div class="say"><b>Say this in the interview</b>"C# compiles to IL and metadata in an assembly. At run time the CLR loads it, and the JIT compiles each method to native code the first time it is called. Modern .NET uses tiered compilation, so it first compiles quickly, then recompiles hot methods with full optimization. With Native AOT you can skip the JIT completely."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Does the C# compiler output machine code?</summary><div class="ans">No. It outputs IL. The JIT turns IL into machine code at run time (unless you use Native AOT or ReadyToRun).</div></details>
+<details><summary>When is a method JIT-compiled?</summary><div class="ans">The first time it is called. Methods never called are never compiled.</div></details>
+<details><summary>Why is the first request to a .NET web app slower than the rest?</summary><div class="ans">Cold start: assemblies are loaded and methods are JIT-compiled for the first time. Later calls use cached machine code. ReadyToRun or Native AOT reduce this.</div></details>
+<details><summary>Name three jobs of the CLR.</summary><div class="ans">Any three of: JIT compilation, garbage collection, type safety checks, exception handling, thread management, assembly loading, security checks.</div></details>
+<details><summary>What is a downside of Native AOT?</summary><div class="ans">Dynamic features are limited: reflection over unknown types, <code>Reflection.Emit</code>, and dynamic assembly loading. Some libraries are not AOT-compatible. Builds are per platform.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="runtime"> I can explain this chapter</label>
+</div></section>
+
+<!-- 2 -->
+<section class="ch band" id="types" data-t="All data types">
+<div class="wrap col">
+<span class="num">Chapter 2</span>
+<h2>Every data type in C#</h2>
+<p>Every type in C# is either a <b>value type</b> or a <b>reference type</b>. All types inherit from <code>System.Object</code> in the end. Value types inherit from <code>System.ValueType</code>.</p>
+<p>C# keywords like <code>int</code> are just aliases. <code>int</code> is exactly <code>System.Int32</code>. <code>string</code> is exactly <code>System.String</code>.</p>
+
+<h3>Built-in value types (numbers, bool, char)</h3>
+<div class="scroll">
+<table>
+<thead><tr><th>Keyword</th><th>.NET type</th><th>Size</th><th>Range / precision</th><th>Default</th><th>Literal</th></tr></thead>
+<tbody>
+<tr><td><code>bool</code></td><td>Boolean</td><td class="n">1 byte</td><td>true / false</td><td>false</td><td><code>true</code></td></tr>
+<tr><td><code>byte</code></td><td>Byte</td><td class="n">1 byte</td><td>0 to 255</td><td>0</td><td><code>255</code></td></tr>
+<tr><td><code>sbyte</code></td><td>SByte</td><td class="n">1 byte</td><td>−128 to 127</td><td>0</td><td><code>-5</code></td></tr>
+<tr><td><code>short</code></td><td>Int16</td><td class="n">2 bytes</td><td>−32,768 to 32,767</td><td>0</td><td><code>100</code></td></tr>
+<tr><td><code>ushort</code></td><td>UInt16</td><td class="n">2 bytes</td><td>0 to 65,535</td><td>0</td><td><code>100</code></td></tr>
+<tr><td><code>int</code></td><td>Int32</td><td class="n">4 bytes</td><td>−2,147,483,648 to 2,147,483,647</td><td>0</td><td><code>42</code></td></tr>
+<tr><td><code>uint</code></td><td>UInt32</td><td class="n">4 bytes</td><td>0 to 4,294,967,295</td><td>0</td><td><code>42U</code></td></tr>
+<tr><td><code>long</code></td><td>Int64</td><td class="n">8 bytes</td><td>about ±9.2 × 10¹⁸</td><td>0</td><td><code>42L</code></td></tr>
+<tr><td><code>ulong</code></td><td>UInt64</td><td class="n">8 bytes</td><td>0 to about 1.8 × 10¹⁹</td><td>0</td><td><code>42UL</code></td></tr>
+<tr><td><code>nint</code> / <code>nuint</code></td><td>IntPtr / UIntPtr</td><td class="n">4 or 8 bytes</td><td>Matches the CPU (32 or 64 bit)</td><td>0</td><td>—</td></tr>
+<tr><td><code>char</code></td><td>Char</td><td class="n">2 bytes</td><td>One UTF-16 code unit, U+0000 to U+FFFF</td><td>'\0'</td><td><code>'A'</code></td></tr>
+<tr><td><code>float</code></td><td>Single</td><td class="n">4 bytes</td><td>±3.4 × 10³⁸, about 6–9 digits</td><td>0</td><td><code>1.5F</code></td></tr>
+<tr><td><code>double</code></td><td>Double</td><td class="n">8 bytes</td><td>±1.7 × 10³⁰⁸, about 15–17 digits</td><td>0</td><td><code>1.5</code> or <code>1.5D</code></td></tr>
+<tr><td><code>decimal</code></td><td>Decimal</td><td class="n">16 bytes</td><td>±7.9 × 10²⁸, 28–29 digits, base 10</td><td>0</td><td><code>1.5M</code></td></tr>
+<tr><td>(no keyword)</td><td>Half</td><td class="n">2 bytes</td><td>±65,504, about 3 digits</td><td>0</td><td>—</td></tr>
+<tr><td>(no keyword)</td><td>Int128 / UInt128</td><td class="n">16 bytes</td><td>.NET 7+</td><td>0</td><td>—</td></tr>
+</tbody></table>
+</div>
+
+<h3>Built-in reference types</h3>
+<table class="stack">
+<thead><tr><th>Keyword</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>object</code></td><td>System.Object. The base of every type. Any value can be stored in it (value types get boxed).</td></tr>
+<tr><td><code>string</code></td><td>System.String. Immutable sequence of UTF-16 chars. Reference type, but <code>==</code> compares content.</td></tr>
+<tr><td><code>dynamic</code></td><td>Compiled as <code>object</code>, but member access is checked at run time instead of compile time (uses the DLR). Mistakes become run-time errors.</td></tr>
+</tbody></table>
+
+<h3>Types you define yourself</h3>
+<table class="stack">
+<thead><tr><th>Kind</th><th>Value or reference</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>struct</code></td><td>Value</td><td>Copied on assignment. Good for small, immutable data (under ~16 bytes is a common rule of thumb).</td></tr>
+<tr><td><code>readonly struct</code></td><td>Value</td><td>All fields readonly. Lets the compiler skip hidden "defensive copies".</td></tr>
+<tr><td><code>ref struct</code></td><td>Value</td><td>Can only live on the stack. Example: <code>Span&lt;T&gt;</code>. Cannot be boxed, cannot be a class field, cannot be used across <code>await</code> (rules relaxed a little in C# 13).</td></tr>
+<tr><td><code>enum</code></td><td>Value</td><td>Named constants over an integer type. Default underlying type is <code>int</code>. <code>[Flags]</code> for bit sets.</td></tr>
+<tr><td><code>record struct</code></td><td>Value</td><td>Struct with generated value equality, <code>ToString</code>, deconstruct (C# 10).</td></tr>
+<tr><td>Tuple <code>(int, string)</code></td><td>Value</td><td>This is <code>System.ValueTuple</code>. Fields are mutable. The old <code>System.Tuple</code> class is a reference type.</td></tr>
+<tr><td><code>int?</code></td><td>Value</td><td>Means <code>Nullable&lt;int&gt;</code>: a struct with <code>HasValue</code> and <code>Value</code>.</td></tr>
+<tr><td><code>class</code></td><td>Reference</td><td>Lives on the heap. Supports inheritance.</td></tr>
+<tr><td><code>record</code> / <code>record class</code></td><td>Reference</td><td>Class with generated value equality, <code>with</code> expressions, <code>ToString</code> (C# 9).</td></tr>
+<tr><td><code>interface</code></td><td>Reference</td><td>A contract. Since C# 8 can have default method bodies and static members.</td></tr>
+<tr><td><code>delegate</code></td><td>Reference</td><td>A type-safe object that points to a method.</td></tr>
+<tr><td>Arrays <code>int[]</code></td><td>Reference</td><td>Always a reference type, even an array of ints. The ints are stored inside the array object on the heap.</td></tr>
+<tr><td>Pointers <code>int*</code></td><td>Neither (unmanaged)</td><td>Only in <code>unsafe</code> code. Not tracked by the GC.</td></tr>
+</tbody></table>
+
+<h3>Conversions and number traps</h3>
+<pre data-code>// Implicit (safe, widening): no data loss
+int i = 10;
+long l = i;
+double d = i;
+
+// Explicit (cast): may lose data
+double pi = 3.99;
+int t = (int)pi;              // 3  -> cast truncates, does not round
+
+// Overflow wraps silently by default
+int max = int.MaxValue;
+int x = max + 1;              // -2147483648
+int y = checked(max + 1);     // throws OverflowException
+
+// Integer division
+Console.WriteLine(7 / 2);     // 3
+Console.WriteLine(7 / 2.0);   // 3.5
+
+// Floating point is binary, so not exact
+Console.WriteLine(0.1 + 0.2 == 0.3);    // False
+Console.WriteLine(0.1m + 0.2m == 0.3m); // True (decimal is base 10)
+
+// Divide by zero
+// int:    1 / 0     -> DivideByZeroException
+// double: 1.0 / 0   -> Infinity
+// double: 0.0 / 0   -> NaN, and NaN == NaN is False
+
+// Parsing
+int a = int.Parse("12");            // throws on bad input
+bool ok = int.TryParse("ab", out int b);  // ok = false, b = 0, no exception
+int c = Convert.ToInt32(null);      // 0  (int.Parse(null) throws)</pre>
+
+<h3><code>var</code> vs <code>object</code> vs <code>dynamic</code></h3>
+<ul>
+ <li><code>var</code>: the compiler decides the type from the right side. Still fully static. <code>var x = 5;</code> is exactly <code>int x = 5;</code>.</li>
+ <li><code>object</code>: you can store anything, but you must cast to use it. Value types get boxed.</li>
+ <li><code>dynamic</code>: no compile-time checks. Calls are resolved at run time. Slower and riskier.</li>
+</ul>
+<div class="say"><b>Say this in the interview</b>"Value types hold their data directly and are copied on assignment: all the numeric types, bool, char, structs, enums, nullable types and value tuples. Reference types hold a reference to an object on the heap: classes, records, interfaces, delegates, arrays, string, object and dynamic. Use decimal for money because it is base 10 and exact for values like 0.1."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Is <code>int[]</code> a value type or reference type?</summary><div class="ans">Reference type. All arrays are reference types. The ints are stored inline inside the array object on the heap.</div></details>
+<details><summary>Is <code>string</code> a value type?</summary><div class="ans">No, it is a reference type. It just feels like a value type because it is immutable and <code>==</code> is overloaded to compare content.</div></details>
+<details><summary>What does <code>(int)2.9</code> give? What about <code>Math.Round(2.5)</code>?</summary><div class="ans"><code>(int)2.9</code> is 2 (truncates). <code>Math.Round(2.5)</code> is 2, because the default is "banker's rounding" (round half to even). Use <code>MidpointRounding.AwayFromZero</code> to get 3.</div></details>
+<details><summary>Size of <code>char</code> and <code>decimal</code>?</summary><div class="ans"><code>char</code> is 2 bytes (UTF-16). <code>decimal</code> is 16 bytes.</div></details>
+<details><summary>Why not use <code>double</code> for money?</summary><div class="ans"><code>double</code> is binary floating point, so values like 0.1 cannot be stored exactly and errors add up. <code>decimal</code> is base 10 and exact for decimal fractions.</div></details>
+<details><summary>What is <code>default(string)</code> and <code>default(int?)</code>?</summary><div class="ans">Both are <code>null</code>. For <code>int?</code>, null means <code>HasValue == false</code>.</div></details>
+<details><summary>Difference between <code>var</code> and <code>dynamic</code>?</summary><div class="ans"><code>var</code> is decided at compile time and fully type-checked. <code>dynamic</code> skips compile-time checks and resolves members at run time.</div></details>
+<details><summary>What happens with <code>byte b = 255; b++;</code>?</summary><div class="ans"><code>b</code> becomes 0. It wraps around (unchecked by default).</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="types"> I can explain this chapter</label>
+</div></section>
+
+<!-- 3 -->
+<section class="ch band" id="memory" data-t="Stack, heap, value vs reference">
+<div class="wrap col">
+<span class="num">Chapter 3</span>
+<h2>Stack, heap, and value vs reference types</h2>
+<p><b>A value type variable holds the data itself.</b> A reference type variable holds a reference (an address) that points to an object on the managed heap.</p>
+<div class="warn"><b>The common myth:</b> "value types live on the stack, reference types live on the heap." This is only half true. <b>A value type lives wherever its container lives.</b> A local <code>int</code> is on the stack (or in a CPU register). An <code>int</code> field inside a class object is on the heap, inside that object. A local captured by a lambda or used across an <code>await</code> is moved to the heap too.</div>
+
+<h3>The stack</h3>
+<ul>
+ <li>One stack per thread. Default size is about 1 MB on Windows (often 8 MB on Linux for the main thread).</li>
+ <li>Each method call pushes a <b>frame</b> holding its locals and parameters. Returning pops it. Very fast, no GC needed.</li>
+ <li>Too much recursion causes <code>StackOverflowException</code>. You cannot catch it; the process dies.</li>
+</ul>
+<h3>The managed heap</h3>
+<ul>
+ <li>Shared by all threads. Objects created with <code>new</code> on a class go here.</li>
+ <li>Allocating is very fast: the runtime just moves a pointer forward ("bump allocation").</li>
+ <li>Freeing is done by the garbage collector (Chapter 7).</li>
+</ul>
+<h3>What a heap object looks like (64-bit)</h3>
+<ul>
+ <li><b>Object header</b> (8 bytes): used for locking (<code>lock</code>), the hash code, and GC flags.</li>
+ <li><b>Method table pointer</b> (8 bytes): points to the type's info: its methods, its vtable for virtual calls, its base type. This is how <code>GetType()</code> and virtual dispatch work.</li>
+ <li><b>Fields</b>. The smallest object is 24 bytes, even with no fields.</li>
+</ul>
+<h3>Copy behavior</h3>
+<pre data-code>struct PointS { public int X; }
+class  PointC { public int X; }
+
+var s1 = new PointS { X = 1 };
+var s2 = s1;          // copies the whole struct
+s2.X = 99;
+Console.WriteLine(s1.X);   // 1   -> s1 not changed
+
+var c1 = new PointC { X = 1 };
+var c2 = c1;          // copies only the reference
+c2.X = 99;
+Console.WriteLine(c1.X);   // 99  -> same object</pre>
+<h3>Struct trap: mutating a copy</h3>
+<pre data-code>var list = new List&lt;PointS&gt; { new PointS { X = 1 } };
+// list[0].X = 5;      // compile error: list[0] returns a COPY
+
+var p = list[0];
+p.X = 5;               // changes the copy only
+Console.WriteLine(list[0].X);   // 1</pre>
+<p>This is why structs should usually be immutable (<code>readonly struct</code>).</p>
+<h3>When to pick a struct over a class</h3>
+<ul>
+ <li>Small (a few fields), logically a single value (a point, money, a date range).</li>
+ <li>Immutable.</li>
+ <li>Not boxed often. Created in large numbers where avoiding heap allocations matters.</li>
+</ul>
+<div class="say"><b>Say this in the interview</b>"A value type stores its data inline, wherever it is declared. A reference type stores a pointer to an object on the managed heap. So it's not really 'structs on the stack': a struct field inside a class is on the heap. Assigning a struct copies all of it; assigning a class copies only the reference. Every heap object has a header and a method table pointer, so even an empty object takes 24 bytes on 64-bit."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Where does an <code>int</code> field of a class live?</summary><div class="ans">On the heap, inside the class's object.</div></details>
+<details><summary>Where does a local <code>int</code> live if a lambda captures it?</summary><div class="ans">On the heap. The compiler moves captured locals into a hidden "closure" class object.</div></details>
+<details><summary>What is in the object header and method table pointer?</summary><div class="ans">Header: sync block index (for <code>lock</code>), cached hash code, GC bits. Method table pointer: the type info, including the vtable used for virtual calls.</div></details>
+<details><summary>Why can you not catch <code>StackOverflowException</code>?</summary><div class="ans">The thread has no stack left to run a handler. Since .NET 2.0 the runtime simply kills the process.</div></details>
+<details><summary>Can a struct inherit from another struct?</summary><div class="ans">No. Structs are sealed. They can implement interfaces, but they cannot inherit from a class or struct (they all inherit from <code>ValueType</code>).</div></details>
+<details><summary>Can a struct have a parameterless constructor?</summary><div class="ans">Since C# 10, yes. But <code>default(T)</code> and new arrays still give all-zero structs and do not call it.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="memory"> I can explain this chapter</label>
+</div></section>
+
+<!-- 4 -->
+<section class="ch band" id="boxing" data-t="Boxing and unboxing">
+<div class="wrap col">
+<span class="num">Chapter 4</span>
+<h2>Boxing and unboxing</h2>
+<p><b>Boxing</b> = turning a value type into an <code>object</code> (or an interface). The runtime allocates a new object on the heap and <b>copies</b> the value into it.</p>
+<p><b>Unboxing</b> = getting the value back out. The runtime checks the type, then copies the value out.</p>
+<pre data-code>int x = 5;
+object o = x;      // boxing: new heap object, copy of 5
+x = 10;
+Console.WriteLine(o);    // 5  (the box has its own copy)
+
+int y = (int)o;    // unboxing: type check + copy
+
+long z = (long)o;  // InvalidCastException!
+                   // you must unbox to the EXACT type (int)
+long z2 = (long)(int)o;  // OK: unbox to int, then convert</pre>
+<h3>Why it matters</h3>
+<ul>
+ <li>Every box is a heap allocation. More allocations means more GC work.</li>
+ <li>It hides in common code.</li>
+</ul>
+<h3>Where boxing hides</h3>
+<ul>
+ <li>Old non-generic collections: <code>ArrayList</code>, <code>Hashtable</code>.</li>
+ <li>Passing a struct to a parameter of type <code>object</code> or an interface type, e.g. <code>IComparable c = 5;</code>.</li>
+ <li><code>string.Format("{0}", 5)</code> and <code>Console.WriteLine("{0}", i)</code> overloads that take <code>object</code>. (Modern string interpolation avoids this.)</li>
+ <li>Calling <code>GetType()</code> on a struct, or calling <code>ToString()</code>/<code>Equals</code> on a struct that does not override them.</li>
+ <li>Using a struct as a key when it does not implement <code>IEquatable&lt;T&gt;</code>.</li>
+</ul>
+<p><b>Fix:</b> use generics (<code>List&lt;int&gt;</code>), implement <code>IEquatable&lt;T&gt;</code> on structs, and use generic constraints like <code>where T : IComparable&lt;T&gt;</code>.</p>
+<div class="say"><b>Say this in the interview</b>"Boxing wraps a value type in a heap object and copies the value in; unboxing checks the exact type and copies it back out. It costs an allocation and GC pressure. Generics were added largely to avoid boxing in collections."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Predict: <code>object a = 1; object b = 1; Console.WriteLine(a == b);</code></summary><div class="ans"><b>False.</b> Two separate boxes. <code>==</code> on <code>object</code> compares references. <code>a.Equals(b)</code> would be True.</div></details>
+<details><summary>Does <code>List&lt;int&gt;</code> box its items?</summary><div class="ans">No. Generics over value types get their own specialized code, so ints are stored raw in an <code>int[]</code>.</div></details>
+<details><summary>Does <code>ArrayList.Add(5)</code> box?</summary><div class="ans">Yes. <code>ArrayList</code> stores <code>object</code>.</div></details>
+<details><summary>Why does casting a boxed int to long throw?</summary><div class="ans">Unboxing must be to the exact type that was boxed. Unbox to <code>int</code> first, then convert.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="boxing"> I can explain this chapter</label>
+</div></section>
+
+<!-- 5 -->
+<section class="ch band" id="strings" data-t="Strings">
+<div class="wrap col">
+<span class="num">Chapter 5</span>
+<h2>Strings under the hood</h2>
+<ul>
+ <li><code>string</code> is a <b>reference type</b>, <b>sealed</b>, and <b>immutable</b>. Any "change" creates a new string.</li>
+ <li>Stored as UTF-16, 2 bytes per <code>char</code>. Some emoji take 2 chars (a "surrogate pair"), so <code>"😀".Length</code> is 2.</li>
+ <li><code>==</code> is overloaded to compare content. <code>string</code> and <code>String</code> are the same type.</li>
+ <li><b>Interning:</b> the runtime keeps one shared copy of each string literal. <code>string.Intern(s)</code> adds strings by hand.</li>
+</ul>
+<h3>Why immutable?</h3>
+<ul>
+ <li>Safe to share between threads with no locks.</li>
+ <li>Safe as a dictionary key: the hash code never changes.</li>
+ <li>Makes interning possible.</li>
+</ul>
+<h3>String building</h3>
+<pre data-code>// Bad: each += makes a new string and copies all old chars
+string s = "";
+for (int i = 0; i &lt; 10000; i++) s += i;   // O(n^2) work, lots of garbage
+
+// Good: StringBuilder keeps a growable buffer
+var sb = new StringBuilder();
+for (int i = 0; i &lt; 10000; i++) sb.Append(i);
+string result = sb.ToString();
+
+// Interning demo
+string a = "hello";
+string b = "hello";
+Console.WriteLine(ReferenceEquals(a, b));   // True  (same interned literal)
+
+string c = new string("hello".ToCharArray());
+Console.WriteLine(a == c);                  // True  (content)
+Console.WriteLine(ReferenceEquals(a, c));   // False (different object)</pre>
+<h3>Good habits</h3>
+<ul>
+ <li>A few concatenations in one expression are fine: the compiler turns <code>a + b + c</code> into one <code>string.Concat</code>.</li>
+ <li>Use <code>StringBuilder</code> in loops.</li>
+ <li>Use <code>string.Equals(a, b, StringComparison.OrdinalIgnoreCase)</code> instead of <code>a.ToLower() == b.ToLower()</code> (no extra strings, no culture bugs).</li>
+ <li>Use <code>ReadOnlySpan&lt;char&gt;</code> and <code>AsSpan()</code> to slice without allocating.</li>
+ <li>Interpolation <code>$"{x}"</code> uses <code>DefaultInterpolatedStringHandler</code> since .NET 6, so it avoids boxing and is fast.</li>
+</ul>
+<div class="say"><b>Say this in the interview</b>"String is an immutable, sealed reference type stored as UTF-16. Every modification creates a new string, so in loops I use StringBuilder. Literals are interned, so equal literals share one object. Equality with == compares content because the operator is overloaded."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Predict: <code>string s = "a"; string t = s; s += "b"; Console.WriteLine(t);</code></summary><div class="ans"><b>a</b>. <code>s += "b"</code> makes a new string and points <code>s</code> at it. <code>t</code> still points at the old "a".</div></details>
+<details><summary>Difference between <code>""</code>, <code>string.Empty</code>, and <code>null</code>?</summary><div class="ans"><code>""</code> and <code>string.Empty</code> are the same empty string object. <code>null</code> means no object at all. Use <code>string.IsNullOrEmpty</code> or <code>IsNullOrWhiteSpace</code> to check.</div></details>
+<details><summary>Why is <code>s += x</code> in a loop slow?</summary><div class="ans">Each step allocates a new string and copies every previous character, so total work grows with the square of the length.</div></details>
+<details><summary>Is <code>StringBuilder</code> always better?</summary><div class="ans">No. For a few fixed pieces, <code>+</code> or interpolation is simpler and just as fast. StringBuilder wins when building in a loop or with many pieces.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="strings"> I can explain this chapter</label>
+</div></section>
+
+<!-- 6 -->
+<section class="ch band" id="params" data-t="Parameter passing ref out in">
+<div class="wrap col">
+<span class="num">Chapter 6</span>
+<h2>Parameter passing: by value, <code>ref</code>, <code>out</code>, <code>in</code></h2>
+<p><b>By default, everything in C# is passed by value.</b> For a reference type, the value that gets copied is the reference. So the method can change the object, but it cannot make the caller's variable point to a new object.</p>
+<pre data-code>void Change(List&lt;int&gt; list)
+{
+    list.Add(1);               // caller SEES this (same object)
+    list = new List&lt;int&gt;();    // caller does NOT see this (local copy of reference)
+    list.Add(2);
+}
+
+var nums = new List&lt;int&gt;();
+Change(nums);
+Console.WriteLine(nums.Count);   // 1
+
+void ChangeRef(ref List&lt;int&gt; list)
+{
+    list = new List&lt;int&gt; { 9 };   // caller's variable now points here
+}
+ChangeRef(ref nums);
+Console.WriteLine(nums[0]);      // 9</pre>
+<table class="stack">
+<thead><tr><th>Modifier</th><th>Meaning</th><th>Must be set before call?</th><th>Must be set inside method?</th></tr></thead>
+<tbody>
+<tr><td>(none)</td><td>Copy of the value (or of the reference)</td><td>Yes</td><td>No</td></tr>
+<tr><td><code>ref</code></td><td>Pass the variable itself. Read and write.</td><td>Yes</td><td>No</td></tr>
+<tr><td><code>out</code></td><td>Pass the variable to receive a result. Write first.</td><td>No</td><td>Yes</td></tr>
+<tr><td><code>in</code></td><td>Pass by reference, read-only. Avoids copying big structs.</td><td>Yes</td><td>Cannot write</td></tr>
+<tr><td><code>ref readonly</code></td><td>Like <code>in</code>, but the caller must say <code>ref</code> or <code>in</code> (C# 12).</td><td>Yes</td><td>Cannot write</td></tr>
+<tr><td><code>params</code></td><td>Variable number of arguments, collected into an array (or span/collection in C# 13).</td><td>—</td><td>—</td></tr>
+</tbody></table>
+<p>You can also <b>return</b> by reference: <code>ref int Find(int[] a)</code> returns a reference into the array, and <code>ref var x = ref Find(arr);</code> lets you write into it.</p>
+<div class="say"><b>Say this in the interview</b>"C# passes everything by value by default. For a reference type that means the reference is copied: the method can mutate the object, but reassigning the parameter doesn't affect the caller. ref passes the variable itself, out is for returning extra values and must be assigned, and in passes large structs by reference without letting the method modify them."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Predict: <code>void F(string s){ s = "x"; }</code> then <code>var a = "y"; F(a); Console.WriteLine(a);</code></summary><div class="ans"><b>y</b>. The reference is copied; reassigning <code>s</code> does not touch <code>a</code>. (And strings are immutable anyway.)</div></details>
+<details><summary>Difference between <code>ref</code> and <code>out</code>?</summary><div class="ans"><code>ref</code>: caller must initialize; method may read and write. <code>out</code>: caller need not initialize; method must assign before returning.</div></details>
+<details><summary>Why use <code>in</code>?</summary><div class="ans">To pass a big struct without copying it, while promising not to change it. Works best with <code>readonly struct</code>; otherwise the compiler may make hidden defensive copies.</div></details>
+<details><summary>Can async methods have <code>ref</code> or <code>out</code> parameters?</summary><div class="ans">No. Async methods (and iterators) cannot have <code>ref</code>, <code>out</code> or <code>in</code> parameters, because the locals move into a heap state machine.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="params"> I can explain this chapter</label>
+</div></section>
+
+<!-- 7 -->
+<section class="ch band" id="gc" data-t="Garbage collector IDisposable">
+<div class="wrap col">
+<span class="num">Chapter 7</span>
+<h2>The garbage collector, <code>IDisposable</code> and finalizers</h2>
+<h3>How the GC decides what is garbage</h3>
+<ol>
+ <li><b>Mark.</b> Start from the <b>roots</b>: local variables on every thread's stack, CPU registers, static fields, and GC handles. Follow every reference and mark each object reached as alive.</li>
+ <li><b>Sweep.</b> Anything not marked is garbage.</li>
+ <li><b>Compact.</b> Slide living objects together to remove gaps, and update every reference to them. This keeps allocation a simple pointer bump.</li>
+</ol>
+<p>The GC pauses managed threads for at least part of this work. Circular references are not a problem: if nothing from a root reaches the circle, it is all collected.</p>
+<h3>Generations</h3>
+<p>The idea: <b>most objects die young</b>. So collect young objects often and old objects rarely.</p>
+<table class="stack">
+<thead><tr><th>Area</th><th>What lives there</th><th>How often collected</th></tr></thead>
+<tbody>
+<tr><td>Gen 0</td><td>New objects</td><td>Very often, very cheap</td></tr>
+<tr><td>Gen 1</td><td>Survived one GC. A buffer between young and old.</td><td>Less often</td></tr>
+<tr><td>Gen 2</td><td>Long-lived objects (caches, singletons, statics)</td><td>Rarely. A "full GC", expensive.</td></tr>
+<tr><td>LOH (Large Object Heap)</td><td>Objects of 85,000 bytes or more (big arrays, big strings)</td><td>Only with Gen 2. Not compacted by default, so it can fragment.</td></tr>
+<tr><td>POH (Pinned Object Heap)</td><td>Objects allocated as pinned (.NET 5+)</td><td>With Gen 2. Never moved.</td></tr>
+</tbody></table>
+<h3>GC modes</h3>
+<ul>
+ <li><b>Workstation GC:</b> default for desktop apps. Fewer threads, smaller heaps.</li>
+ <li><b>Server GC:</b> default for ASP.NET Core. One heap and GC thread per CPU core. More throughput, more memory.</li>
+ <li><b>Background (concurrent) GC:</b> Gen 2 is collected while your threads keep running, so pauses are shorter.</li>
+</ul>
+<h3>Deterministic cleanup: <code>IDisposable</code> and <code>using</code></h3>
+<p>The GC only manages memory. It does not know when to close a file, a socket, or a database connection. For those, a type implements <code>IDisposable</code>, and you call <code>Dispose()</code>, usually through <code>using</code>.</p>
+<pre data-code>using (var file = File.OpenRead("a.txt"))
+{
+    // use file
+}   // file.Dispose() is called here, even if an exception happens
+
+// C# 8 using declaration: disposed at the end of the enclosing scope
+using var conn = new SqlConnection(cs);
+
+// async version for IAsyncDisposable
+await using var stream = new FileStream("a.txt", FileMode.Open);
+
+// The compiler turns "using" into:
+var f = File.OpenRead("a.txt");
+try { /* use f */ }
+finally { f?.Dispose(); }</pre>
+<h3>Finalizers</h3>
+<pre data-code>class NativeThing : IDisposable
+{
+    private IntPtr _handle;           // unmanaged resource
+    private bool _disposed;
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);    // finalizer no longer needed
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (_disposed) return;
+        if (disposing) { /* dispose other managed IDisposables */ }
+        /* free _handle (unmanaged) */
+        _disposed = true;
+    }
+
+    ~NativeThing() => Dispose(false);  // finalizer: safety net only
+}</pre>
+<ul>
+ <li>A finalizer (<code>~ClassName</code>) runs on a special <b>finalizer thread</b>, at an unknown time, after the GC finds the object dead.</li>
+ <li>Objects with finalizers survive at least one extra GC (they are promoted), so they cost more.</li>
+ <li>Most code should never write a finalizer. Wrap native handles in <code>SafeHandle</code> instead, which has one built in.</li>
+</ul>
+<h3>Yes, .NET can leak memory</h3>
+<ul>
+ <li><b>Event handlers not removed.</b> The publisher holds a reference to the subscriber through the delegate, so the subscriber can never be collected.</li>
+ <li>Static collections or caches that only grow.</li>
+ <li>Timers that are never disposed.</li>
+ <li>Closures capturing large objects by accident.</li>
+ <li>Not disposing unmanaged resources.</li>
+</ul>
+<div class="say"><b>Say this in the interview</b>"The GC is a generational, mark-and-compact collector. It marks everything reachable from roots — stack variables, statics, registers — and compacts the survivors. Gen 0 is collected often because most objects die young; Gen 2 holds long-lived objects; objects of 85 KB or more go to the Large Object Heap. The GC only handles memory, so for files, sockets and connections I implement or use IDisposable with a using statement. Finalizers are a slow safety net; SafeHandle is preferred."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>What are GC roots?</summary><div class="ans">Starting points the GC trusts as alive: locals and parameters on thread stacks, CPU registers, static fields, GC handles (including pinned handles), and objects waiting for finalization.</div></details>
+<details><summary>Why are there generations?</summary><div class="ans">Most objects die young. Collecting only Gen 0 is cheap and frees most garbage, so full collections can be rare.</div></details>
+<details><summary>When does an object go to the LOH?</summary><div class="ans">When it is 85,000 bytes or larger. For example a <code>byte[]</code> of 85,000 or a <code>double[]</code> of about 10,600 items.</div></details>
+<details><summary>Should you call <code>GC.Collect()</code>?</summary><div class="ans">Almost never. It forces an expensive full collection, can promote objects to older generations, and usually hurts performance. The GC tunes itself.</div></details>
+<details><summary>Difference between <code>Dispose</code> and a finalizer?</summary><div class="ans"><code>Dispose</code> is called by your code at a known time (deterministic). A finalizer is called by the GC's finalizer thread at an unknown time (non-deterministic), and only as a backup.</div></details>
+<details><summary>What does <code>GC.SuppressFinalize(this)</code> do?</summary><div class="ans">Tells the GC the object is already cleaned up, so it skips the finalizer. The object can then be freed in one GC instead of surviving an extra one.</div></details>
+<details><summary>Give a common cause of a memory leak in C#.</summary><div class="ans">Subscribing to an event on a long-lived object (e.g. a static event) and never unsubscribing. The publisher keeps the subscriber alive.</div></details>
+<details><summary>Does the GC handle circular references?</summary><div class="ans">Yes. It traces from roots, so unreachable cycles are collected. (Unlike reference counting.)</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="gc"> I can explain this chapter</label>
+</div></section>
+
+<!-- 8 -->
+<section class="ch band" id="oop" data-t="Classes, inheritance, virtual dispatch">
+<div class="wrap col">
+<span class="num">Chapter 8</span>
+<h2>Classes, inheritance and virtual dispatch</h2>
+<h3><code>virtual</code> / <code>override</code> vs <code>new</code></h3>
+<p><code>override</code> replaces the method in the type's <b>vtable</b> (the method table's list of virtual methods). The call is decided at <b>run time</b> by the real object type.</p>
+<p><code>new</code> only <b>hides</b> the base method. The call is decided at <b>compile time</b> by the variable's type.</p>
+<pre data-code>class Animal
+{
+    public virtual string Speak() => "...";
+    public string Name() => "Animal";
+}
+class Dog : Animal
+{
+    public override string Speak() => "Woof";
+    public new string Name() => "Dog";
+}
+
+Animal a = new Dog();
+Console.WriteLine(a.Speak());  // Woof    -> virtual: real type wins
+Console.WriteLine(a.Name());   // Animal  -> hidden: variable type wins
+
+Dog d = new Dog();
+Console.WriteLine(d.Name());   // Dog</pre>
+<h3>Abstract class vs interface</h3>
+<table class="stack">
+<thead><tr><th></th><th>Abstract class</th><th>Interface</th></tr></thead>
+<tbody>
+<tr><td>Inherit how many?</td><td>Only one base class</td><td>Many interfaces</td></tr>
+<tr><td>Fields / state</td><td>Yes</td><td>No instance fields (static ones allowed)</td></tr>
+<tr><td>Constructors</td><td>Yes</td><td>No</td></tr>
+<tr><td>Method bodies</td><td>Yes</td><td>Yes since C# 8 (default interface methods)</td></tr>
+<tr><td>Access modifiers</td><td>Any</td><td>Public by default; others allowed since C# 8</td></tr>
+<tr><td>Use for</td><td>"Is a" with shared code and state</td><td>"Can do" contract; works across unrelated types</td></tr>
+</tbody></table>
+<h3>Other keywords</h3>
+<ul>
+ <li><code>sealed</code>: no one can inherit this class (or override this method). Also lets the JIT turn virtual calls into direct calls (devirtualization), which is faster.</li>
+ <li><code>abstract</code>: cannot create instances; abstract members must be overridden.</li>
+ <li><code>static class</code>: only static members, cannot be created or inherited.</li>
+ <li><code>partial</code>: one class split across files (used by generated code).</li>
+ <li><b>Extension methods</b>: static methods with <code>this</code> on the first parameter. Just syntax sugar; compiled as a normal static call. They cannot access private members.</li>
+</ul>
+<h3>Access modifiers</h3>
+<table class="stack">
+<thead><tr><th>Modifier</th><th>Who can access</th></tr></thead>
+<tbody>
+<tr><td><code>public</code></td><td>Everyone</td></tr>
+<tr><td><code>private</code></td><td>Only the same type (default for class members)</td></tr>
+<tr><td><code>protected</code></td><td>Same type and derived types</td></tr>
+<tr><td><code>internal</code></td><td>Same assembly (default for top-level types)</td></tr>
+<tr><td><code>protected internal</code></td><td>Same assembly OR derived types</td></tr>
+<tr><td><code>private protected</code></td><td>Derived types AND in the same assembly</td></tr>
+<tr><td><code>file</code></td><td>Same source file only (C# 11, types only)</td></tr>
+</tbody></table>
+<h3><code>const</code> vs <code>readonly</code> vs <code>static readonly</code></h3>
+<ul>
+ <li><code>const</code>: compile-time value, implicitly static. Only primitives, strings, enums, null. <b>The value is copied into every assembly that uses it</b>, so changing it requires recompiling those assemblies.</li>
+ <li><code>readonly</code>: set at declaration or in a constructor. Can differ per instance.</li>
+ <li><code>static readonly</code>: set once per type, at run time. Can hold any type (e.g. a <code>HttpClient</code>).</li>
+</ul>
+<h3>Properties are methods</h3>
+<p><code>public int Age { get; set; }</code> compiles to a hidden backing field plus two methods <code>get_Age()</code> and <code>set_Age(int)</code>. <code>init</code> allows setting only during object creation. <code>required</code> (C# 11) forces callers to set it.</p>
+<h3>Construction order (tricky)</h3>
+<pre data-code>class Base
+{
+    private string b = Log("Base field");
+    static Base() { Log("Base static ctor"); }
+    public Base() { Log("Base ctor"); }
+    static string Log(string s) { Console.WriteLine(s); return s; }
+}
+class Derived : Base
+{
+    private string d = Log2("Derived field");
+    static Derived() { Console.WriteLine("Derived static ctor"); }
+    public Derived() { Console.WriteLine("Derived ctor"); }
+    static string Log2(string s) { Console.WriteLine(s); return s; }
+}
+new Derived();
+// Derived static ctor
+// Derived field
+// Base static ctor
+// Base field
+// Base ctor
+// Derived ctor</pre>
+<p>Rule: derived field initializers run <b>first</b>, then control goes to the base (its field initializers, then its constructor body), then back to the derived constructor body. Static constructors run once, before first use, and are thread-safe.</p>
+<div class="warn">Never call a virtual method from a constructor. The override runs before the derived constructor body has set its fields.</div>
+<div class="say"><b>Say this in the interview</b>"Virtual methods are dispatched at run time through the type's method table, so the real object type decides. The 'new' keyword just hides a member, so the compile-time type decides. I use an abstract class when types share state and code, and an interface for a contract many unrelated types can implement — C# has single class inheritance but multiple interface implementation."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Why can C# not inherit from two classes?</summary><div class="ans">To avoid the "diamond problem" (which base's version of a method or field wins?). Interfaces give the "multiple" part without shared state.</div></details>
+<details><summary>Can you override a non-virtual method?</summary><div class="ans">No. You can only hide it with <code>new</code>.</div></details>
+<details><summary>Why can changing a <code>public const</code> in a library cause bugs?</summary><div class="ans">Consumers have the old value baked in at their compile time. Until they recompile, they keep using the old value. Use <code>static readonly</code> for values that may change.</div></details>
+<details><summary>When does a static constructor run?</summary><div class="ans">Once per type (per AppDomain/process), automatically, before the first instance is created or any static member is used. You cannot call it yourself.</div></details>
+<details><summary>Why does <code>sealed</code> help performance?</summary><div class="ans">The JIT knows no override exists, so it can call the method directly and even inline it, instead of going through the vtable.</div></details>
+<details><summary>What is the difference between overloading and overriding?</summary><div class="ans">Overloading: same name, different parameters, chosen at compile time. Overriding: same signature in a derived class replacing a virtual method, chosen at run time.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="oop"> I can explain this chapter</label>
+</div></section>
+
+<!-- 9 -->
+<section class="ch band" id="equality" data-t="Equality, hashing, collections">
+<div class="wrap col">
+<span class="num">Chapter 9</span>
+<h2>Equality, hash codes, and how collections work inside</h2>
+<h3>Four ways to compare</h3>
+<ul>
+ <li><code>==</code>: for classes, compares references <b>unless the operator is overloaded</b> (string, records do overload it). For built-in value types, compares values. Custom structs do not have <code>==</code> unless you define it.</li>
+ <li><code>Equals()</code>: virtual. <code>Object.Equals</code> compares references. <code>ValueType.Equals</code> compares fields, using reflection if needed (slow). Override it for meaning.</li>
+ <li><code>ReferenceEquals(a, b)</code>: always reference comparison.</li>
+ <li><code>IEquatable&lt;T&gt;.Equals(T)</code>: strongly typed, no boxing. Collections use it.</li>
+</ul>
+<h3>The hash code contract</h3>
+<ul>
+ <li>If <code>a.Equals(b)</code> is true, then <code>a.GetHashCode() == b.GetHashCode()</code> <b>must</b> be true.</li>
+ <li>Equal hash codes do not mean equal objects (collisions happen).</li>
+ <li>Always override <code>Equals</code> and <code>GetHashCode</code> together. Use <code>HashCode.Combine(a, b)</code>.</li>
+ <li>Never change the fields used in the hash code while the object is a key in a dictionary or set. It becomes "lost".</li>
+</ul>
+<h3>Records give value equality for free</h3>
+<pre data-code>public record Person(string Name, int Age);
+
+var p1 = new Person("Sam", 25);
+var p2 = new Person("Sam", 25);
+Console.WriteLine(p1 == p2);                 // True  (value equality)
+Console.WriteLine(ReferenceEquals(p1, p2));  // False
+var p3 = p1 with { Age = 26 };               // copy with one change
+Console.WriteLine(p3);                       // Person { Name = Sam, Age = 26 }</pre>
+<h3>How <code>Dictionary&lt;K,V&gt;</code> works</h3>
+<ol>
+ <li>Call <code>key.GetHashCode()</code>.</li>
+ <li>Pick a bucket: hash modulo the bucket count (a prime number).</li>
+ <li>Each bucket points to a chain of entries (stored in one array, linked by index). Walk the chain and use <code>Equals</code> to find the exact key.</li>
+ <li>When full, the dictionary resizes to about double size and re-buckets everything.</li>
+</ol>
+<p>Average lookup is O(1). With a bad hash function (everything in one bucket), it becomes O(n). Not thread-safe for writes: use <code>ConcurrentDictionary</code>.</p>
+<h3>Collection internals cheat sheet</h3>
+<table class="stack">
+<thead><tr><th>Type</th><th>Inside</th><th>Key costs</th></tr></thead>
+<tbody>
+<tr><td><code>T[]</code></td><td>Fixed block of memory</td><td>Index O(1); cannot grow</td></tr>
+<tr><td><code>List&lt;T&gt;</code></td><td>An array + count. Capacity doubles when full.</td><td>Index O(1); Add amortized O(1); Insert/Remove in middle O(n); Contains O(n)</td></tr>
+<tr><td><code>Dictionary&lt;K,V&gt;</code></td><td>Buckets + entries array (hash table)</td><td>Get/Add/Remove O(1) average</td></tr>
+<tr><td><code>HashSet&lt;T&gt;</code></td><td>Hash table without values</td><td>Contains O(1) average</td></tr>
+<tr><td><code>SortedDictionary&lt;K,V&gt;</code></td><td>Red-black tree</td><td>O(log n), keeps keys sorted</td></tr>
+<tr><td><code>SortedList&lt;K,V&gt;</code></td><td>Two sorted arrays</td><td>Lookup O(log n), insert O(n), less memory</td></tr>
+<tr><td><code>LinkedList&lt;T&gt;</code></td><td>Doubly linked nodes</td><td>Insert/remove at a known node O(1); no indexing</td></tr>
+<tr><td><code>Queue&lt;T&gt;</code> / <code>Stack&lt;T&gt;</code></td><td>Circular array / array</td><td>Enqueue/Dequeue, Push/Pop O(1)</td></tr>
+<tr><td><code>PriorityQueue&lt;T,P&gt;</code></td><td>Array-based min-heap (.NET 6)</td><td>Enqueue/Dequeue O(log n)</td></tr>
+</tbody></table>
+<div class="say"><b>Say this in the interview</b>"For classes, == compares references unless overloaded; Equals can be overridden for value meaning. If I override Equals I must override GetHashCode so equal objects have equal hashes, otherwise Dictionary and HashSet break. Dictionary is a hash table: it hashes the key to a bucket and uses Equals within the bucket, giving O(1) average lookups."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>What happens if you override <code>Equals</code> but not <code>GetHashCode</code>?</summary><div class="ans">Two "equal" objects can land in different buckets, so <code>Dictionary</code>/<code>HashSet</code> will not find them or will store duplicates. The compiler also warns you.</div></details>
+<details><summary>Why is <code>List&lt;T&gt;.Add</code> "amortized" O(1)?</summary><div class="ans">Usually it just writes into free space. When full, it copies everything into an array twice as big (O(n)), but this happens rarely enough that the average per Add is constant.</div></details>
+<details><summary>How do you make a list with no extra resizing when you know the size?</summary><div class="ans">Pass the capacity: <code>new List&lt;T&gt;(1000)</code>.</div></details>
+<details><summary>Can two different objects have the same hash code?</summary><div class="ans">Yes. That is a collision. The dictionary then uses <code>Equals</code> to tell them apart.</div></details>
+<details><summary>Predict: <code>var s = new HashSet&lt;int[]&gt;{ new[]{1} }; Console.WriteLine(s.Contains(new[]{1}));</code></summary><div class="ans"><b>False</b>. Arrays use reference equality, so a new array is a different key.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="equality"> I can explain this chapter</label>
+</div></section>
+
+<!-- 10 -->
+<section class="ch band" id="generics" data-t="Generics and variance">
+<div class="wrap col">
+<span class="num">Chapter 10</span>
+<h2>Generics</h2>
+<p>Generics let you write code once for many types, with full type safety and no boxing.</p>
+<h3>How .NET implements them (reification)</h3>
+<ul>
+ <li>Unlike Java (which erases types), .NET keeps generic types at run time. <code>List&lt;int&gt;</code> and <code>List&lt;string&gt;</code> are real, different types. <code>typeof(T)</code> works inside generic code.</li>
+ <li>For <b>reference types</b>, the JIT makes <b>one shared copy</b> of the machine code (all references are the same size).</li>
+ <li>For <b>each value type</b>, the JIT makes a <b>separate, specialized copy</b>. That is why <code>List&lt;int&gt;</code> has no boxing and is fast.</li>
+ <li>Static fields are separate for each closed type: <code>Cache&lt;int&gt;.Count</code> and <code>Cache&lt;string&gt;.Count</code> are different fields.</li>
+</ul>
+<h3>Constraints</h3>
+<pre data-code>class Repo&lt;T&gt; where T : class, IEntity, new()  // reference type, implements IEntity, has a public parameterless ctor
+{
+    public T Create() =&gt; new T();
+}
+
+// Others:
+// where T : struct      -> non-nullable value type
+// where T : notnull     -> any non-nullable type
+// where T : unmanaged   -> struct with no references inside (can use pointers / stackalloc)
+// where T : BaseClass   -> must inherit BaseClass
+// where T : U           -> must be or derive from another type parameter
+// where T : allows ref struct   -> C# 13
+
+T Max&lt;T&gt;(T a, T b) where T : IComparable&lt;T&gt; =&gt; a.CompareTo(b) &gt;= 0 ? a : b;</pre>
+<h3>Covariance and contravariance (<code>out</code> and <code>in</code>)</h3>
+<ul>
+ <li><b>Covariance, <code>out T</code>:</b> T only comes <i>out</i>. So you can use a more specific type where a general one is expected. <code>IEnumerable&lt;string&gt;</code> can be assigned to <code>IEnumerable&lt;object&gt;</code>.</li>
+ <li><b>Contravariance, <code>in T</code>:</b> T only goes <i>in</i>. So you can use a more general type. <code>Action&lt;object&gt;</code> can be assigned to <code>Action&lt;string&gt;</code>.</li>
+ <li>Only for <b>interfaces and delegates</b>, and only with reference types.</li>
+ <li><code>List&lt;T&gt;</code> is <b>invariant</b>: <code>List&lt;string&gt;</code> is not a <code>List&lt;object&gt;</code>, because then you could add an int to a string list.</li>
+</ul>
+<pre data-code>IEnumerable&lt;object&gt; objs = new List&lt;string&gt;();   // OK (covariant)
+// List&lt;object&gt; bad = new List&lt;string&gt;();      // compile error (invariant)
+
+// Arrays are covariant too, but it is unsafe:
+object[] arr = new string[1];
+arr[0] = 5;     // ArrayTypeMismatchException at run time</pre>
+<div class="say"><b>Say this in the interview</b>"Generics in .NET are reified, so type info exists at run time. The JIT shares one code copy for all reference types and generates specialized code for each value type, so there's no boxing. Constraints restrict T. Variance with out and in applies to generic interfaces and delegates: IEnumerable of T is covariant, Action of T is contravariant, and List of T is invariant."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Difference between C# generics and Java generics?</summary><div class="ans">C# keeps generic type info at run time (reification) and specializes code for value types. Java erases types at compile time and can only use reference types (boxing for primitives).</div></details>
+<details><summary>Why is <code>IEnumerable&lt;T&gt;</code> covariant but <code>IList&lt;T&gt;</code> not?</summary><div class="ans"><code>IEnumerable&lt;T&gt;</code> only gives T out. <code>IList&lt;T&gt;</code> also takes T in (<code>Add</code>), which would let you add the wrong type.</div></details>
+<details><summary>What does <code>default(T)</code> return?</summary><div class="ans"><code>null</code> for reference types, zero/false/all-zero struct for value types.</div></details>
+<details><summary>If a generic class has a static field, how many copies exist?</summary><div class="ans">One per closed generic type, e.g. one for <code>Foo&lt;int&gt;</code> and another for <code>Foo&lt;string&gt;</code>.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="generics"> I can explain this chapter</label>
+</div></section>
+
+<!-- 11 -->
+<section class="ch band" id="delegates" data-t="Delegates, events, lambdas, closures">
+<div class="wrap col">
+<span class="num">Chapter 11</span>
+<h2>Delegates, events, lambdas and closures</h2>
+<h3>Delegates</h3>
+<ul>
+ <li>A delegate is an <b>object</b> that points to a method. It stores a <b>target</b> (the object, or null for static methods) and the <b>method</b>.</li>
+ <li>Every delegate type is a class that inherits from <code>MulticastDelegate</code>.</li>
+ <li>Delegates can hold many methods (an <b>invocation list</b>). <code>+=</code> adds, <code>-=</code> removes. Calling it runs all of them in order; the return value is the <b>last</b> one's.</li>
+ <li>Delegates are immutable: <code>+=</code> creates a new delegate.</li>
+ <li>Built-in ones: <code>Action&lt;...&gt;</code> (no return), <code>Func&lt;..., TResult&gt;</code> (returns), <code>Predicate&lt;T&gt;</code> (returns bool).</li>
+</ul>
+<h3>Events</h3>
+<p>An event is a delegate with protection. From outside the class you can only <code>+=</code> or <code>-=</code>. Only the owning class can invoke it or set it to null.</p>
+<pre data-code>public class Button
+{
+    public event EventHandler? Clicked;
+    public void Click() =&gt; Clicked?.Invoke(this, EventArgs.Empty);
+}
+
+var b = new Button();
+b.Clicked += (s, e) =&gt; Console.WriteLine("clicked");
+// b.Clicked = null;      // compile error outside the class
+// b.Clicked.Invoke(...)  // compile error outside the class</pre>
+<h3>Lambdas and closures</h3>
+<p>A lambda is compiled into a normal method. If it uses (captures) local variables, the compiler creates a hidden class (a <b>closure</b> or "display class"). The captured locals become fields of that class, so they move to the heap. The lambda captures the <b>variable</b>, not its value at that moment.</p>
+<pre data-code>int counter = 0;
+Action inc = () =&gt; counter++;
+inc(); inc();
+Console.WriteLine(counter);   // 2  (lambda shares the same variable)
+
+// What the compiler roughly generates:
+// class DisplayClass { public int counter; public void Inc() =&gt; counter++; }
+// var dc = new DisplayClass(); dc.counter = 0; Action inc = dc.Inc;</pre>
+<h3>The classic loop trap</h3>
+<pre data-code>var actions = new List&lt;Action&gt;();
+for (int i = 0; i &lt; 3; i++)
+    actions.Add(() =&gt; Console.Write(i));
+foreach (var a in actions) a();     // prints 333   (one shared i, now 3)
+
+var actions2 = new List&lt;Action&gt;();
+foreach (var j in new[] { 0, 1, 2 })
+    actions2.Add(() =&gt; Console.Write(j));
+foreach (var a in actions2) a();    // prints 012  (new j each loop, since C# 5)
+
+// Fix for the for loop: copy into a local inside the loop
+for (int i = 0; i &lt; 3; i++) { int copy = i; actions.Add(() =&gt; Console.Write(copy)); }</pre>
+<ul>
+ <li><code>static</code> lambdas (C# 9) cannot capture anything, which prevents hidden allocations.</li>
+ <li><b>Expression trees:</b> <code>Expression&lt;Func&lt;User,bool&gt;&gt;</code> stores the lambda as <b>data</b> (a tree), not as compiled code. Entity Framework reads that tree and turns it into SQL.</li>
+</ul>
+<div class="say"><b>Say this in the interview</b>"A delegate is a type-safe object pointing to one or more methods. An event wraps a delegate so outsiders can only subscribe and unsubscribe. A lambda that captures locals makes the compiler generate a closure class; the captured variables become heap fields, and the lambda sees the variable itself, not a snapshot — which is the reason for the classic for-loop capture bug."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Predict: <code>Func&lt;int&gt; f = () =&gt; 1; f += () =&gt; 2; Console.WriteLine(f());</code></summary><div class="ans"><b>2</b>. Both run; the last return value wins.</div></details>
+<details><summary>What is the difference between a delegate field and an event?</summary><div class="ans">An event restricts outside code to <code>+=</code> and <code>-=</code>. A public delegate field can be invoked or overwritten (<code>= null</code>) by anyone.</div></details>
+<details><summary>Why does a captured local live on the heap?</summary><div class="ans">The lambda may run after the method returns, when the stack frame is gone. So the compiler stores the variable in a closure object on the heap.</div></details>
+<details><summary>Why can events cause memory leaks?</summary><div class="ans">The event's delegate holds a reference to the subscriber object. If the publisher lives long (e.g. static) and you never <code>-=</code>, the subscriber is never collected.</div></details>
+<details><summary>Difference between <code>Func&lt;T,bool&gt;</code> and <code>Expression&lt;Func&lt;T,bool&gt;&gt;</code>?</summary><div class="ans">The first is compiled code you can run. The second is a data tree describing the code, which a provider like EF can translate to SQL.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="delegates"> I can explain this chapter</label>
+</div></section>
+
+<!-- 12 -->
+<section class="ch band" id="linq" data-t="IEnumerable, yield, LINQ">
+<div class="wrap col">
+<span class="num">Chapter 12</span>
+<h2><code>IEnumerable</code>, <code>yield</code> and LINQ</h2>
+<h3>How <code>foreach</code> works</h3>
+<pre data-code>foreach (var x in items) Console.WriteLine(x);
+
+// becomes roughly:
+var e = items.GetEnumerator();
+try
+{
+    while (e.MoveNext())
+    {
+        var x = e.Current;
+        Console.WriteLine(x);
+    }
+}
+finally { (e as IDisposable)?.Dispose(); }</pre>
+<p><code>foreach</code> only needs a <code>GetEnumerator()</code> method (duck typing). <code>List&lt;T&gt;</code> returns a <b>struct</b> enumerator, so there is no allocation. Changing a list while looping over it throws <code>InvalidOperationException</code>.</p>
+<h3><code>yield return</code> = a hidden state machine</h3>
+<pre data-code>IEnumerable&lt;int&gt; Numbers()
+{
+    Console.WriteLine("start");
+    yield return 1;
+    Console.WriteLine("middle");
+    yield return 2;
+}
+
+var seq = Numbers();          // prints NOTHING yet
+foreach (var n in seq)
+    Console.WriteLine(n);
+// start
+// 1
+// middle
+// 2</pre>
+<p>The compiler turns the method into a class with a <code>state</code> field and a <code>MoveNext()</code> method. Each <code>MoveNext</code> runs until the next <code>yield</code> and remembers where it stopped. Nothing runs until someone asks for the first item.</p>
+<h3>LINQ deferred execution</h3>
+<ul>
+ <li><b>Deferred</b> (lazy, returns a query): <code>Where</code>, <code>Select</code>, <code>OrderBy</code>, <code>Skip</code>, <code>Take</code>, <code>GroupBy</code>, <code>Distinct</code>…</li>
+ <li><b>Immediate</b> (runs now): <code>ToList</code>, <code>ToArray</code>, <code>ToDictionary</code>, <code>Count</code>, <code>Sum</code>, <code>First</code>, <code>Any</code>, <code>Max</code>, <code>foreach</code>.</li>
+</ul>
+<pre data-code>var list = new List&lt;int&gt; { 1, 2, 3 };
+var query = list.Where(x =&gt; x &gt; 1);   // not run yet
+list.Add(4);
+Console.WriteLine(query.Count());       // 3   -&gt; (2, 3, 4): runs now, sees the 4
+
+// Multiple enumeration trap: the work runs every time
+var expensive = GetUsers().Where(u =&gt; IsActive(u));
+var count = expensive.Count();   // runs everything once
+var first = expensive.First();   // runs again
+// Fix: var users = expensive.ToList();</pre>
+<h3><code>IEnumerable&lt;T&gt;</code> vs <code>IQueryable&lt;T&gt;</code></h3>
+<table class="stack">
+<thead><tr><th></th><th>IEnumerable&lt;T&gt;</th><th>IQueryable&lt;T&gt;</th></tr></thead>
+<tbody>
+<tr><td>Where it runs</td><td>In memory, in your app</td><td>Translated by a provider (e.g. EF Core to SQL, runs in the database)</td></tr>
+<tr><td>Lambdas are</td><td>Compiled delegates <code>Func&lt;&gt;</code></td><td>Expression trees <code>Expression&lt;Func&lt;&gt;&gt;</code></td></tr>
+<tr><td>Trap</td><td>Calling <code>AsEnumerable()</code> or <code>ToList()</code> too early loads the whole table into memory, then filters</td><td>Methods the provider cannot translate throw or run client-side</td></tr>
+</tbody></table>
+<h3>Collection interfaces</h3>
+<ul>
+ <li><code>IEnumerable&lt;T&gt;</code>: can loop over it. That's all.</li>
+ <li><code>ICollection&lt;T&gt;</code>: adds <code>Count</code>, <code>Add</code>, <code>Remove</code>, <code>Contains</code>.</li>
+ <li><code>IList&lt;T&gt;</code>: adds index access and <code>Insert</code>.</li>
+ <li><code>IReadOnlyList&lt;T&gt;</code> / <code>IReadOnlyCollection&lt;T&gt;</code>: read-only views; good return types.</li>
+</ul>
+<div class="say"><b>Say this in the interview</b>"foreach calls GetEnumerator and MoveNext. yield return makes the compiler generate a state machine, so iterators are lazy. Most LINQ operators are deferred: the query runs only when you enumerate it or call something like ToList or Count, and it runs again each time you enumerate. IEnumerable runs in memory with delegates; IQueryable builds expression trees that a provider like EF Core translates to SQL."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Predict: <code>var q = new[]{1,2,3}.Select(x =&gt; { Console.Write(x); return x; });</code> with nothing else. What prints?</summary><div class="ans">Nothing. <code>Select</code> is deferred and no one enumerated it.</div></details>
+<details><summary>Predict: <code>var q = list.Select(x=&gt;x*2); list.Clear(); Console.WriteLine(q.Count());</code></summary><div class="ans"><b>0</b>. The query runs at <code>Count()</code>, after the list was cleared.</div></details>
+<details><summary>Why is <code>db.Users.ToList().Where(u =&gt; u.Age &gt; 30)</code> bad?</summary><div class="ans"><code>ToList()</code> loads every user from the database into memory, then filters in C#. Put <code>Where</code> before <code>ToList</code> so it becomes SQL.</div></details>
+<details><summary>Why does modifying a list inside <code>foreach</code> throw?</summary><div class="ans">The list keeps a version number. The enumerator checks it on each <code>MoveNext</code> and throws if the list changed.</div></details>
+<details><summary><code>First()</code> vs <code>FirstOrDefault()</code> vs <code>Single()</code>?</summary><div class="ans"><code>First</code> throws if empty. <code>FirstOrDefault</code> returns default if empty. <code>Single</code> throws if there are zero or more than one items.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="linq"> I can explain this chapter</label>
+</div></section>
+
+<!-- 13 -->
+<section class="ch band" id="async" data-t="async await Task">
+<div class="wrap col">
+<span class="num">Chapter 13</span>
+<h2>async / await, explained fully</h2>
+<h3>1. What problem it solves</h3>
+<p>When code waits for I/O (a database, an HTTP call, a file), a normal blocking call keeps a thread stuck doing nothing. <code>async</code>/<code>await</code> lets the thread <b>go back and do other work</b> while waiting. In a web server this means fewer threads can handle many more requests. In a UI app it means the UI stays responsive.</p>
+<div class="warn"><b>async is not the same as parallel or multi-threaded.</b> An async method does not create a new thread. For pure I/O, there is usually <b>no thread at all</b> while waiting: the OS notifies .NET when the data arrives (I/O completion ports on Windows, epoll on Linux).</div>
+<h3>2. What a <code>Task</code> is</h3>
+<ul>
+ <li>A <code>Task</code> is an object that represents work that will finish later. <code>Task&lt;T&gt;</code> will also give a result.</li>
+ <li>It has a status (running, completed, faulted, canceled), holds the result or exception, and keeps a list of <b>continuations</b>: code to run when it finishes.</li>
+ <li>A Task is <b>not</b> a thread. It is a promise.</li>
+</ul>
+<h3>3. What the compiler does with <code>async</code></h3>
+<pre data-code>public async Task&lt;int&gt; GetLengthAsync(string url)
+{
+    Console.WriteLine("A");
+    string html = await _http.GetStringAsync(url);   // await point
+    Console.WriteLine("B");
+    return html.Length;
+}</pre>
+<p>The compiler rewrites this method into a <b>state machine</b> (a struct implementing <code>IAsyncStateMachine</code>). Roughly:</p>
+<ol>
+ <li>Your locals become fields of the state machine. There is a <code>state</code> field and a <code>MoveNext()</code> method that holds your code, cut into pieces at each <code>await</code>.</li>
+ <li>The method runs <b>synchronously</b> on the caller's thread until the first <code>await</code>. ("A" prints on the caller's thread.)</li>
+ <li>At <code>await</code>, it calls <code>GetAwaiter()</code> on the task and checks <code>IsCompleted</code>.
+  <ul>
+   <li>If already complete: it just continues, synchronously. No thread switch. (The "fast path".)</li>
+   <li>If not complete: it saves <code>state = 0</code>, moves the state machine to the heap (boxing it the first time), registers <code>MoveNext</code> as a continuation with <code>OnCompleted</code>, and <b>returns an incomplete Task to the caller</b>. The thread is now free.</li>
+  </ul></li>
+ <li>When the HTTP call finishes, the continuation runs <code>MoveNext()</code> again. It jumps to state 0, calls <code>GetResult()</code> (which returns the value or rethrows the exception), and keeps going. "B" prints.</li>
+ <li>At <code>return</code>, it completes the Task that the caller got earlier, which in turn runs <b>their</b> continuations.</li>
+</ol>
+<p>Anything with a <code>GetAwaiter()</code> method that returns an object with <code>IsCompleted</code>, <code>OnCompleted</code> and <code>GetResult</code> can be awaited. That is the "awaitable pattern".</p>
+<h3>4. Where does the code after <code>await</code> run?</h3>
+<ul>
+ <li>By default <code>await</code> captures the current <b><code>SynchronizationContext</code></b> (or <code>TaskScheduler</code>) and resumes there.</li>
+ <li>In <b>WinForms/WPF/MAUI</b>, the context is the UI thread, so code after <code>await</code> runs on the UI thread. That's why you can update controls.</li>
+ <li>In <b>old ASP.NET (Framework)</b>, there was a request context.</li>
+ <li>In <b>ASP.NET Core and console apps</b>, there is <b>no</b> SynchronizationContext. The continuation runs on any thread pool thread.</li>
+ <li><code>ConfigureAwait(false)</code> says "don't go back to the captured context; any thread is fine." Use it in <b>library code</b>. It avoids deadlocks and is a bit faster.</li>
+</ul>
+<h3>5. The classic deadlock</h3>
+<pre data-code>// WPF / WinForms button click (or old ASP.NET)
+private void Button_Click(object sender, EventArgs e)
+{
+    var text = GetDataAsync().Result;   // DEADLOCK
+    label.Text = text;
+}
+
+private async Task&lt;string&gt; GetDataAsync()
+{
+    await Task.Delay(1000);   // captures the UI context
+    return "done";            // wants to resume on the UI thread...
+}</pre>
+<ol>
+ <li>The UI thread calls <code>GetDataAsync()</code> and then blocks on <code>.Result</code>.</li>
+ <li>When the delay finishes, the continuation must run on the <b>UI thread</b>.</li>
+ <li>But the UI thread is blocked waiting for that very continuation. Neither can move.</li>
+</ol>
+<p><b>Fixes:</b> use <code>async</code> all the way (<code>private async void Button_Click</code> + <code>await</code>), or use <code>ConfigureAwait(false)</code> inside the library method. Never block on async code with <code>.Result</code>, <code>.Wait()</code> or <code>.GetAwaiter().GetResult()</code> where a context exists.</p>
+<h3>6. Exceptions</h3>
+<pre data-code>// Exception is stored in the Task, not thrown at the call
+Task t = ThrowsAsync();       // no exception here
+try { await t; }              // rethrown here, original exception type
+catch (InvalidOperationException ex) { }
+
+// .Wait() / .Result wrap it in AggregateException
+try { t.Wait(); }
+catch (AggregateException ae) { var inner = ae.InnerException; }
+
+// WhenAll: await throws only the FIRST exception
+var all = Task.WhenAll(task1, task2);
+try { await all; }
+catch { var every = all.Exception!.InnerExceptions; }   // all of them</pre>
+<h3>7. <code>async void</code>: avoid it</h3>
+<ul>
+ <li>The caller cannot <code>await</code> it, so cannot know when it finishes.</li>
+ <li>Exceptions are thrown on the SynchronizationContext or thread pool directly and usually <b>crash the process</b>. They cannot be caught by the caller.</li>
+ <li>Only use it for <b>event handlers</b>, where the signature must return void.</li>
+</ul>
+<h3>8. Running things at the same time</h3>
+<pre data-code>// Sequential: total ~ 2 seconds
+var a = await GetAAsync();    // 1s
+var b = await GetBAsync();    // 1s
+
+// Concurrent: total ~ 1 second
+Task&lt;int&gt; ta = GetAAsync();   // start both first
+Task&lt;int&gt; tb = GetBAsync();
+await Task.WhenAll(ta, tb);
+var a2 = ta.Result;           // safe here: already complete
+
+// First one to finish (e.g. timeout)
+var winner = await Task.WhenAny(GetAAsync(), Task.Delay(500));
+
+// .NET 6+: built-in timeout
+var r = await GetAAsync().WaitAsync(TimeSpan.FromSeconds(2));
+
+// Many items with a limit on concurrency (.NET 6+)
+await Parallel.ForEachAsync(urls, new ParallelOptions { MaxDegreeOfParallelism = 4 },
+    async (url, ct) =&gt; await DownloadAsync(url, ct));</pre>
+<h3>9. <code>Task.Run</code> and CPU work</h3>
+<ul>
+ <li><code>Task.Run(() =&gt; HeavyMath())</code> queues work to the <b>thread pool</b>. Use it for <b>CPU-bound</b> work you want off the UI thread.</li>
+ <li>Do not wrap I/O in <code>Task.Run</code>. Use the real async API (<code>ReadAsync</code>, <code>GetStringAsync</code>).</li>
+ <li>In ASP.NET Core, <code>Task.Run</code> inside a request usually helps nothing: it just moves work from one pool thread to another.</li>
+ <li><code>Task.Factory.StartNew</code> has trickier defaults (and with async lambdas it returns <code>Task&lt;Task&gt;</code>). Prefer <code>Task.Run</code>.</li>
+ <li><b>Thread pool starvation:</b> blocking calls (<code>.Result</code>, <code>Thread.Sleep</code>) inside async code use up pool threads. The pool adds threads slowly (about one or two per second), so a busy server can stall.</li>
+</ul>
+<h3>10. Cancellation</h3>
+<pre data-code>using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));   // auto-cancel after 5s
+
+async Task WorkAsync(CancellationToken ct)
+{
+    for (int i = 0; i &lt; 100; i++)
+    {
+        ct.ThrowIfCancellationRequested();   // you must check: cancellation is cooperative
+        await Task.Delay(100, ct);           // pass the token down
+    }
+}
+
+try { await WorkAsync(cts.Token); }
+catch (OperationCanceledException) { Console.WriteLine("canceled"); }</pre>
+<h3>11. <code>ValueTask</code></h3>
+<ul>
+ <li><code>Task</code> is a class, so every async method that completes allocates one (some common results are cached).</li>
+ <li><code>ValueTask&lt;T&gt;</code> is a struct. If the result is often ready right away (e.g. from a cache), it avoids the allocation.</li>
+ <li>Rules: await it <b>only once</b>, don't await it concurrently, and don't call <code>.Result</code> before it finishes. If you need more, call <code>.AsTask()</code>.</li>
+ <li>Default to <code>Task</code>. Use <code>ValueTask</code> only on hot paths after measuring.</li>
+</ul>
+<h3>12. Async streams</h3>
+<pre data-code>async IAsyncEnumerable&lt;int&gt; ReadPagesAsync()
+{
+    for (int page = 1; page &lt;= 3; page++)
+    {
+        await Task.Delay(100);     // e.g. fetch a page
+        yield return page;
+    }
+}
+
+await foreach (var p in ReadPagesAsync())
+    Console.WriteLine(p);</pre>
+<h3>13. Returning the task directly vs awaiting it</h3>
+<pre data-code>// Elided: slightly faster, no state machine
+Task&lt;string&gt; GetA() =&gt; _http.GetStringAsync(url);
+
+// But be careful with using/try:
+Task&lt;string&gt; Bad()
+{
+    using var client = new HttpClient();
+    return client.GetStringAsync(url);   // client disposed BEFORE the request finishes!
+}
+async Task&lt;string&gt; Good()
+{
+    using var client = new HttpClient();
+    return await client.GetStringAsync(url);   // waits, then disposes
+}</pre>
+<h3>14. Context that flows</h3>
+<ul>
+ <li><code>ExecutionContext</code> flows across <code>await</code> automatically. It carries <code>AsyncLocal&lt;T&gt;</code> values (used for things like logging scopes and request ids).</li>
+ <li><code>[ThreadStatic]</code> and <code>ThreadLocal&lt;T&gt;</code> do <b>not</b> follow you across awaits, because you may resume on another thread.</li>
+ <li>You <b>cannot</b> <code>await</code> inside a <code>lock</code> block. Use <code>SemaphoreSlim.WaitAsync()</code> instead.</li>
+</ul>
+<h3>Predict the output</h3>
+<pre data-code>static async Task Main()
+{
+    Console.WriteLine("1");
+    var t = DoAsync();
+    Console.WriteLine("3");
+    await t;
+    Console.WriteLine("5");
+}
+
+static async Task DoAsync()
+{
+    Console.WriteLine("2");
+    await Task.Delay(100);
+    Console.WriteLine("4");
+}</pre>
+<div class="say"><b>Say this in the interview</b>"async/await frees the thread while waiting for I/O; it isn't about creating threads. The compiler rewrites the method into a state machine. It runs synchronously until the first await on an incomplete task, then registers the rest as a continuation and returns a Task to the caller. When the awaited operation completes, the continuation resumes — on the captured SynchronizationContext if there is one, like a UI thread, otherwise on the thread pool. ConfigureAwait(false) skips returning to the context. Blocking with .Result on a thread that owns a context causes the classic deadlock. I avoid async void except for event handlers, use WhenAll for concurrency, pass CancellationTokens down, and use Task.Run only for CPU-bound work."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>What does the "Predict the output" code above print?</summary><div class="ans"><b>1 2 3 4 5</b>. <code>DoAsync</code> runs synchronously until its first await ("2"), then returns an incomplete task, so Main prints "3". After the delay, "4" prints, the task completes, and Main resumes to print "5".</div></details>
+<details><summary>Does <code>await</code> create a new thread?</summary><div class="ans">No. It registers a continuation. For I/O there is often no thread used while waiting.</div></details>
+<details><summary>What is the difference between <code>Task.Delay(1000)</code> and <code>Thread.Sleep(1000)</code>?</summary><div class="ans"><code>Thread.Sleep</code> blocks the thread for 1 second. <code>await Task.Delay</code> uses a timer and frees the thread; the continuation runs when the timer fires.</div></details>
+<details><summary>Why does <code>.Result</code> deadlock in WPF but not in an ASP.NET Core controller?</summary><div class="ans">WPF has a SynchronizationContext tied to the single UI thread, which is blocked. ASP.NET Core has no SynchronizationContext, so the continuation runs on another pool thread. (It is still bad practice: it wastes a thread and can starve the pool.)</div></details>
+<details><summary>When should you use <code>ConfigureAwait(false)</code>?</summary><div class="ans">In general-purpose library code that does not need the caller's context (no UI access, no HttpContext in old ASP.NET). In app code on ASP.NET Core it makes little difference.</div></details>
+<details><summary>What happens to an exception thrown in an <code>async void</code> method?</summary><div class="ans">It cannot be caught by the caller. It is raised on the SynchronizationContext or thread pool, and typically crashes the app.</div></details>
+<details><summary>If an async method has no <code>await</code> inside, what happens?</summary><div class="ans">It runs fully synchronously and returns a completed Task. The compiler warns you (CS1998).</div></details>
+<details><summary>Exception behavior of <code>await Task.WhenAll(t1, t2)</code> when both fail?</summary><div class="ans">The <code>await</code> throws only the first exception. All of them are in the WhenAll task's <code>.Exception.InnerExceptions</code>.</div></details>
+<details><summary>Why is <code>async</code> code "contagious" (async all the way)?</summary><div class="ans">To await an async method, the caller must be async too. Breaking the chain by blocking (<code>.Result</code>) risks deadlocks and wastes threads.</div></details>
+<details><summary>When would you use <code>ValueTask</code>?</summary><div class="ans">On a hot path where the result is usually available synchronously (e.g. cached), to avoid a Task allocation. Only await it once.</div></details>
+<details><summary>Can you use <code>await</code> inside <code>lock</code>? What instead?</summary><div class="ans">No (compile error). Monitor locks are tied to a thread, and after await you may be on a different thread. Use <code>SemaphoreSlim(1,1)</code> with <code>await WaitAsync()</code> and <code>Release()</code> in finally.</div></details>
+<details><summary>What does an async method's state machine store in its fields?</summary><div class="ans">The current state number, the method's locals and parameters, the awaiter for the current await, and an <code>AsyncTaskMethodBuilder</code> that creates and completes the returned Task.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="async"> I can explain this chapter</label>
+</div></section>
+
+<!-- 14 -->
+<section class="ch band" id="threads" data-t="Threading, locks, concurrency">
+<div class="wrap col">
+<span class="num">Chapter 14</span>
+<h2>Threads, the thread pool, and locking</h2>
+<h3>Thread vs ThreadPool vs Task</h3>
+<ul>
+ <li><b><code>Thread</code></b>: a real OS thread. Expensive to create (about 1 MB of stack reserved). Use only for long-running dedicated work.</li>
+ <li><b>ThreadPool</b>: a shared set of reusable worker threads managed by .NET. It grows and shrinks automatically ("hill climbing").</li>
+ <li><b><code>Task</code></b>: a higher-level unit of work. CPU tasks normally run on the thread pool.</li>
+ <li>Foreground threads keep the process alive; background threads (all pool threads) do not.</li>
+</ul>
+<h3>Race condition</h3>
+<pre data-code>int count = 0;
+Parallel.For(0, 100_000, _ =&gt; count++);
+Console.WriteLine(count);   // usually LESS than 100000
+
+// count++ is three steps: read, add 1, write. Two threads can read the same value.
+
+// Fix 1: atomic operation
+int safe = 0;
+Parallel.For(0, 100_000, _ =&gt; Interlocked.Increment(ref safe));
+
+// Fix 2: lock
+private readonly object _gate = new();
+lock (_gate) { count++; }</pre>
+<h3>What <code>lock</code> really is</h3>
+<pre data-code>lock (_gate) { /* work */ }
+
+// compiles to:
+bool taken = false;
+try
+{
+    Monitor.Enter(_gate, ref taken);
+    /* work */
+}
+finally
+{
+    if (taken) Monitor.Exit(_gate);
+}</pre>
+<ul>
+ <li>Uses the object header's sync block. That is why you can only lock on reference types.</li>
+ <li>Lock on a <b>private readonly object</b>. Never lock on <code>this</code>, <code>typeof(X)</code>, or a string: outside code can lock on the same thing and cause deadlocks.</li>
+ <li>It is re-entrant: the same thread can enter the same lock again.</li>
+ <li>.NET 9 adds <code>System.Threading.Lock</code>, a dedicated faster lock type that <code>lock</code> works with.</li>
+</ul>
+<h3>Deadlock</h3>
+<p>Thread 1 holds lock A and waits for B. Thread 2 holds B and waits for A. Both wait forever. <b>Fix:</b> always take locks in the same order, keep locks short, use timeouts (<code>Monitor.TryEnter</code>).</p>
+<h3>Sync tools</h3>
+<table class="stack">
+<thead><tr><th>Tool</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><code>lock</code> / <code>Monitor</code></td><td>One thread at a time, short sync sections</td></tr>
+<tr><td><code>Interlocked</code></td><td>Atomic increment, add, exchange, compare-exchange on one variable</td></tr>
+<tr><td><code>SemaphoreSlim</code></td><td>Allow N at a time; supports <code>WaitAsync</code> (works with async)</td></tr>
+<tr><td><code>ReaderWriterLockSlim</code></td><td>Many readers or one writer</td></tr>
+<tr><td><code>Mutex</code></td><td>Like lock but across processes (named), slower</td></tr>
+<tr><td><code>ManualResetEventSlim</code> / <code>AutoResetEvent</code></td><td>Signal other threads</td></tr>
+<tr><td><code>volatile</code></td><td>Stops the compiler/CPU from caching or reordering reads/writes of a field. Does not make <code>++</code> atomic.</td></tr>
+<tr><td><code>ConcurrentDictionary</code>, <code>ConcurrentQueue</code>, <code>ConcurrentBag</code></td><td>Thread-safe collections</td></tr>
+<tr><td><code>Channel&lt;T&gt;</code></td><td>Async producer/consumer queue</td></tr>
+<tr><td><code>Lazy&lt;T&gt;</code></td><td>Thread-safe one-time initialization</td></tr>
+</tbody></table>
+<h3>Thread-local data</h3>
+<ul>
+ <li><code>[ThreadStatic]</code> / <code>ThreadLocal&lt;T&gt;</code>: one value per thread.</li>
+ <li><code>AsyncLocal&lt;T&gt;</code>: one value per async flow; follows you across awaits.</li>
+</ul>
+<h3>Parallel work</h3>
+<ul>
+ <li><code>Parallel.For</code> / <code>Parallel.ForEach</code>: split CPU work across cores.</li>
+ <li>PLINQ: <code>items.AsParallel().Where(...)</code>.</li>
+ <li><b>Concurrency</b> = dealing with many things at once (can be one core, e.g. async I/O). <b>Parallelism</b> = doing many things at the same instant on many cores.</li>
+</ul>
+<div class="say"><b>Say this in the interview</b>"Creating threads is expensive, so most work runs on the thread pool through Tasks. A race condition happens when threads do read-modify-write on shared data; I fix it with Interlocked for single values, lock for small critical sections, and concurrent collections. lock is Monitor.Enter/Exit in try/finally on a private object. I can't await inside a lock, so for async code I use SemaphoreSlim."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Is <code>count++</code> thread-safe?</summary><div class="ans">No. It is read, increment, write. Use <code>Interlocked.Increment(ref count)</code>.</div></details>
+<details><summary>Why not <code>lock(this)</code>?</summary><div class="ans">Other code holding a reference to your object can lock on it too, causing unexpected blocking or deadlocks. Lock on a private object only you can see.</div></details>
+<details><summary>Is <code>Dictionary&lt;K,V&gt;</code> thread-safe?</summary><div class="ans">Safe for many readers if no one writes. Not safe with concurrent writes (it can corrupt and even loop forever). Use <code>ConcurrentDictionary</code> or a lock.</div></details>
+<details><summary>What does <code>ConcurrentDictionary.GetOrAdd(key, factory)</code> NOT guarantee?</summary><div class="ans">That the factory runs only once. Under a race, it can run more than once (only one result is stored). Wrap in <code>Lazy&lt;T&gt;</code> if the factory must run once.</div></details>
+<details><summary>Concurrency vs parallelism?</summary><div class="ans">Concurrency: managing many tasks in overlapping time (e.g. many awaits on one thread). Parallelism: running many tasks at the exact same time on multiple cores.</div></details>
+<details><summary>Does <code>volatile</code> make an operation atomic?</summary><div class="ans">No. It only guarantees visibility and ordering of reads and writes of that field.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="threads"> I can explain this chapter</label>
+</div></section>
+
+<!-- 15 -->
+<section class="ch band" id="exceptions" data-t="Exceptions">
+<div class="wrap col">
+<span class="num">Chapter 15</span>
+<h2>Exceptions</h2>
+<ul>
+ <li>All exceptions inherit from <code>System.Exception</code>. Common ones: <code>ArgumentException</code>, <code>ArgumentNullException</code>, <code>InvalidOperationException</code>, <code>NullReferenceException</code>, <code>IndexOutOfRangeException</code>, <code>KeyNotFoundException</code>, <code>InvalidCastException</code>, <code>OperationCanceledException</code>, <code>IOException</code>.</li>
+ <li><code>finally</code> always runs, except when the process is killed, on <code>StackOverflowException</code>, or on <code>Environment.FailFast</code>.</li>
+ <li>Throwing is <b>expensive</b> (it captures a stack trace and unwinds frames). Do not use exceptions for normal control flow. Use the <code>TryParse</code> / <code>TryGetValue</code> pattern.</li>
+</ul>
+<h3><code>throw;</code> vs <code>throw ex;</code></h3>
+<pre data-code>try { DoWork(); }
+catch (Exception ex)
+{
+    Log(ex);
+    throw;        // GOOD: keeps the original stack trace
+    // throw ex;  // BAD: resets the stack trace to this line
+    // throw new MyException("context", ex);  // OK: wrap, keep as InnerException
+}
+
+// Exception filter: decide without unwinding the stack
+catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound) { }
+
+// Order matters: most specific first
+try { }
+catch (FileNotFoundException) { }
+catch (IOException) { }
+catch (Exception) { }</pre>
+<h3>Predict the output</h3>
+<pre data-code>static int F()
+{
+    try { return 1; }
+    finally { Console.WriteLine("finally"); }
+}
+Console.WriteLine(F());</pre>
+<div class="say"><b>Say this in the interview</b>"I use 'throw;' to rethrow because 'throw ex;' resets the stack trace. I catch specific exceptions where I can handle them, and catch-all only at the edges, like global middleware. Exceptions are costly, so for expected failures I use Try-patterns. Exception filters with 'when' let me choose to catch without unwinding the stack."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>What does the "Predict the output" code print?</summary><div class="ans"><b>finally</b> then <b>1</b>. The return value is saved, <code>finally</code> runs, then the method returns 1.</div></details>
+<details><summary>Can <code>finally</code> change the returned value of an int?</summary><div class="ans">No. The value was already copied for return. (You also cannot write <code>return</code> inside <code>finally</code>; it's a compile error.)</div></details>
+<details><summary>Why are exception filters (<code>when</code>) useful?</summary><div class="ans">The filter runs before the stack unwinds, so if it returns false, the original stack is intact for debuggers and crash dumps. They also keep catch blocks clean.</div></details>
+<details><summary>What is wrong with <code>catch (Exception) { }</code>?</summary><div class="ans">It silently swallows every error, including bugs, hiding problems. Catch specific exceptions, or log and rethrow.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="exceptions"> I can explain this chapter</label>
+</div></section>
+
+<!-- 16 -->
+<section class="ch band" id="nulls" data-t="Nullable types">
+<div class="wrap col">
+<span class="num">Chapter 16</span>
+<h2>Null: <code>Nullable&lt;T&gt;</code> and nullable reference types</h2>
+<h3>Nullable value types</h3>
+<pre data-code>int? a = null;               // Nullable&lt;int&gt;: struct { bool HasValue; int Value; }
+Console.WriteLine(a.HasValue);       // False
+int b = a ?? 10;                     // 10   null-coalescing
+a ??= 5;                             // assign only if null
+int c = a.GetValueOrDefault();       // 5
+// int d = ((int?)null).Value;       // InvalidOperationException
+
+int? x = null;
+Console.WriteLine(x + 1);            // (empty) -&gt; lifted operators give null
+Console.WriteLine(x &gt; 0);            // False
+Console.WriteLine(x == null);        // True</pre>
+<p>Boxing a <code>Nullable&lt;T&gt;</code> is special: a null one boxes to <code>null</code>, a non-null one boxes to a plain boxed <code>T</code>.</p>
+<h3>Nullable reference types (C# 8+)</h3>
+<ul>
+ <li>Turned on with <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>. Default in new projects.</li>
+ <li><code>string</code> means "should not be null". <code>string?</code> means "may be null".</li>
+ <li>This is <b>compile-time only</b>. It adds warnings and attributes. At run time, <code>string</code> and <code>string?</code> are the same type, and null can still get in.</li>
+ <li><code>!</code> (null-forgiving operator) tells the compiler "trust me, not null". It does nothing at run time.</li>
+ <li><code>?.</code> null-conditional: <code>user?.Address?.City</code> returns null instead of throwing.</li>
+</ul>
+<div class="say"><b>Say this in the interview</b>"int? is Nullable of int, a struct with HasValue and Value. Nullable reference types are a compile-time feature: string? vs string just changes warnings; there's no runtime difference. I use ??, ??= and ?. to handle null safely."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Is <code>int?</code> a reference type?</summary><div class="ans">No. It is <code>Nullable&lt;int&gt;</code>, a struct.</div></details>
+<details><summary>Does <code>string?</code> create a different runtime type than <code>string</code>?</summary><div class="ans">No. It only affects compiler warnings (via attributes).</div></details>
+<details><summary>What is <code>null + 1</code> for <code>int?</code>?</summary><div class="ans"><code>null</code>. Arithmetic on nullable types is "lifted": if any operand is null, the result is null.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="nulls"> I can explain this chapter</label>
+</div></section>
+
+<!-- 17 -->
+<section class="ch band" id="modern" data-t="Span, records, pattern matching, modern C#">
+<div class="wrap col">
+<span class="num">Chapter 17</span>
+<h2>Performance types and modern C#</h2>
+<h3><code>Span&lt;T&gt;</code> and <code>Memory&lt;T&gt;</code></h3>
+<ul>
+ <li><code>Span&lt;T&gt;</code> is a <b>ref struct</b>: a pointer + a length that views a piece of memory. That memory can be an array, a stack buffer, a string, or native memory.</li>
+ <li>Slicing a span makes <b>no copy</b> and <b>no allocation</b>.</li>
+ <li>Because it is a ref struct, it can only live on the stack: not in class fields, not boxed, not captured by lambdas, not across <code>await</code>.</li>
+ <li><code>Memory&lt;T&gt;</code> is the heap-friendly version: can be stored in fields and used in async methods. Call <code>.Span</code> when you need to work on it.</li>
+</ul>
+<pre data-code>string date = "2026-12-02";
+ReadOnlySpan&lt;char&gt; span = date.AsSpan();
+int year  = int.Parse(span.Slice(0, 4));   // no substring allocated
+int month = int.Parse(span[5..7]);
+
+Span&lt;byte&gt; buffer = stackalloc byte[256];  // stack memory, no GC
+
+var pool = ArrayPool&lt;byte&gt;.Shared;          // reuse big arrays
+byte[] rented = pool.Rent(4096);
+try { /* use */ } finally { pool.Return(rented); }</pre>
+<h3>Pattern matching</h3>
+<pre data-code>string Describe(object o) =&gt; o switch
+{
+    null                       =&gt; "null",
+    int n when n &lt; 0           =&gt; "negative int",
+    int n                      =&gt; $"int {n}",
+    string { Length: 0 }       =&gt; "empty string",        // property pattern
+    string s                   =&gt; $"string {s}",
+    Point { X: 0, Y: 0 }       =&gt; "origin",
+    int[] and [1, .., var last] =&gt; $"starts with 1, ends {last}",  // list pattern (C# 11)
+    _                          =&gt; "something else"
+};
+
+if (o is not null and string { Length: &gt; 3 } s2) { }</pre>
+<h3>Other modern features to recognise</h3>
+<table class="stack">
+<thead><tr><th>Feature</th><th>Version</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Records</td><td>C# 9</td><td><code>record Person(string Name);</code></td></tr>
+<tr><td>init-only setters</td><td>C# 9</td><td><code>public int X { get; init; }</code></td></tr>
+<tr><td>Top-level statements</td><td>C# 9</td><td>A Program.cs with no Main method</td></tr>
+<tr><td>Target-typed new</td><td>C# 9</td><td><code>List&lt;int&gt; x = new();</code></td></tr>
+<tr><td>Global usings, file-scoped namespaces</td><td>C# 10</td><td><code>namespace App;</code></td></tr>
+<tr><td>Record structs</td><td>C# 10</td><td><code>record struct Point(int X, int Y);</code></td></tr>
+<tr><td>Raw string literals</td><td>C# 11</td><td><code>"""{"a":1}"""</code></td></tr>
+<tr><td><code>required</code> members</td><td>C# 11</td><td><code>public required string Name { get; init; }</code></td></tr>
+<tr><td>Generic math (static abstract interface members)</td><td>C# 11</td><td><code>T Add&lt;T&gt;(T a, T b) where T : INumber&lt;T&gt;</code></td></tr>
+<tr><td>Primary constructors for classes</td><td>C# 12</td><td><code>class Svc(ILogger log) { }</code></td></tr>
+<tr><td>Collection expressions</td><td>C# 12</td><td><code>int[] a = [1, 2, ..other];</code></td></tr>
+<tr><td><code>params</code> collections, new <code>Lock</code> type</td><td>C# 13</td><td><code>void F(params ReadOnlySpan&lt;int&gt; x)</code></td></tr>
+<tr><td><code>field</code> keyword, extension members</td><td>C# 14</td><td><code>set =&gt; field = value.Trim();</code></td></tr>
+</tbody></table>
+<div class="say"><b>Say this in the interview</b>"Span of T is a ref struct that gives a safe, zero-allocation view over any contiguous memory — arrays, strings, stack memory. Because it's stack-only, it can't be used in fields or across awaits; Memory of T is the version for those cases. For hot paths I combine Span, stackalloc and ArrayPool to cut GC pressure."</div>
+<div class="quiz"><h3>Self-test</h3>
+<details><summary>Why can't <code>Span&lt;T&gt;</code> be used in an async method across an await?</summary><div class="ans">Locals used across await move into a heap state machine. Span is a ref struct and must stay on the stack (it may point to stack memory that would no longer exist).</div></details>
+<details><summary>What is <code>stackalloc</code>?</summary><div class="ans">Allocates a block of memory on the current stack frame. Freed automatically on return; no GC. Keep it small to avoid stack overflow.</div></details>
+<details><summary>Why use <code>ArrayPool&lt;T&gt;</code>?</summary><div class="ans">To reuse large arrays instead of allocating new ones (which may go on the LOH), reducing GC work. Remember to return them.</div></details>
+<details><summary>Record vs class: name two things records generate.</summary><div class="ans">Any two of: value-based <code>Equals</code>/<code>GetHashCode</code>/<code>==</code>, a readable <code>ToString</code>, <code>with</code> expression support (a copy method), <code>Deconstruct</code> for positional records, init-only properties.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="modern"> I can explain this chapter</label>
+</div></section>
+
+<!-- 18 -->
+<section class="ch band" id="rapid" data-t="Rapid-fire interview questions DI reflection">
+<div class="wrap col">
+<span class="num">Chapter 18</span>
+<h2>Rapid-fire round: questions interviewers love</h2>
+<p>Try to answer each one out loud in under 30 seconds before opening it.</p>
+<div class="quiz"><h3>Runtime and types</h3>
+<details><summary>What is the difference between <code>is</code> and <code>as</code>?</summary><div class="ans"><code>is</code> checks the type (and can declare a variable: <code>o is string s</code>). <code>as</code> casts and returns null on failure instead of throwing; only works with reference or nullable types.</div></details>
+<details><summary>What is reflection, and what is its cost?</summary><div class="ans">Reading type metadata at run time and calling members by name (<code>typeof(X).GetMethod("Y").Invoke(...)</code>). It is slow compared with direct calls, bypasses compile-time checks, and limits trimming/Native AOT. Source generators are the modern alternative.</div></details>
+<details><summary>What are attributes?</summary><div class="ans">Metadata attached to code (<code>[Obsolete]</code>, <code>[Required]</code>, <code>[HttpGet]</code>). They do nothing alone; frameworks read them via reflection or source generators.</div></details>
+<details><summary>What is a source generator?</summary><div class="ans">A compiler plugin that writes extra C# code during compilation (e.g. System.Text.Json serializers, logging). Faster than reflection and AOT-friendly.</div></details>
+<details><summary>What is an assembly and what is the GAC?</summary><div class="ans">An assembly is a compiled unit (.dll/.exe) with IL, metadata and a manifest. The GAC (Global Assembly Cache) was a machine-wide store in .NET Framework; modern .NET does not use it.</div></details>
+<details><summary><code>readonly</code> field holding a <code>List&lt;int&gt;</code>: can you add items?</summary><div class="ans">Yes. <code>readonly</code> only stops reassigning the field. The list object itself is still mutable. Use <code>IReadOnlyList</code> or <code>ImmutableList</code> for real immutability.</div></details>
+<details><summary>What is the difference between <code>IEnumerable</code> and <code>IEnumerator</code>?</summary><div class="ans"><code>IEnumerable</code> is something you can loop over; it gives an <code>IEnumerator</code>. <code>IEnumerator</code> is the cursor with <code>MoveNext</code>, <code>Current</code> and <code>Reset</code>.</div></details>
+<details><summary>What is the difference between <code>Array</code>, <code>ArrayList</code> and <code>List&lt;T&gt;</code>?</summary><div class="ans">Array: fixed size, typed. ArrayList: old, resizable, stores <code>object</code> (boxing, casts). <code>List&lt;T&gt;</code>: resizable, typed, no boxing. Use <code>List&lt;T&gt;</code>.</div></details>
+</div>
+<div class="quiz"><h3>ASP.NET Core and backend</h3>
+<details><summary>DI lifetimes: Transient, Scoped, Singleton?</summary><div class="ans">Transient: new instance every time it is requested. Scoped: one instance per scope (per HTTP request in ASP.NET Core). Singleton: one instance for the whole app lifetime.</div></details>
+<details><summary>What is a "captive dependency"?</summary><div class="ans">A longer-lived service holding a shorter-lived one, e.g. a Singleton that takes a Scoped <code>DbContext</code>. The scoped object is kept alive forever and shared across requests (bugs, thread-safety issues). ASP.NET Core validates this in Development.</div></details>
+<details><summary>Why should you not create a new <code>HttpClient</code> per request?</summary><div class="ans">Each one can leave sockets in TIME_WAIT, leading to socket exhaustion. Use <code>IHttpClientFactory</code> or a long-lived (static/singleton) <code>HttpClient</code> with <code>SocketsHttpHandler.PooledConnectionLifetime</code> for DNS changes.</div></details>
+<details><summary>Is <code>DbContext</code> thread-safe?</summary><div class="ans">No. One <code>DbContext</code> must not run two operations at the same time. Register it as Scoped and never share it across concurrent tasks.</div></details>
+<details><summary>What is middleware?</summary><div class="ans">Components in a pipeline that each handle an HTTP request and call the next one (<code>await next(context)</code>). Order matters: e.g. exception handling first, then routing, auth, endpoints.</div></details>
+<details><summary>Why use async controllers in ASP.NET Core?</summary><div class="ans">While waiting for the database or other I/O, the request thread goes back to the pool, so the server can handle more requests with the same threads. It is about scalability, not making one request faster.</div></details>
+</div>
+<div class="quiz"><h3>Predict the output</h3>
+<details><summary><code>Console.WriteLine(1 + 2 + "3" + 4 + 5);</code></summary><div class="ans"><b>3345</b>. Left to right: 1+2 = 3 (int), then "3"+"3" = "33", then "334", then "3345".</div></details>
+<details><summary><code>int i = 5; Console.WriteLine(i++ + ++i);</code></summary><div class="ans"><b>12</b>. <code>i++</code> gives 5 (i becomes 6), then <code>++i</code> makes i 7 and gives 7. 5 + 7 = 12.</div></details>
+<details><summary><code>string a = null; Console.WriteLine(a + "x");</code></summary><div class="ans"><b>x</b>. Concatenation treats null as an empty string. (But <code>a.Length</code> would throw.)</div></details>
+<details><summary><code>Console.WriteLine(0.1f + 0.2f == 0.3f);</code></summary><div class="ans">It prints <b>True</b> here only by luck of float rounding; the point is you must never compare floating-point values with <code>==</code>. Compare with a tolerance: <code>Math.Abs(a - b) &lt; 1e-6</code>. (For double, <code>0.1 + 0.2 == 0.3</code> is False.)</div></details>
+<details><summary><code>var d = new Dictionary&lt;string,int&gt;(); Console.WriteLine(d["x"]);</code></summary><div class="ans">Throws <code>KeyNotFoundException</code>. Use <code>TryGetValue</code> or <code>GetValueOrDefault</code>.</div></details>
+<details><summary><code>object o = 3; object p = o; p = 4; Console.WriteLine(o);</code></summary><div class="ans"><b>3</b>. <code>p = 4</code> makes p point to a new box; <code>o</code> still points to the box with 3.</div></details>
+</div>
+<label class="check"><input type="checkbox" data-ch="rapid"> I can explain this chapter</label>
+</div></section>
+
+</main>
+
+<footer class="band"><div class="wrap col">Covers C# up to version 14 and .NET up to 10. Version numbers matter in interviews: when unsure, say "in modern .NET" rather than a specific number. Tick a chapter when you can explain it out loud without notes. After opening an answer, mark whether you got it. Ticks and marks stay in this browser only.</div></footer>
+
+<script>
+{
+  // Code blocks: escape is not needed (HTML already escaped), add copy buttons and comment colouring
+  for (const pre of document.querySelectorAll('pre[data-code]')) {
+    const raw = pre.textContent;
+    pre.innerHTML = pre.innerHTML.replace(/(^|[^:"])(\/\/[^\n]*)/g, (m, a, c) => a + '<span class="c">' + c + '</span>');
+    const b = document.createElement('button');
+    b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(raw); b.textContent = 'Copied'; }
+      catch (e) { b.textContent = 'Select text to copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+    });
+    pre.appendChild(b);
+  }
+
+
+  // Self-grading: each question gets an id; state is {id: 0 got it, 1 missed}
+  const KEY = 'iv2-csi-v1';
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+  const saveSt = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const qs = [];
+  for (const sec of document.querySelectorAll('section.ch')) {
+    sec.querySelectorAll('.quiz details').forEach((dt, i) => {
+      const id = sec.id + '-' + i; qs.push({ id, dt });
+      const g = document.createElement('div'); g.className = 'grade';
+      g.innerHTML = '<span>Did you get it?</span><button type="button" class="g">I got it</button><button type="button" class="m">I missed it</button>';
+      dt.querySelector('.ans').appendChild(g);
+      const mk = document.createElement('span'); mk.className = 'mk'; dt.querySelector('summary').appendChild(mk);
+      g.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const v = b.classList.contains('g') ? 0 : 1;
+        if (st[id] === v) delete st[id]; else st[id] = v;
+        saveSt(); paintQ();
+      });
+    });
+  }
+  const paintQ = () => {
+    let a = 0, ok = 0;
+    for (const { id, dt } of qs) {
+      const v = st[id], mk = dt.querySelector('.mk');
+      dt.querySelectorAll('.grade button').forEach(b => b.classList.toggle('on', (v === 0 && b.classList.contains('g')) || (v === 1 && b.classList.contains('m'))));
+      mk.className = 'mk' + (v === 0 ? ' g' : v === 1 ? ' m' : '');
+      mk.textContent = v === 0 ? 'Got it' : v === 1 ? 'Missed' : '';
+      if (v !== undefined) { a++; if (v === 0) ok++; }
+    }
+    document.getElementById('ansN').textContent = a + ' / ' + qs.length;
+    document.getElementById('okN').textContent = ok;
+  };
+  paintQ();
+  window.addEventListener('storage', e => { if (e.key === KEY) { try { st = JSON.parse(e.newValue || '{}') || {}; } catch (x) { st = {}; } paintQ(); } });
+
+  // Table of contents
+  const toc = document.getElementById('toc');
+  const q = document.getElementById('q');
+  const chapters = [...document.querySelectorAll('section.ch')];
+  const short = { runtime:'How it runs', types:'Data types', memory:'Stack & heap', boxing:'Boxing', strings:'Strings', params:'ref / out / in', gc:'GC & Dispose', oop:'Classes & virtual', equality:'Equality & collections', generics:'Generics', delegates:'Delegates & closures', linq:'LINQ & yield', async:'async / await', threads:'Threads & locks', exceptions:'Exceptions', nulls:'Nullable', modern:'Span & modern C#', rapid:'Rapid-fire' };
+  chapters.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id; a.id = 'toc-' + s.id;
+    a.textContent = (i + 1) + '. ' + (short[s.id] || s.dataset.t);
+    toc.insertBefore(a, q);
+  });
+
+  // Progress (saved in this browser only)
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem('cs-internals-done') || '{}'); } catch (e) { done = {}; }
+  const boxes = [...document.querySelectorAll('input[data-ch]')];
+  const update = () => {
+    let n = 0;
+    for (const bx of boxes) {
+      const on = !!done[bx.dataset.ch];
+      bx.checked = on;
+      const link = document.getElementById('toc-' + bx.dataset.ch);
+      if (link) link.classList.toggle('done', on);
+      if (on) n++;
+    }
+    document.getElementById('doneN').textContent = n + ' / ' + boxes.length;
+    document.getElementById('bar').style.width = (100 * n / boxes.length) + '%';
+  };
+  for (const bx of boxes) {
+    bx.addEventListener('change', () => {
+      done[bx.dataset.ch] = bx.checked;
+      try { localStorage.setItem('cs-internals-done', JSON.stringify(done)); } catch (e) {}
+      update();
+    });
+  }
+  update();
+
+  // Filter chapters by text
+  q.addEventListener('input', () => {
+    const term = q.value.trim().toLowerCase();
+    for (const s of chapters) {
+      const hit = !term || s.textContent.toLowerCase().includes(term);
+      s.classList.toggle('hidden', !hit);
+      const link = document.getElementById('toc-' + s.id);
+      if (link) link.style.opacity = hit ? '1' : '.35';
+    }
+  });
+}
+</script>
+</body>
+</html>

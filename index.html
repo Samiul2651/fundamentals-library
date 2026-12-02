@@ -129,7 +129,7 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
     </div>
     <div class="search" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
-      <input id="q" type="search" placeholder="Search all 9 workbooks" autocomplete="off" aria-label="Search all workbooks">
+      <input id="q" type="search" placeholder="Search all workbooks" autocomplete="off" aria-label="Search all workbooks">
       <button class="clr" id="qclr" type="button" aria-label="Clear search" hidden>×</button>
     </div>
   </div></header>
@@ -167,7 +167,7 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
     <div class="wrap">
       <div class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
-        <input id="q2" type="search" placeholder="Search all 9 workbooks" autocomplete="off" aria-label="Search all workbooks">
+        <input id="q2" type="search" placeholder="Search all workbooks" autocomplete="off" aria-label="Search all workbooks">
         <button class="clr" id="q2x" type="button" aria-label="Close search">×</button>
       </div>
       <ul class="res" id="rlist2"></ul>
@@ -182,6 +182,7 @@ const META = {
   "networking":      { c: "#4a4640", t: "#f3efe9", d: "Layers, IP, DNS, TCP/UDP, HTTP, TLS, load balancing, real-time and caching." },
   "sql":             { c: "#8a847a", t: "#ffffff", d: "How the database works inside, step-through visuals, SSMS exercises and reasoning quizzes." },
   "csharp":          { c: "#b9b3a8", t: "#141210", d: "What .NET does inside, step-through visuals, Visual Studio exercises and reasoning quizzes." },
+  "csharp-internals":{ c: "#6b655c", t: "#ffffff", d: "Every data type, stack and heap, boxing, strings, GC, virtual dispatch, generics, closures, LINQ, async/await in full, threading and Span." },
   "system-design":   { c: "#c8371e", t: "#ffffff", d: "The interview method, estimation, scaling, caching, data stores, APIs and classic case studies." },
   "event-driven":    { c: "#8e2a17", t: "#ffffff", d: "Queues and logs, delivery guarantees, idempotency, outbox, sagas, replication, sharding, consensus and CAP." },
   "security-devops": { c: "#e0694d", t: "#141210", d: "Auth, JWTs, OAuth/OIDC, OWASP, secrets, CI/CD, Docker, Kubernetes, observability and SLOs." },
@@ -189,7 +190,7 @@ const META = {
   "llm-training":    { c: "#d9cfbd", t: "#141210", d: "Gradient descent, backprop, BPE, attention, pretraining, SFT, LoRA, RLHF/DPO, inference and scaling laws." }
 };
 const GROUPS = [["core", "Core computer science"], ["arch", "Architecture & operations"], ["ai", "AI engineering"]];
-const HEIGHTS = { "os": 300, "networking": 318, "sql": 288, "csharp": 310, "system-design": 322, "event-driven": 306, "security-devops": 294, "ai-rag": 316, "llm-training": 300 };
+const HEIGHTS = { "os": 300, "networking": 318, "sql": 288, "csharp": 310, "csharp-internals": 326, "system-design": 322, "event-driven": 306, "security-devops": 294, "ai-rag": 316, "llm-training": 300 };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

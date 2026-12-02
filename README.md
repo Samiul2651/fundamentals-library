@@ -1,8 +1,8 @@
 # Fundamentals Library
 
-One reader site for 9 interview-prep workbooks: Operating Systems, Networking, SQL, C#/.NET, System Design, Event-Driven & Distributed Systems, Security & DevOps, AI Engineering & RAG, and LLM Training.
+One reader site for 10 interview-prep workbooks: Operating Systems, Networking, SQL, C#/.NET, C# Internals, System Design, Event-Driven & Distributed Systems, Security & DevOps, AI Engineering & RAG, and LLM Training.
 
-- Search across all 117 topics, jump straight to a topic
+- Search across all 135 topics, jump straight to a topic
 - Quiz progress and "continue reading" are saved in your browser (localStorage)
 - Plain static files: no build step
 
